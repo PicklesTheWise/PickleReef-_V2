@@ -885,7 +885,8 @@ def main_merged():
     regions["inputs"] = (50, 31.5, 64, 9.5)   # input conditioning: two rows under the ESP32, same width
     regions["bank"] = (20, 45, 86, 17, "ordered")   # narrower: the top row ends at the spare level input, FLOW wraps
     regions.update({"gylogic": (66, 52.5, 36, 11), "input": (0, 0, 0, 0), "spare": (20, 27.0, 22, 6.4),
-                    "edge_bottom": (195, H - 14, 13, 12, "ordered")})
+                    "edge_bottom": (188.5, H - 14, 13, 12, "ordered"),
+                    "esp_sup": (74, 7.5, 40, 24.5)})   # 1.5 mm lower: room for the top-middle mounting hole
     for s_, cx_ in cxs:
         regions.update({f"gy{s_}": (0, 0, 0, 0), f"pwr{s_}": (0, 0, 0, 0),
                         f"gy{s_}_pass": (cx_ + 11, cy - 7.3, 15, 20), f"motor{s_}": (cx_ - 6, H - 14, 22, 12, "ordered")})
@@ -902,10 +903,11 @@ def main_merged():
     bd.update(
         size=(W, H), parts=placed(parts, {r: i for i, r in enumerate(["J17", "J18", "J20", "J4", "J5", "J2", "J1",
                                                                       "J10", "J8", "J9", "J11", "J15", "J16", "J22", "J14", "J13", "J12"])}, {"J4": 120.0}),
-        title_pos=(181, 2.6),  # above the 12 V buck
+        title_pos=(174, 2.6),  # above the 12 V buck, clear of the corner mounting hole
         ref_pos=ref_pos,
         upright_refs=[p.ref for p in parts if p.rot == 180 and p.footprint in (R0805, C0805, LED0805)],
-        mounts=[],  # mounting holes placed later, once the layout is settled
+        # M3 holes: four corners plus mid top/bottom edge (top one between the LDO and status LED)
+        mounts=[(4, 4), (103, 3.5), (206, 4), (3.5, 102), (102.8, 102.5), (206, 102)],
         regions=regions, pad_labels=pad_labels, conn_labels=labels,
         stubs=gyre_phase_stubs(cxs, cy, H - 8.27),
         solid_gnd=list(mb["solid_gnd"]) + ["J22", "U101", "U102", "U104", "C115", "C135", "C155"],

@@ -290,7 +290,28 @@ def load_fp(fpid):
     fp = pcbnew.FootprintLoad(str(path), name)
     if fp is None:
         raise SystemExit(f"footprint not found: {fpid}")
+    if name in MODEL_OVERRIDES:  # stock footprint whose 3D model KiCad does not ship
+        models = [m for m in fp.Models()]  # the SWIG list hands out copies: rebuild it
+        fp.Models().clear()
+        for m in models:
+            m.m_Filename = MODEL_OVERRIDES[name]
+            fp.Add3DModel(m)
     return fp
+
+
+# 3D models for stock footprints that point at a file KiCad does not ship. The STEP files in lib/3d are simple
+# dimensioned stand-ins built in SolidCraft from each footprint's outline and pin positions (body size, height and
+# colour right; no lettering or fine detail). The HSOP-8 points at the stock model of the same package.
+_OWN = "${KIPRJMOD}/../lib/3d/"
+MODEL_OVERRIDES = {
+    "L_12x12mm_H8mm": _OWN + "L_12x12mm_H8mm.step",
+    "ESP32-S3-WROOM-1U": _OWN + "ESP32-S3-WROOM-1U.step",
+    "Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal": _OWN + "Fuseholder_Clip-5x20mm.step",
+    "USB_C_Receptacle_HRO_TYPE-C-31-M-12": _OWN + "USB_C_HRO_TYPE-C-31-M-12.step",
+    "SW_Push_1P1T_XKB_TS-1187A": _OWN + "SW_TS-1187A.step",
+    "Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm":
+        "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step",
+}
 
 
 def bbox_mm(fp):
@@ -336,6 +357,33 @@ def add_rect(board, x1, y1, x2, y2, layer, width=0.1):
     s.SetLayer(layer)
     s.SetWidth(mm(width))
     board.Add(s)
+
+
+def add_box_gapped(board, x1, y1, x2, y2, layer, width, holes, r=3.4):
+    """Silk rectangle whose edges break where they cross a mounting hole (circle radius r round each hole)."""
+    import math
+    edges = [((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))]
+    for (ax, ay), (bx, by) in edges:
+        ln = math.hypot(bx - ax, by - ay)
+        cuts = []
+        for hx, hy in holes:  # parametric interval of the edge inside the circle
+            t0 = ((hx - ax) * (bx - ax) + (hy - ay) * (by - ay)) / ln  # distance along the edge to the foot point
+            d2 = (hx - ax) ** 2 + (hy - ay) ** 2 - t0 ** 2
+            if d2 < r * r:
+                h = math.sqrt(r * r - d2)
+                cuts.append((t0 - h, t0 + h))
+        pos = 0.0
+        for c0, c1 in sorted(cuts) + [(ln, ln)]:
+            if c0 > pos + 0.05:
+                e = min(c0, ln)
+                sg = pcbnew.PCB_SHAPE(board)
+                sg.SetShape(pcbnew.SHAPE_T_SEGMENT)
+                sg.SetStart(V(ax + (bx - ax) * pos / ln, ay + (by - ay) * pos / ln))
+                sg.SetEnd(V(ax + (bx - ax) * e / ln, ay + (by - ay) * e / ln))
+                sg.SetLayer(layer)
+                sg.SetWidth(mm(width))
+                board.Add(sg)
+            pos = max(pos, c1)
 
 
 def draw_bitmap(board, img, x, y, w, pitch=0.05, layer=pcbnew.F_SilkS):
@@ -463,6 +511,7 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         fp = load_fp(boards.MOUNT)
         fp.SetReference(f"H{i + 1}")
         fp.SetValue("M3")
+        fp.Reference().SetVisible(False)  # no silk ref: it would sit on the board edge
         try:
             fp.SetBoardOnly(True)
         except AttributeError:
@@ -624,7 +673,7 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
                 xs, ys, xe, ye = min(xs, bx), min(ys, by), max(xe, bx + bw), max(ye, by + bh)
         if xs < 1e8:
             xs, ys, xe, ye = max(xs - 1.5, 0.4), max(ys - 1.5, 0.4), min(xe + 1.5, W - 0.4), min(ye + 3.0, H - 0.4)
-            add_rect(board, xs, ys, xe, ye, pcbnew.F_SilkS, 0.15)
+            add_box_gapped(board, xs, ys, xe, ye, pcbnew.F_SilkS, 0.15, bd.get("mounts", []))
             add_text(board, title, xs + 0.8 + len(title) * 0.55, ye - 1.4, pcbnew.F_SilkS, 1.2)
             print(f"  section {title:20s} x {xs:6.1f}-{xe:6.1f}  y {ys:6.1f}-{ye:6.1f}")
     for kx1, ky1, kx2, ky2 in bd.get("keepouts", []):  # no tracks, vias or pours (module antenna)
