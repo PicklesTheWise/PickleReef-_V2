@@ -31,7 +31,7 @@ DOUBLE_SIDED = set()  # all three boards are single-sided (F.Cu runs are wire li
 # SELV boards with a ground pour on B.Cu: the router never sees GND; the pour picks up every GND pad.
 # (Isolation milling leaves the copper anyway, so the pour also saves milling time.)
 GND_POUR = {"picklereef-controller", "picklereef-drive"}
-JLC = {"picklereef-main"}  # fabbed by JLCPCB: 4 layers (In1 = GND plane), vias, GND pours on the rest
+JLC = {"picklereef-main", "picklereef-gyre"}  # fabbed by JLCPCB: 4 layers (In1 = GND plane), vias, GND pours on the rest
 
 
 def drop_net(text, net):

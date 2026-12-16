@@ -536,3 +536,115 @@ def bus(S, fx, T, rows):
         + seg("HEAT_SSR1", 0.5, (7.04, 43.08), (9.75, 44.6), (9.75, 50.5), (8.2, 51.9), (8.2, 63.12), (4.5, 63.12))
         + seg("HEAT_SSR2", 0.5, (7.04, 40.54), (10.75, 42.0), (10.75, 51.0), (9.2, 52.4), (9.2, 65.66), (4.5, 65.66))
     )
+
+
+# ========================================================================= GYRE DRIVER BOARD (JLC)
+# Two MCF8316A sensorless-FOC drivers for the two Maxspect Gyre pumps (24 V, 5-52 W each). Plugs into the main board's
+# spare header J21 with a straight 14-way ribbon (same pin order on both ends); takes its own fused 24 V feed from the UPS.
+# Datasheet facts (TI SLLSFI0C): VM 4.5-35 V, 8 A peak, 95 mohm HS+LS, 40-pin RGF 5x7 mm; default I2C target ID is 0x01
+# (changeable via I2C_TARGET_ADDR), so channel B's SCL sits behind a tri-state buffer to give channel A a new address first.
+RGF40 = "picklereef:VQFN-40-1EP_5x7mm_P0.5mm_TI-RGF0040E"
+SOT23_5 = "Package_TO_SOT_SMD:SOT-23-5"
+LED0805 = "LED_SMD:LED_0805_2012Metric"
+
+
+def gyre_channel(s, cx, cy, vm_fuse_ref):
+    """One MCF8316A channel (s = 'A' or 'B') centred on (cx, cy). Returns its parts."""
+    n = lambda base: f"{base}_{s}"
+    i = 1 if s == "A" else 2  # reference numbering: U1/U2, C-series offset per channel
+    c0, r0 = (10 if s == "A" else 30), (10 if s == "A" else 30)
+    scl = "I2C_SCL" if s == "A" else "SCL_B"
+    pins = [(1, "DVDD", n("DVDD")), (2, "DGND", "GND"), (3, "FB_BK", n("BK")), (4, "GND_BK", "GND"), (5, "SW_BK", n("SW")),
+            (6, "CPL", n("CPL")), (7, "CPH", n("CPH")), (8, "CP", n("CP")),
+            (9, "VM", n("VM")), (10, "VM", n("VM")), (11, "VM", n("VM")), (12, "PGND", "GND"),
+            (13, "OUTA", n("U")), (14, "OUTA", n("U")), (15, "PGND", "GND"), (16, "OUTB", n("V")), (17, "OUTB", n("V")),
+            (18, "PGND", "GND"), (19, "OUTC", n("W")), (20, "OUTC", n("W")),
+            (21, "DRVOFF", n("DRVOFF")), (22, "NC", None), (23, "NC", None), (24, "NC", None), (25, "NC", None),
+            (26, "AGND", "GND"), (27, "AVDD", n("AVDD")), (28, "SPEED", n("SPD")), (29, "FG", n("FG")),
+            (30, "SDA", "I2C_SDA"), (31, "SCL", scl), (32, "EXT_WD", n("WD")), (33, "EXT_CLK", n("CLK")),
+            (34, "DIR", n("DIR")), (35, "BRAKE", n("BRK")), (36, "NC", None), (37, "NC", None), (38, "SOX", None),
+            (39, "NC", None), (40, "nFAULT", n("FLT")), (41, "EP", "GND")]
+    g, gp = f"gy{s}", f"gy{s}_pass"
+    P = [
+        ic(f"U{i}", "MCF8316A1VRGFR", "MCF8316A", RGF40, pins, g, at=(cx, cy), rot=0),
+        # supply and charge pump, hand-placed in two columns left of the VM / CP pins (datasheet Table 8-1)
+        Cs(f"C{c0}", "100n/50V", n("VM"), "GND", g, at=(cx - 5.6, cy + 2.5)),
+        Cs(f"C{c0 + 1}", "1u/50V", n("CP"), n("VM"), g, at=(cx - 5.6, cy + 0.3)),
+        Cs(f"C{c0 + 2}", "47n/50V", n("CPH"), n("CPL"), g, at=(cx - 5.6, cy - 1.9)),
+        Cs(f"C{c0 + 3}", "1u/16V", n("DVDD"), "GND", g, at=(cx - 5.6, cy - 4.1)),
+        Cs(f"C{c0 + 4}", "10u/50V", n("VM"), "GND", g, fp=C1210, at=(cx - 9.8, cy + 3.5)),
+        CP(f"C{c0 + 5}", "100u 50V", n("VM"), "GND", g, fp=CP8, at=(cx - 10.0, cy + 10.5)),
+        Cs(f"C{c0 + 6}", "1u/16V", n("AVDD"), "GND", g, at=(cx + 5.6, cy + 0.0)),
+        # buck (inductor mode, output unused: the pin still needs its L and C), datasheet Table 8-1 / Fig 7-2
+        ic(f"L{i}", "47uH", "Inductor", L_SMALL, [(1, "1", n("SW")), (2, "2", n("BK"))], g, at=(cx - 15.0, cy - 5.5), rot=0),
+        Cs(f"C{c0 + 7}", "22u/10V", n("BK"), "GND", g, at=(cx - 9.8, cy - 0.5)),
+        # tie-offs from the pin table: BRAKE low and DIR high through 10 k, DRVOFF low, EXT_WD / EXT_CLK low
+        Rs(f"R{r0}", "10k", n("BRK"), "GND", gp), Rs(f"R{r0 + 1}", "10k", n("DIR"), n("AVDD"), gp),
+        Rs(f"R{r0 + 2}", "10k", n("DRVOFF"), "GND", gp), Rs(f"R{r0 + 3}", "10k", n("WD"), "GND", gp),
+        Rs(f"R{r0 + 4}", "10k", n("CLK"), "GND", gp),
+        # tach: open-drain FG pulled up to the host's 3V3, then 1 k / 1 n like the main board's pump tach
+        Rs(f"R{r0 + 5}", "4k7", n("FG"), "+3V3", gp), Rs(f"R{r0 + 6}", "1k", n("FG"), f"FG_{s}_H", gp),
+        Cs(f"C{c0 + 8}", "1n", f"FG_{s}_H", "GND", gp),
+        # speed: ESP32 PWM (or leave the pin idle and command the speed over I2C), 100 k pull-down so it never floats
+        Rs(f"R{r0 + 7}", "1k", f"PWM_{s}_H", n("SPD"), gp), Rs(f"R{r0 + 8}", "100k", n("SPD"), "GND", gp),
+        # fault LED: nFAULT is open drain, so the pull-up to AVDD and the LED + 1 k both light it when it is pulled low
+        Rs(f"R{r0 + 9}", "5k1", n("FLT"), n("AVDD"), gp), Rs(f"R{r0 + 10}", "1k", n("AVDD"), n("LEDA"), gp),
+        ic(f"LED{i}", f"FAULT {s}", "LED", LED0805, [(1, "K", n("FLT")), (2, "A", n("LEDA"))], gp),
+        F(f"F{i + 1}", "T3.15A", "+24V", n("VM"), "fuses", fp=FUSE_LV),
+        conn(f"J{i + 2}", f"GYRE {s} MOTOR U/V/W", TB.format(n=3), [n("U"), n("V"), n("W")], f"motor{s}", rot=0),
+    ]
+    return P
+
+
+def gyre_board():
+    P = []
+    # 24 V input, same chain as the main board: fuse, reverse-polarity P-FET, bulk cap, TVS. Own feed from the UPS.
+    P += [
+        F("F1", "T6.3A main", "VIN_F1", "VIN_RAW", "input"),
+        ic("Q1", "IRF4905 (rev. polarity)", "PMOS", TO220, [(1, "G", "Q1_G"), (2, "D", "VIN_F1"), (3, "S", "+24V")], "input"),
+        D("ZD1", "BZT52C15 15V", "+24V", "Q1_G", "input", fp=SOD123),
+        Rs("R1", "100k", "Q1_G", "GND", "input"),
+        CP("C1", "470u 50V", "+24V", "GND", "input", fp=CP10),
+        D("D1", "SMBJ28A TVS", "+24V", "GND", "input", fp=SMB_D),
+        conn("J1", "24V IN (UPS)", TB.format(n=2), ["VIN_RAW", "GND"], "edge_bottom", rot=0),
+    ]
+    # host header: same pin order as the main board's J21, so one straight ribbon joins them. Only IO8/9/11/44 (no
+    # strapping pins) carry the speed and tach signals; IO3 (JTAG-source strap, must be low at reset) is the channel-B
+    # I2C enable with a pull-down; IO45/46 stay unconnected.
+    P += [conn("J2", "FROM MAIN J21 (straight ribbon)", HDR2.format(n=7),
+               ["+3V3", "GND", None, "GND", "I2C_SDA", "I2C_SCL", "PWM_A_H", "PWM_B_H", "FG_A_H", None, None, "FG_B_H",
+                "GYRE_B_EN", "GND"], "host", rot=90)]
+    P += [
+        ic("U3", "SN74LVC1G126DBVR", "BUF", SOT23_5, [(1, "OE", "GYRE_B_EN"), (2, "A", "I2C_SCL"), (3, "GND", "GND"),
+                                                      (4, "Y", "SCL_B"), (5, "VCC", "+3V3")], "logic"),
+        Cs("C2", "100n", "+3V3", "GND", "logic"),
+        Rs("R2", "100k", "GYRE_B_EN", "GND", "logic"), Rs("R3", "4k7", "SCL_B", "+3V3", "logic"),
+    ]
+    cx_a, cx_b = 58, 102
+    P += gyre_channel("A", cx_a, 34, "F2")
+    P += gyre_channel("B", cx_b, 34, "F3")
+    W, H = 126, 70
+    return dict(
+        name="picklereef-gyre", title="PickleReef V2 Gyre driver board (2x MCF8316A)",
+        size=(W, H), parts=P, slot=None, jlc=True, layers=4,
+        mounts=[(4, 4), (W - 4, 4), (4, H - 4), (W - 4, H - 4)],
+        mount_keepout=3.6,
+        regions={
+            "gyA_fixed": (0, 0, 0, 0), "gyB_fixed": (0, 0, 0, 0),
+            "input": (2, 12, 30, 42), "edge_bottom": (9, H - 14, 20, 12, "ordered"),
+            "host": (62, 2, 20, 8), "logic": (84, 2, 30, 10),
+            "motorA": (cx_a - 6, H - 14, 22, 12, "ordered"), "motorB": (cx_b - 6, H - 14, 22, 12, "ordered"),
+            "fuses": (34, 14, 80, 10),
+            "gyA": (0, 0, 0, 0), "gyB": (0, 0, 0, 0),
+            "gyA_pass": (68, 25, 12, 32), "gyB_pass": (110, 25, 14, 32),
+        },
+        solid_gnd=["U1", "U2"],
+        power_nets=["+24V", "VIN_*", "VM_*", "U_?", "V_?", "W_?", "SW_*"],
+        sections=[("INPUT", ["input", "edge_bottom"]), ("HOST", ["host", "logic"]),
+                  ("GYRE A", ["gyA", "gyA_pass"]), ("GYRE B", ["gyB", "gyB_pass"]), ("FUSES", ["fuses"])],
+        pad_labels=[("J1", "1", "+", 0, -6.8), ("J1", "2", "-", 0, -6.8)]
+        + [(j, str(k + 1), ch, 0, -6.8) for j in ("J3", "J4") for k, ch in enumerate("UVW")],
+        conn_labels={"J1": ("24V IN", 1.3, 0, -2.2), "J2": ("MAIN J21", 1.0), "J3": ("GYRE A", 1.3, 0, -2.2),
+                     "J4": ("GYRE B", 1.3, 0, -2.2)},
+        polarity_dots=dict(prefixes=["D", "ZD", "LED", "U", "Q", "J"], skip=[]),
+    )

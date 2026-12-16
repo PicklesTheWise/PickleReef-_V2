@@ -93,6 +93,45 @@ def write_custom_footprints():
     (pretty / "SSR_Omron_G3MB-202P.kicad_mod").write_text(fp_text(
         "SSR_Omron_G3MB-202P", pads, (-4.6, -2.65, 19.9, 2.65),
         notes=[("G3MB-202P  VERIFY pitch", -4, -1.5)]))
+    (pretty / "VQFN-40-1EP_5x7mm_P0.5mm_TI-RGF0040E.kicad_mod").write_text(rgf0040_footprint())
+
+
+def rgf0040_footprint():
+    """TI RGF0040E (MCF8316A / MCT8316A): 5 x 7 mm VQFN, 40 pins at 0.5 mm, exposed pad. Land pattern from the
+    datasheet's example board layout: pad centres 4.8 mm apart (left/right columns of 12) and 6.8 mm apart (top/bottom
+    rows of 8), pads 0.6 x 0.25, exposed pad 3.7 x 5.7 with 0.2 mm vias. Pin 1 is top-left, then counter-clockwise."""
+    name = "VQFN-40-1EP_5x7mm_P0.5mm_TI-RGF0040E"
+    out = [f'(footprint {q(name)}', '  (version 20240108)', '  (generator "picklereef_gen")', '  (layer "F.Cu")',
+           '  (property "Reference" "REF**" (at 0 -5.2 0) (layer "F.SilkS") (effects (font (size 1 1) (thickness 0.15))))',
+           f'  (property "Value" {q(name)} (at 0 5.2 0) (layer "F.Fab") (effects (font (size 1 1) (thickness 0.15))))',
+           '  (attr smd)']
+    pads = []
+    for i in range(12):  # left, top to bottom
+        pads.append((i + 1, -2.4, -2.75 + 0.5 * i, 0.6, 0.25))
+    for i in range(8):  # bottom, left to right
+        pads.append((13 + i, -1.75 + 0.5 * i, 3.4, 0.25, 0.6))
+    for i in range(12):  # right, bottom to top
+        pads.append((21 + i, 2.4, 2.75 - 0.5 * i, 0.6, 0.25))
+    for i in range(8):  # top, right to left
+        pads.append((33 + i, 1.75 - 0.5 * i, -3.4, 0.25, 0.6))
+    for n, x, y, w, h in pads:
+        out.append(f'  (pad "{n}" smd roundrect (at {f(x)} {f(y)}) (size {f(w)} {f(h)}) (layers "F.Cu" "F.Paste" "F.Mask") '
+                   f'(roundrect_rratio 0.25))')
+    out.append('  (pad "41" smd rect (at 0 0) (size 3.6 5.6) (layers "F.Cu" "F.Mask"))')
+    for k, (x, y) in enumerate([(-1.2, -2.0), (0.0, -2.0), (1.2, -2.0), (-1.2, 0.0), (0.0, 0.0), (1.2, 0.0),
+                                (-1.2, 2.0), (0.0, 2.0), (1.2, 2.0)]):
+        out.append(f'  (pad "41" thru_hole circle (at {f(x)} {f(y)}) (size 0.6 0.6) (drill 0.3) (layers "*.Cu"))')
+    # paste on the exposed pad: six 1.5 x 1.7 windows (about 75 % coverage; the datasheet stencil uses 69 %)
+    for x in (-0.95, 0.95):
+        for y in (-2.1, 0.0, 2.1):
+            out.append(f'  (pad "" smd rect (at {f(x)} {f(y)}) (size 1.5 1.7) (layers "F.Paste"))')
+    for lay, w, m in (("F.Fab", 0.1, 0.0), ("F.CrtYd", 0.05, 0.4)):
+        out.append(f'  (fp_rect (start -2.5 -3.5) (end 2.5 3.5) (stroke (width {w}) (type solid)) (fill none) (layer {q(lay)}))'
+                   if m == 0 else
+                   f'  (fp_rect (start -3.1 -4.0) (end 3.1 4.0) (stroke (width {w}) (type solid)) (fill none) (layer {q(lay)}))')
+    out.append('  (fp_circle (center -3.3 -3.6) (end -3.1 -3.6) (stroke (width 0.1) (type solid)) (fill solid) (layer "F.SilkS"))')
+    out.append(")")
+    return "\n".join(out) + "\n"
 
 
 # =============================================================== symbols
@@ -709,7 +748,7 @@ def write_lib_tables(proj_dir):
 def main():
     sch_only = "--sch-only" in sys.argv
     write_custom_footprints()
-    bds = [boards.main_board(), boards.mains()]
+    bds = [boards.main_board(), boards.mains(), boards.gyre_board()]
     all_parts = [p for bd in bds for p in bd["parts"]]
     table = build_symbol_table(all_parts)
     write_symbol_lib(table, all_parts)
