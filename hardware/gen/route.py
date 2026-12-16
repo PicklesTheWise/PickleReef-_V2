@@ -244,8 +244,8 @@ def main():
     shutil.copy(pcb, proj / f"{name}.unrouted.kicad_pcb")
 
     board = pcbnew.LoadBoard(str(pcb))
-    # routing always adds the GND pours (JLC) or many vias; pre-laid copper from build.py has only a couple of vias
-    if sum(t.GetClass() == "PCB_VIA" for t in board.GetTracks()) > 4 or any(
+    # routing always adds the GND pours (JLC) or many vias; pre-laid copper from build.py is locked
+    if sum(t.GetClass() == "PCB_VIA" and not t.IsLocked() for t in board.GetTracks()) > 4 or any(
             z.GetZoneName().startswith("GND_POUR") for z in board.Zones()):
         raise SystemExit(f"{pcb.name} is already routed: rebuild it with build.py first")
     layers = board.GetCopperLayerCount()

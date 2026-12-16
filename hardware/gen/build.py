@@ -314,6 +314,38 @@ MODEL_OVERRIDES = {
 }
 
 
+# Mini blade fuses: the holder's stock model is empty, so each holder also gets a fuse in its rating's standard colour
+# (2 A grey, 4 A pink, 10 A red). The fuse models share the holder's origin and sit seated in its slots.
+FUSE_MODELS = {"2A": "Fuse_Mini_Blade_2A_grey.step", "4A": "Fuse_Mini_Blade_4A_pink.step",
+               "10A": "Fuse_Mini_Blade_10A_red.step"}
+
+
+def add_fuse_model(fp, part):
+    if not part.footprint.endswith("Fuseholder_Blade_Mini_Keystone_3568"):
+        return
+    rating = part.value.split()[0]
+    if rating not in FUSE_MODELS:
+        raise SystemExit(f"{part.ref}: no fuse model for rating {rating!r}")
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = _OWN + FUSE_MODELS[rating]
+    fp.Add3DModel(m)
+
+
+def add_heatsink(fp):
+    """Bolt-on TO-220 heatsink (15 wide x 20 tall x 10 deep, M3 through the tab) on a TO-220 Vertical footprint:
+    its 3D model, and its outline behind the tab on the silk so the space stays clear (the outline is part of the
+    footprint, so the section box grows round it). Footprint frame: pin 1 at the origin, tab face at y -3.19."""
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = _OWN + "Heatsink_TO220_15x20x10.step"
+    fp.Add3DModel(m)
+    s = pcbnew.PCB_SHAPE(fp, pcbnew.SHAPE_T_RECT)
+    s.SetStart(pcbnew.VECTOR2I(mm(-4.96), mm(-10.69)))
+    s.SetEnd(pcbnew.VECTOR2I(mm(10.04), mm(-3.19)))
+    s.SetLayer(pcbnew.F_SilkS)
+    s.SetWidth(mm(0.12))
+    fp.Add(s)
+
+
 def bbox_mm(fp):
     try:
         bb = fp.GetBoundingBox(False)
@@ -359,22 +391,33 @@ def add_rect(board, x1, y1, x2, y2, layer, width=0.1):
     board.Add(s)
 
 
-def add_box_gapped(board, x1, y1, x2, y2, layer, width, holes, r=3.4):
-    """Silk rectangle whose edges break where they cross a mounting hole (circle radius r round each hole)."""
+def add_box_gapped(board, x1, y1, x2, y2, layer, width, holes, r=3.4, rects=(), rgap=0.6):
+    """Silk rectangle whose edges break where they cross a mounting hole (circle radius r round each hole) or run
+    through a part (rects: courtyard boxes x0, y0, x1, y1; the break leaves rgap either side)."""
     import math
     edges = [((x1, y1), (x2, y1)), ((x2, y1), (x2, y2)), ((x2, y2), (x1, y2)), ((x1, y2), (x1, y1))]
     for (ax, ay), (bx, by) in edges:
         ln = math.hypot(bx - ax, by - ay)
         cuts = []
+        for rx0, ry0, rx1, ry1 in rects:  # the edges are axis-aligned
+            if ay == by and ry0 < ay < ry1:
+                lo, hi = sorted(((rx0 - rgap - ax) * (1 if bx > ax else -1), (rx1 + rgap - ax) * (1 if bx > ax else -1)))
+            elif ax == bx and rx0 < ax < rx1:
+                lo, hi = sorted(((ry0 - rgap - ay) * (1 if by > ay else -1), (ry1 + rgap - ay) * (1 if by > ay else -1)))
+            else:
+                continue
+            if hi > 0 and lo < ln:
+                cuts.append((max(lo, 0.0), min(hi, ln)))
         for hx, hy in holes:  # parametric interval of the edge inside the circle
             t0 = ((hx - ax) * (bx - ax) + (hy - ay) * (by - ay)) / ln  # distance along the edge to the foot point
             d2 = (hx - ax) ** 2 + (hy - ay) ** 2 - t0 ** 2
             if d2 < r * r:
                 h = math.sqrt(r * r - d2)
-                cuts.append((t0 - h, t0 + h))
+                if t0 + h > 0 and t0 - h < ln:  # only holes that actually reach this edge, not its extension
+                    cuts.append((max(t0 - h, 0.0), min(t0 + h, ln)))
         pos = 0.0
         for c0, c1 in sorted(cuts) + [(ln, ln)]:
-            if c0 > pos + 0.05:
+            if c0 > pos + 0.05 and pos < ln:
                 e = min(c0, ln)
                 sg = pcbnew.PCB_SHAPE(board)
                 sg.SetShape(pcbnew.SHAPE_T_SEGMENT)
@@ -461,6 +504,9 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         fp.SetReference(p.ref)
         fp.SetValue(p.value)
         fp.SetPath(pcbnew.KIID_PATH(f"/{sym_uuids[p.ref]}"))
+        add_fuse_model(fp, p)
+        if p.ref in bd.get("heatsinks", []):
+            add_heatsink(fp)
         pinnet = {n: net for n, _, net in p.pins}
         padnames = {pad.GetNumber() for pad in fp.Pads()}
         for n in pinnet:
@@ -575,9 +621,10 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         t.SetNet(pa.GetNet())
         board.Add(t)
     # fixed copper drawn relative to one pad of a footprint (USB-C D+/D- crossover), laid before routing
-    for ref, pad, txt, dx, dy in bd.get("pad_labels", []):  # silk text next to a pad, e.g. polarity marks
-        pp = fps[ref].FindPadByNumber(pad).GetPosition()
-        add_text(board, txt, pcbnew.ToMM(pp.x) - ORIGIN[0] + dx, pcbnew.ToMM(pp.y) - ORIGIN[1] + dy, pcbnew.F_SilkS, 1.5)
+    for ref, pad, txt, dx, dy, *sz in bd.get("pad_labels", []):  # silk text next to a pad, e.g. polarity marks
+        pp = fps[ref].FindPadByNumber(pad).GetPosition()                # optional 6th element: text size
+        add_text(board, txt, pcbnew.ToMM(pp.x) - ORIGIN[0] + dx, pcbnew.ToMM(pp.y) - ORIGIN[1] + dy, pcbnew.F_SilkS,
+                 sz[0] if sz else 1.5)
     # pin-1 / polarity dots: a filled silk dot just outside pin 1 of every polarised part (diode cathode, electrolytic +,
     # LED, IC, transistor, connector), pushed out from the pad centroid so it lands beside the pad, not on it
     pol = bd.get("polarity_dots")
@@ -664,6 +711,13 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
     add_rect(board, 0, 0, W, H, pcbnew.Edge_Cuts)
     # functional sections: a silk box (union of the part bounding boxes in its groups) with a title
     grp = {p.ref: p.group for p in bd["parts"]}
+    crt = []   # part courtyards (board coords): a box edge that runs through a part breaks round it
+    for fp in board.GetFootprints():
+        c = fp.GetCourtyard(pcbnew.F_CrtYd)
+        if c.OutlineCount():
+            bb = c.BBox()
+            crt.append((pcbnew.ToMM(bb.GetLeft()) - ORIGIN[0], pcbnew.ToMM(bb.GetTop()) - ORIGIN[1],
+                        pcbnew.ToMM(bb.GetRight()) - ORIGIN[0], pcbnew.ToMM(bb.GetBottom()) - ORIGIN[1]))
     for title, groups in bd.get("sections", []):
         xs, ys, xe, ye = 1e9, 1e9, -1e9, -1e9
         for fp in board.GetFootprints():
@@ -672,9 +726,15 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
                 bx, by = bx - ORIGIN[0], by - ORIGIN[1]
                 xs, ys, xe, ye = min(xs, bx), min(ys, by), max(xe, bx + bw), max(ye, by + bh)
         if xs < 1e8:
-            xs, ys, xe, ye = max(xs - 1.5, 0.4), max(ys - 1.5, 0.4), min(xe + 1.5, W - 0.4), min(ye + 3.0, H - 0.4)
-            add_box_gapped(board, xs, ys, xe, ye, pcbnew.F_SilkS, 0.15, bd.get("mounts", []))
-            add_text(board, title, xs + 0.8 + len(title) * 0.55, ye - 1.4, pcbnew.F_SilkS, 1.2)
+            em = bd.get("silk_edge_margin", 0.4)   # keep the boxes this far in from the board edge
+            xs, ys, xe, ye = max(xs - 1.5, em), max(ys - 1.5, em), min(xe + 1.5, W - em), min(ye + 3.0, H - em)
+            xs, ys, xe, ye = bd.get("section_boxes", {}).get(title, (xs, ys, xe, ye))   # optional fixed outline
+            add_box_gapped(board, xs, ys, xe, ye, pcbnew.F_SilkS, 0.15, bd.get("mounts", []), rects=crt)
+            tx0 = xs + 0.8   # title in the bottom-left corner, moved right past any mounting hole it would touch
+            for hx, hy in bd.get("mounts", []):
+                if abs(hy - (ye - 1.4)) < 3.0 and tx0 - 2.0 < hx < tx0 + len(title) * 1.1 + 2.0:
+                    tx0 = hx + 2.6
+            add_text(board, title, tx0 + len(title) * 0.55, ye - 1.4, pcbnew.F_SilkS, 1.2)
             print(f"  section {title:20s} x {xs:6.1f}-{xe:6.1f}  y {ys:6.1f}-{ye:6.1f}")
     for kx1, ky1, kx2, ky2 in bd.get("keepouts", []):  # no tracks, vias or pours (module antenna)
         za = pcbnew.ZONE(board)
@@ -778,19 +838,29 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
     segs = list(bd.get("stubs", []))
     for net, w, pts in bd.get("rails", []):
         segs += [(net, pts[i], pts[i + 1], w) for i in range(len(pts) - 1)]
-    for seg in segs:  # (net, start, end, width[, "F"]): copper is on B.Cu unless the 5th item says "F"
+    for seg in segs:  # (net, start, end, width[, layer]): B.Cu unless the 5th item says "F" or "2" (In2.Cu)
         net, a, b, w = seg[:4]
         (sx, sy), (ex, ey) = pt(a), pt(b)
         t = pcbnew.PCB_TRACK(board)
         t.SetStart(V(sx, sy))
         t.SetEnd(V(ex, ey))
         t.SetWidth(mm(w))
-        t.SetLayer(pcbnew.F_Cu if len(seg) > 4 and seg[4] == "F" else pcbnew.B_Cu)
+        lay = seg[4] if len(seg) > 4 else "B"   # "F", "B" or "2" (In2.Cu)
+        t.SetLayer({"F": pcbnew.F_Cu, "B": pcbnew.B_Cu, "2": pcbnew.In2_Cu}[lay])
         t.SetNet(board.FindNet(net))
         t.SetLocked(True)
         board.Add(t)
+    for net, q, dia, drill in bd.get("stub_vias", []):  # locked through vias joining stub layers
+        v = pcbnew.PCB_VIA(board)
+        v.SetPosition(V(*pt(q)))
+        v.SetWidth(mm(dia))
+        v.SetDrill(mm(drill))
+        v.SetNet(board.FindNet(net))
+        v.SetLocked(True)
+        board.Add(v)
     tx, ty = bd.get("title_pos", (W / 2, H - 1.2 if not bd["slot"] else H - 2))
-    add_text(board, f'{bd["title"]} r{REV}', tx, ty, pcbnew.F_SilkS, 1.2, angle=bd.get("title_angle", 0))
+    add_text(board, f'{bd["title"]} r{REV}', tx, ty, pcbnew.F_SilkS, bd.get("title_size", 1.2),
+             angle=bd.get("title_angle", 0))
 
     # Netclasses live in the project file; written after SaveBoard.
     pcbnew.SaveBoard(str(pcb_path), board)

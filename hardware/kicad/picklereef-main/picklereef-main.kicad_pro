@@ -382,6 +382,14 @@
       {
         "netclass": "POWER",
         "pattern": "SW_?"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "PGND_?"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "BUCK5_IN"
       }
     ]
   },
