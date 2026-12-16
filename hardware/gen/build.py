@@ -627,11 +627,32 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         for px, py in ((kx1, ky1), (kx2, ky1), (kx2, ky2), (kx1, ky2)):
             ol.Append(mm(px + ORIGIN[0]), mm(py + ORIGIN[1]))
         board.Add(za)
+    for kx1, ky1, kx2, ky2 in bd.get("mains_keepouts", []):
+        for name, layers, no_tracks in (("MAINS_KEEPOUT_INNER", (pcbnew.In1_Cu, pcbnew.In2_Cu), True),
+                                        ("MAINS_KEEPOUT_OUTER", (pcbnew.F_Cu, pcbnew.B_Cu), False)):
+            za = pcbnew.ZONE(board)
+            za.SetIsRuleArea(True)
+            za.SetZoneName(name)
+            za.SetDoNotAllowTracks(no_tracks)
+            za.SetDoNotAllowVias(no_tracks)
+            za.SetDoNotAllowZoneFills(True)
+            za.SetDoNotAllowPads(False)
+            za.SetDoNotAllowFootprints(False)
+            ls = pcbnew.LSET()
+            for l in layers:
+                ls.AddLayer(l)
+            za.SetLayerSet(ls)
+            ol = za.Outline()
+            ol.NewOutline()
+            for px, py in ((kx1, ky1), (kx2, ky1), (kx2, ky2), (kx1, ky2)):
+                ol.Append(mm(px + ORIGIN[0]), mm(py + ORIGIN[1]))
+            board.Add(za)
     if bd["slot"]:
         x1, y1, x2, y2 = bd["slot"]
         add_rect(board, x1, y1, x2, y2, pcbnew.Edge_Cuts)
-        add_text(board, "SELV 12V", x1 - 14, 3, pcbnew.F_SilkS, 1.5)
-        add_text(board, "DANGER 240VAC", x2 + 22, 3, pcbnew.F_SilkS, 1.5)
+        ly = bd.get("slot_label_y", 3)
+        add_text(board, "SELV 12V", x1 - 14, ly, pcbnew.F_SilkS, 1.5)
+        add_text(board, "DANGER 240VAC", x2 + 22, ly, pcbnew.F_SilkS, 1.5)
         # Rule area SLOT_MARGIN: the DRU relaxes copper-to-edge clearance next to the internal slot
         # (the 3 mm mains edge rule is for the outer edge; the slot only adds creepage).
         za = pcbnew.ZONE(board)
@@ -679,7 +700,8 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         t.SetNet(board.FindNet(net))
         t.SetLocked(True)
         board.Add(t)
-    add_text(board, f'{bd["title"]} r{REV}', W / 2, H - 1.2 if not bd["slot"] else H - 2, pcbnew.F_SilkS, 1.2)
+    tx, ty = bd.get("title_pos", (W / 2, H - 1.2 if not bd["slot"] else H - 2))
+    add_text(board, f'{bd["title"]} r{REV}', tx, ty, pcbnew.F_SilkS, 1.2)
 
     # Netclasses live in the project file; written after SaveBoard.
     pcbnew.SaveBoard(str(pcb_path), board)
@@ -698,6 +720,14 @@ def write_project(bd, proj_dir):
                    dict(base, name="POWER", track_width=1.2, clearance=0.15, via_diameter=0.8, via_drill=0.4,
                         priority=1)]
         patterns = [{"netclass": "POWER", "pattern": p} for p in bd["power_nets"]]
+        if bd.get("mains_classes"):  # 240 V nets on a JLC board: wide tracks, big clearances, outer layers only
+            classes.append(dict(base, name="MAINS", track_width=2.5, clearance=4.0, via_diameter=0.8, via_drill=0.4,
+                                priority=0))
+            classes.append(dict(base, name="MAINS_SIG", track_width=0.8, clearance=4.0, via_diameter=0.8, via_drill=0.4,
+                                priority=1))
+            patterns += [{"netclass": "MAINS_SIG", "pattern": "ACS_*"}, {"netclass": "MAINS", "pattern": "AC_*"}]
+        if bd.get("dru"):
+            (proj_dir / f'{bd["name"]}.kicad_dru').write_text(bd["dru"])
         ns = data.setdefault("net_settings", {})
         ns["classes"] = classes
         ns["netclass_patterns"] = patterns
@@ -748,7 +778,7 @@ def write_lib_tables(proj_dir):
 def main():
     sch_only = "--sch-only" in sys.argv
     write_custom_footprints()
-    bds = [boards.main_board(), boards.mains(), boards.gyre_board()]
+    bds = [boards.main_board(), boards.mains(), boards.gyre_board(), boards.one_board()]
     all_parts = [p for bd in bds for p in bd["parts"]]
     table = build_symbol_table(all_parts)
     write_symbol_lib(table, all_parts)

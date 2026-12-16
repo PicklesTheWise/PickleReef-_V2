@@ -648,3 +648,181 @@ def gyre_board():
                      "J4": ("GYRE B", 1.3, 0, -2.2)},
         polarity_dots=dict(prefixes=["D", "ZD", "LED", "U", "Q", "J"], skip=[]),
     )
+
+
+# ========================================================================= ONE BOARD (main + Gyre + mains, JLC)
+# main_board() + gyre_channel() x2 + mains() composed into one 4-layer board. Nothing in the three source boards is
+# changed: this function copies and moves their parts.
+#   ref map:  main board refs unchanged;  Gyre refs +100 (U1 -> U101, C10 -> C110, J3 -> J103, F2 -> F102 ...);
+#             mains refs +200 (K1 -> K201, U5 -> U205, J2 -> J202, F1 -> F201 ...).
+#   dropped:  main J17 (mains ribbon) and J18 (12 V to mains), mains J1 / J7 (their ends), the Gyre board's own 24 V
+#             input chain (F1 Q1 ZD1 R1 C1 D1 J1) and host header J2: the main board's input chain feeds everything.
+#   merged nets: GND +3V3 +5V +24V +12V I2C_SDA I2C_SCL and the five mains command nets (same names on both sides).
+#   Gyre signals use the main board's spare GPIOs directly (nets renamed to SP_IOnn); J21 keeps only the pins left.
+MAINS_OX, MAINS_OY = 110.0, 0.0
+
+
+def _renum(part, offset, netmap=None):
+    import re
+    m = re.match(r"([A-Za-z]+)(\d+)$", part.ref)
+    part.ref = f"{m.group(1)}{int(m.group(2)) + offset}"
+    if netmap:
+        part.pins = [(n, nm, netmap.get(net, net)) for n, nm, net in part.pins]
+    return part
+
+
+def _shift(part, dx, dy):
+    if part.at is not None:
+        part.at = (part.at[0] + dx, part.at[1] + dy)
+    return part
+
+
+ONE_DRU = """(version 1)
+
+# PickleReef V2 one-board design: main + Gyre drivers + 240 V mains section on one JLC 4-layer board.
+# Net classes come from the project file: MAINS = AC_*, MAINS_SIG = ACS_*.
+# Mains copper is on the outer layers only; the mains zone has rule areas that keep every inner-layer pour, track
+# and via out, and the outer-layer GND pours out (MAINS_KEEPOUT_*). Refs: mains parts are K2xx / U20x / F20x.
+
+(rule "Mains track width"
+  (condition "A.NetClass == 'MAINS'")
+  (constraint track_width (min 2.5mm)))
+
+(rule "Mains signal track width"
+  (condition "A.NetClass == 'MAINS_SIG'")
+  (constraint track_width (min 0.8mm)))
+
+(rule "Mains between nets"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass == 'MAINS*' && A.Net != B.Net")
+  (constraint clearance (min 3mm))
+  (constraint creepage (min 3mm)))
+
+# Mains to anything low-voltage that has a net: 6 mm air, 8 mm creepage.
+(rule "Mains to SELV"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != ''")
+  (constraint clearance (min 6mm))
+  (constraint creepage (min 8mm)))
+
+# Across the milled slot (rule area SLOT_MARGIN) the slot supplies the creepage, as on the standalone mains board.
+(rule "Mains to SELV across the slot"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.intersectsArea('SLOT_MARGIN') && B.intersectsArea('SLOT_MARGIN')")
+  (constraint clearance (min 2.5mm))
+  (constraint creepage (min 8mm)))
+
+(rule "Mains to board edge"
+  (condition "A.NetClass == 'MAINS*'")
+  (constraint edge_clearance (min 3mm)))
+
+# Relays (K2xx) and SSR / opto (U20x) carry their own rated input-to-output spacing.
+(rule "Slot-bridging relays"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.memberOfFootprint('K2*') && B.memberOfFootprint('K2*')")
+  (constraint clearance (min 2mm))
+  (constraint creepage (min 2mm)))
+
+(rule "Slot-bridging SSR"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.memberOfFootprint('U20?') && B.memberOfFootprint('U20?')")
+  (constraint clearance (min 2mm))
+  (constraint creepage (min 2mm)))
+
+(rule "Slot-bridging parts near slot"
+  (condition "A.memberOfFootprint('K2*') || A.memberOfFootprint('U20?')")
+  (constraint edge_clearance (min 0.3mm)))
+
+(rule "Slot margin"
+  (condition "A.intersectsArea('SLOT_MARGIN')")
+  (constraint edge_clearance (min 0.3mm)))
+
+(rule "Opto input pair"
+  (condition "A.NetClass == 'MAINS_SIG' && B.NetClass == 'MAINS_SIG'")
+  (constraint clearance (min 0.4mm))
+  (constraint creepage (min 0.4mm)))
+"""
+
+
+def one_board():
+    """Function-grouped layout (210 x 164):
+         top left   logic (ESP32, USB-C at the far corner from mains, input conditioning, JST sensor bank), J21 spare
+         top right  mains block (inlet on the top edge, outlets on the right edge, slot, keep-outs), 12 V taken from the buck
+         left col   12 V buck, 5 V buck, 24 V input chain (J1 bottom edge); pump driver; roller / ATO H-bridges
+         right low  Gyre A and B with their fuses and SCL buffer above; every DC output terminal on the bottom edge."""
+    mb, nb = main_board(), mains()
+    W, H = 210, 156
+    ox, oy = MAINS_OX, MAINS_OY
+    gy_net = {"PWM_A_H": "SP_IO9", "PWM_B_H": "SP_IO11", "FG_A_H": "SP_IO44", "FG_B_H": "SP_IO8", "GYRE_B_EN": "SP_IO3"}
+    used = set(gy_net.values())
+    group_shift = {"mcu_fixed": (-14, 0), "usb_c": (-14, 0), "power": (-17, 0), "bucks": (-49, 0),
+                   "pump_fixed": (-155, 84)}
+    parts = []
+    for p in mb["parts"]:
+        if p.ref in ("J17", "J18"):
+            continue
+        if p.ref == "J21":
+            p.pins = [(n, nm, None if net in used else net) for n, nm, net in p.pins]
+        if p.group in group_shift:
+            _shift(p, *group_shift[p.group])
+        if p.ref == "F3":  # the 12 V buck's fuse joins the 24 V input chain
+            p.at, p.group = None, "input"
+        parts.append(p)
+    # ---- Gyre channels: connectors on the bottom edge, bulk caps under the chips
+    ax, bx, cy = 128, 176, 125
+    gy = gyre_channel("A", ax, cy, "F2") + gyre_channel("B", bx, cy, "F3")
+    gy += [
+        ic("U3", "SN74LVC1G126DBVR", "BUF", SOT23_5, [(1, "OE", "GYRE_B_EN"), (2, "A", "I2C_SCL"), (3, "GND", "GND"),
+                                                      (4, "Y", "SCL_B"), (5, "VCC", "+3V3")], "logic"),
+        Cs("C2", "100n", "+3V3", "GND", "logic"),
+        Rs("R2", "100k", "GYRE_B_EN", "GND", "logic"), Rs("R3", "4k7", "SCL_B", "+3V3", "logic"),
+    ]
+    parts += [_renum(p, 100, gy_net) for p in gy]
+    # ---- mains block at the top-right corner, exactly as on the standalone board
+    for p in nb["parts"]:
+        if p.ref in ("J1", "J7"):
+            continue
+        _shift(p, ox, oy)
+        parts.append(_renum(p, 200))
+    ribbon = {"GP_CMD", "SKIMMER_CMD", "HEAT_MASTER", "HEAT_SSR1", "HEAT_SSR2"}
+    stubs = []
+    for net, a, b, w in nb["stubs"]:
+        if net in ribbon:
+            continue
+        if net == "+12V" and (a, b) in (((5, 16), (9, 12)), ((9, 12), (16, 8)), ((16, 8), (20, 8))):
+            continue
+        stubs.append((net, (a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy), w))
+    sx1, sy1, sx2, sy2 = nb["slot"]
+    slot = (sx1 + ox, sy1 + oy, sx2 + ox, sy2 + oy)
+    mw, mh = nb["size"]
+    mounts = [(4, 4), (56, 56.5), (4, H - 4), (112, H - 4), (W - 4, H - 4)] + [(mx + ox, my + oy) for mx, my in nb["mounts"]]
+    regions = dict(mb["regions"])
+    regions.update({
+        "usb": (6, 12, 24, 14), "usb_c": (8, 0, 14, 11), "esp_sup": (60, 6, 40, 26),
+        "inputs": (6, 31, 92, 14), "bank": (6, 45, 92, 17, "ordered"),
+        "spare": (92, 43, 14, 20),
+        "input": (52, 97, 52, 24), "edge_bottom": (97, H - 14, 12, 12, "ordered"),
+        "pump": (4, 119, 42, 7), "pump_pwr": (4, 128, 44, 16), "out_pump": (50, H - 14, 20, 12, "ordered"),
+        "out_motor": (72, H - 14, 24, 12, "ordered"),
+        "motor_a": (56, 125, 26, 17), "motor_b": (82, 125, 26, 17),
+        "fixed": (0, 0, 0, 0), "gyA": (0, 0, 0, 0), "gyB": (0, 0, 0, 0),
+        "fuses": (110, 94, 96, 9), "logic": (112, 105, 60, 9),
+        "gyA_pass": (ax + 9, cy - 9, 12, 24), "gyB_pass": (bx + 9, cy - 9, 12, 24),
+        "motorA": (ax - 6, H - 14, 22, 12, "ordered"), "motorB": (bx - 6, H - 14, 22, 12, "ordered"),
+    })
+    sol = [r for r in mb["solid_gnd"] if r != "J17"] + ["U101", "U102"]
+    sections = [("ESP32", ["mcu_fixed", "esp_sup"]), ("INPUT CONDITIONING", ["inputs"]), ("INPUTS", ["bank"]),
+                ("USB", ["usb", "usb_c"]), ("SPARE I/O", ["spare"]),
+                ("12V BUCK", ["power"]), ("5V BUCK", ["bucks"]), ("24V INPUT", ["input"]),
+                ("PUMP", ["pump_fixed", "pump", "pump_pwr"]), ("ROLLER / ATO", ["motor_a", "motor_b"]),
+                ("GYRE A", ["gyA", "gyA_pass"]), ("GYRE B", ["gyB", "gyB_pass"]), ("GYRE FEED", ["fuses", "logic"]),
+                ("MAINS 240V", ["fixed"])]
+    pad_labels = [t for t in mb["pad_labels"] if t[0] != "J18"] + \
+        [(j, str(k + 1), ch, 0, -6.8) for j in ("J103", "J104") for k, ch in enumerate("UVW")]
+    labels = {k: v for k, v in mb["conn_labels"].items() if k not in ("J17", "J18")}
+    labels.update({"J103": ("GYRE A", 1.3, 0, -2.2), "J104": ("GYRE B", 1.3, 0, -2.2)})
+    keep = [(slot[2], 0, ox + mw, oy + mh)]
+    return dict(
+        name="picklereef-one", title="PickleReef V2 one-board",
+        size=(W, H), parts=placed(parts, {r: i for i, r in enumerate(["J4", "J5", "J2", "J1"])}, {}),
+        slot=slot, slot_label_y=3, title_pos=(30, 148), mains_keepouts=keep, mains_classes=True, dru=ONE_DRU,
+        jlc=True, layers=4, mounts=mounts, mount_keepout=3.6, regions=regions,
+        prewire=mb["prewire"], pad_labels=pad_labels, hand_solder=mb["hand_solder"], polarity_dots=mb["polarity_dots"],
+        conn_labels=labels, logos=[], solid_gnd=sol, ties=mb["ties"], stubs=stubs,
+        power_nets=mb["power_nets"] + ["VM_?", "U_?", "V_?", "W_?", "SW_?"], sections=sections,
+    )
