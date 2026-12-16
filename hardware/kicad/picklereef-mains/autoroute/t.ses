@@ -1,0 +1,80 @@
+(session "picklereef-mains"
+  (base_design "picklereef-mains")
+  (placement
+    (resolution um 10)
+    (component "TerminalBlock_MetzConnect_Type175_RT02703HBLC_1x03_P7.50mm_Horizontal"
+      (place J2 1460250 -432750 front 90)
+      (place J3 1618400 -432750 front 90)
+      (place J4 1460250 -703250 front 90)
+      (place J5 1618400 -703250 front 90)
+      (place J6 1460250 -973750 front 90)
+    )
+    (component "IDC-Header_2x05_P2.54mm_Vertical"
+      (place J1 300000 -580000 front 0)
+    )
+    (component "MountingHole_3.2mm_M3"
+      (place H1 240000 -240000 front 0)
+      (place H2 1760000 -240000 front 0)
+      (place H3 240000 -1160000 front 0)
+      (place H4 1760000 -1160000 front 0)
+    )
+    (component "R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal"
+      (place R1 1184750 -365750 front 0)
+      (place R2 1184750 -451250 front 0)
+    )
+    (component "RV_Disc_D12mm_W4.2mm_P7.5mm"
+      (place RV1 1195250 -527050 front 0)
+      (place RV2 1195250 -609550 front 0)
+      (place RV3 1195250 -692050 front 0)
+      (place RV4 1195250 -774550 front 0)
+    )
+    (component "Relay_SPDT_Finder_40.31"
+      (place K1 440000 -280000 front 0)
+      (place K2 440000 -800000 front 0)
+    )
+    (component "SSR_Omron_G3MB-202P"
+      (place U1 621600 -470000 front 180)
+      (place U2 621600 -570000 front 180)
+      (place U3 621600 -670000 front 180)
+    )
+    (component "D_DO-35_SOD27_P7.62mm_Horizontal"
+      (place D1 230750 -932750 front 0)
+      (place D2 363450 -932750 front 0)
+    )
+    (component "DIP-6_W7.62mm_Socket"
+      (place U4 558100 -1060000 front 180)
+    )
+    (component "Fuseholder_Cylinder-5x20mm_Bulgin_FX0457_Horizontal_Closed"
+      (place F1 805950 -305750 front 0)
+      (place F2 805950 -472249.990000000050000000000000000000 front 0)
+      (place F3 805950 -638750 front 0)
+      (place F4 805950 -805249.990000000000000000000000 front 0)
+      (place F5 805950 -971750 front 0)
+    )
+    (component "C_Rect_L18.0mm_W6.0mm_P15.00mm_FKS3_FKP3"
+      (place C1 1187750 -272750 front 0)
+    )
+  )
+  (was_is
+  )
+  (routes 
+    (resolution um 10)
+    (parser
+      (host_cad "KiCad's Pcbnew")
+      (host_version "10.0.8-rc1")
+    )
+    (library_out 
+      (padstack "Via[0-1]_1800:1000_um"
+        (shape
+          (circle F.Cu 18000 0 0)
+        )
+        (shape
+          (circle B.Cu 18000 0 0)
+        )
+        (attach off)
+      )
+    )
+    (network_out 
+    )
+  )
+)

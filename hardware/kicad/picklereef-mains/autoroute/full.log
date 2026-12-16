@@ -1,0 +1,54 @@
+2026-12-11 15:36:29.460 INFO   Freerouting v2.6.0 (build-date: 2026-11-25)
+2026-12-11 15:36:29.803 INFO   Hardware: 8 CPU cores, 186 CPU score, 4050 MB RAM
+2026-12-11 15:36:29.807 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-12-11 15:36:30.943 WARN   The '-mp' command-line flag is deprecated and will be removed in a future release; use '--router.autorouter.max_passes' instead.
+2026-12-11 15:36:30.996 WARN   Shape.read_circle_scope: layer with name 'F.Cu' not found in layer structure.
+2026-12-11 15:36:30.996 WARN   Shape.read_circle_scope: layer with name 'F.Cu' not found in layer structure.
+2026-12-11 15:36:31.226 WARN   Shape.read_circle_scope: layer with name 'F.Cu' not found in layer structure.
+2026-12-11 15:36:31.245 WARN   Shape.read_circle_scope: layer with name 'F.Cu' not found in layer structure.
+2026-12-11 15:36:31.270 INFO   [5622FC\8A75FB] Loading board file 'picklereef-mains.dsn'...
+2026-12-11 15:36:31.299 WARN   Shape.read_circle_scope: layer with name 'F.Cu' not found in layer structure.
+2026-12-11 15:36:31.300 WARN   Shape.read_circle_scope: layer with name 'F.Cu' not found in layer structure.
+2026-12-11 15:36:31.425 INFO   [5622FC\8A75FB] Job '5622FC\8A75FB' started at 2026-12-11T15:36:31.424214900Z.
+2026-12-11 15:36:31.540 WARN   Design Warning: Board has 10 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 10 unfixable violation(s) (cannot be resolved by Freerouting):
+      * 10 pin-to-pin clearance violations (first 5 shown):
+          - U4.3 <-> U4.2 [net AC_N]
+          - U4.3 <-> U4.2 [net AC_N]
+          - U4.2 [net AC_N] <-> U4.1 [net AC_SENSE]
+          - U4.2 [net AC_N] <-> U4.1 [net AC_SENSE]
+          - U3.3 [net +12V] <-> U3.2 [net AC_SK_SW]
+          ... and 5 more
+  - 0 potentially fixable violations
+Notice: Freerouting does not modify component placement, board outlines, or fixed items.
+Resolving these 10 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2026-12-11 15:36:31.627 INFO   [5622FC\8A75FB] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=7.
+2026-12-11 15:36:31.757 INFO   [5622FC\8A75FB] Fanout stage is enabled but skipped because the board has no SMD pins.
+2026-12-11 15:36:31.815 INFO   [5622FC\8A75FB] Auto-routing stage started on board '6ac16998d4b7bb146d906f8cc43c181d' with baseline score 0.00 for 54 unrouted items.
+2026-12-11 15:36:32.053 INFO   [5622FC\8A75FB] Auto-routing pass #1 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.21 seconds with score 0.00 (54 unrouted and 10 violations).
+2026-12-11 15:36:32.168 INFO   [5622FC\8A75FB] Auto-routing pass #2 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.10 seconds with score 0.00 (54 unrouted and 10 violations).
+2026-12-11 15:36:32.258 INFO   [5622FC\8A75FB] Auto-routing pass #3 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.08 seconds with score 0.00 (54 unrouted and 10 violations).
+2026-12-11 15:36:32.324 INFO   [5622FC\8A75FB] Auto-routing pass #4 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.06 seconds with score 0.00 (54 unrouted and 10 violations).
+2026-12-11 15:36:32.409 INFO   [5622FC\8A75FB] Auto-routing pass #5 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.08 seconds with score 0.00 (54 unrouted and 10 violations).
+2026-12-11 15:36:32.470 INFO   [5622FC\8A75FB] Auto-routing pass #6 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.517 INFO   [5622FC\8A75FB] Auto-routing pass #7 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.04 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.576 INFO   [5622FC\8A75FB] Auto-routing pass #8 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.623 INFO   [5622FC\8A75FB] Auto-routing pass #9 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.04 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.694 INFO   [5622FC\8A75FB] Auto-routing pass #10 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.07 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.765 INFO   [5622FC\8A75FB] Auto-routing pass #11 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.06 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.828 INFO   [5622FC\8A75FB] Auto-routing pass #12 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.879 INFO   [5622FC\8A75FB] Auto-routing pass #13 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.934 INFO   [5622FC\8A75FB] Auto-routing pass #14 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:32.988 INFO   [5622FC\8A75FB] Auto-routing pass #15 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:33.045 INFO   [5622FC\8A75FB] Auto-routing pass #16 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:33.105 INFO   [5622FC\8A75FB] Auto-routing pass #17 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:33.155 INFO   [5622FC\8A75FB] Auto-routing pass #18 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.05 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:33.201 INFO   [5622FC\8A75FB] Auto-routing pass #19 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.04 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:33.241 INFO   [5622FC\8A75FB] Auto-routing pass #20 on board '6ac16998d4b7bb146d906f8cc43c181d' was completed in 0.04 seconds with score 0.00 (54 unrouted and 10 violations), using 0.73 CPU seconds and the job allocated 0.11 GB of memory so far.
+2026-12-11 15:36:33.308 INFO   [5622FC\8A75FB] Routing fallback skipped: the pass loop stopped at its pass limit with 54 unrouted, 0 new violations (10 total), score 0.00.
+2026-12-11 15:36:33.325 INFO   [5622FC\8A75FB] Auto-routing stage completed: started with 54 unrouted nets, completed in 1.68 seconds, final score: 0.00 (54 unrouted and 10 violations), using 0.73 total CPU seconds, 0.11 GB total allocated, and 36.6 MB peak heap usage.
+2026-12-11 15:36:33.341 INFO   [5622FC\8A75FB] Skipping optimization stage: the board has no vias to eliminate and initial optimizer score (1000.00) is already >= 950.00.
+2026-12-11 15:36:33.365 INFO   [5622FC\8A75FB] Step slide: 0 of 0 tried moves kept in 0 passes, trace length 0.00 -> 0.00 mm, bends 0 -> 0, vias 0 -> 0, incomplete connections 54 -> 54, clearance violations 10 -> 10, in 0.02 seconds using 0.02 CPU seconds.
+2026-12-11 15:36:33.370 INFO   [5622FC\8A75FB] Job '5622FC\8A75FB' finished with state: COMPLETED (elapsed: 1.94 seconds, finished at UTC: 2026-12-11T15:36:33.368343200Z).
+2026-12-11 15:36:33.400 INFO   Saving output file 'C:\Users\fluff\Documents\Platformio\Projects\PickleReef_V2\hardware\kicad\picklereef-mains\autoroute\t.ses' (SES)...
+2026-12-11 15:36:33.403 INFO   Successfully saved output file 'C:\Users\fluff\Documents\Platformio\Projects\PickleReef_V2\hardware\kicad\picklereef-mains\autoroute\t.ses' (2422 bytes).

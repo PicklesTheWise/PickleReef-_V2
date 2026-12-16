@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "picklereef")(type "KiCad")(uri "${KIPRJMOD}/../lib/picklereef.kicad_sym")(options "")(descr "PickleReef generated symbols"))
+)

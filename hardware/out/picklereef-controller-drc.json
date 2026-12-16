@@ -1,0 +1,171 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-11T18:11:39",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "key": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clipped by solder mask",
+            "key": "silk_over_copper"
+        },
+        {
+            "description": "Silkscreen clipped by board edge",
+            "key": "silk_edge_clearance"
+        },
+        {
+            "description": "Text height out of range",
+            "key": "text_height"
+        },
+        {
+            "description": "Text thickness out of range",
+            "key": "text_thickness"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "picklereef-controller.kicad_pcb",
+    "unconnected_items": [
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 5 [EXP_B4] of U4",
+                    "pos": {
+                        "x": 99.775,
+                        "y": 104.975
+                    },
+                    "uuid": "8df35e46-5b5b-4cc1-95fa-d7899c2c789f"
+                },
+                {
+                    "description": "PTH pad 6 [EXP_B4] of J15",
+                    "pos": {
+                        "x": 130.625,
+                        "y": 137.795
+                    },
+                    "uuid": "e67a2a70-d3ec-439a-8128-b121cf130f13"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 7 [BUZZER_CMD] of U5",
+                    "pos": {
+                        "x": 54.845,
+                        "y": 105.215
+                    },
+                    "uuid": "bb5cad9b-ce18-4911-ad84-07cdb5834f55"
+                },
+                {
+                    "description": "PTH pad 24 [BUZZER_CMD] of U4",
+                    "pos": {
+                        "x": 99.775,
+                        "y": 97.355
+                    },
+                    "uuid": "beccd172-c42a-4491-8e4e-5267a0652646"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 27 [EXP_A6] of U4",
+                    "pos": {
+                        "x": 92.155,
+                        "y": 97.355
+                    },
+                    "uuid": "201fc4e8-5242-47e7-a347-c202dc3f039e"
+                },
+                {
+                    "description": "PTH pad 4 [EXP_A6] of J15",
+                    "pos": {
+                        "x": 125.545,
+                        "y": 137.795
+                    },
+                    "uuid": "2978fed5-0c6a-4c5a-8ce8-daeb0a810a61"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 2 [PUMP_PWM] of U6",
+                    "pos": {
+                        "x": 92.155,
+                        "y": 58.975
+                    },
+                    "uuid": "5cb0d396-97dc-412d-b0e9-a7fb3b407ab2"
+                },
+                {
+                    "description": "PTH pad 9 [PUMP_PWM] of U1",
+                    "pos": {
+                        "x": 156.32,
+                        "y": 86.0
+                    },
+                    "uuid": "a821c3d3-4457-41f9-abf8-ca496086dc27"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        },
+        {
+            "description": "Missing connection between items",
+            "items": [
+                {
+                    "description": "PTH pad 1 [HEAT_SSR1] of U5",
+                    "pos": {
+                        "x": 39.605,
+                        "y": 105.215
+                    },
+                    "uuid": "1e4808d3-66f9-4e6f-a2e3-8d5a1ec5891b"
+                },
+                {
+                    "description": "Track [HEAT_SSR1] on B.Cu, length 9.6520 mm",
+                    "pos": {
+                        "x": 138.35,
+                        "y": 116.41
+                    },
+                    "uuid": "70cad15a-2cd1-4cd7-8699-6068b6a1f35c"
+                }
+            ],
+            "severity": "error",
+            "type": "unconnected_items"
+        }
+    ],
+    "violations": []
+}

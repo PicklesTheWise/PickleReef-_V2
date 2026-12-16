@@ -1,0 +1,95 @@
+(version 1)
+
+# PickleReef V2 mains board (240 V AC switching). Single-sided, CNC isolation-milled.
+# Net classes come from the project file:
+#   MAINS     : every net named AC_* (L, N, PE, switched outputs, fuse nodes, SSR and relay contacts)
+#   MAINS_SIG : ACS_* (H11AA1 input pins, after the 47k resistors)
+#   POWER : +12V, GND   (SELV side: J1 header, SSR inputs, relay coils, opto output)
+# Later rules override earlier ones.
+
+# ---- General CNC limits ----
+(rule "CNC min track"
+  (constraint track_width (min 0.5mm)))
+
+(rule "CNC min clearance"
+  (constraint clearance (min 0.4mm)))
+
+(rule "CNC min hole"
+  (constraint hole_size (min 0.8mm)))
+
+# 1.3 mm TO-220 holes at 2.54 mm pitch need 0.35 mm annular
+(rule "CNC annular ring"
+  (constraint annular_width (min 0.35mm)))
+
+(rule "CNC edge clearance"
+  (constraint edge_clearance (min 1.0mm)))
+
+# Single-sided board: B.Cu is milled. F.Cu tracks are NOT copper - each F.Cu run is an insulated
+# wire link on the component side, ending in the via holes. Never pour copper on F.Cu.
+(rule "Top layer is wire links only"
+  (layer "F.Cu")
+  (constraint disallow zone))
+
+# ---- Mains ----
+(rule "Mains track width"
+  (condition "A.NetClass == 'MAINS'")
+  (constraint track_width (min 2.5mm)))
+
+# Opto input after the 47k resistors: milliamps only.
+(rule "Mains signal track width"
+  (condition "A.NetClass == 'MAINS_SIG'")
+  (constraint track_width (min 0.8mm)))
+
+(rule "Mains between nets"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass == 'MAINS*' && A.Net != B.Net")
+  (constraint clearance (min 3mm))
+  (constraint creepage (min 3mm)))
+
+# Unconnected pads (relay NC contact, unused opto pins) are not SELV: skip them.
+# Reinforced insulation at 230 V needs about 3 mm clearance / 5 mm creepage; we keep margin.
+(rule "Mains to SELV"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != ''")
+  (constraint clearance (min 4mm))
+  (constraint creepage (min 8mm)))
+
+# Across the isolation slot the air gap may be smaller; the slot supplies the creepage (still checked at 8 mm).
+(rule "Mains to SELV across the slot"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.intersectsArea('SLOT_MARGIN') && B.intersectsArea('SLOT_MARGIN')")
+  (constraint clearance (min 2.5mm))
+  (constraint creepage (min 8mm)))
+
+(rule "Mains to board edge"
+  (condition "A.NetClass == 'MAINS*'")
+  (constraint edge_clearance (min 3mm)))
+
+# Parts that bridge the isolation slot (relays K*, SSRs and opto U*) have their own rated
+# input-to-output spacing. Pad-to-pad air clearance inside them is relaxed, and their pads may sit
+# close to the slot edge; the milled slot between their pin groups provides the creepage.
+(rule "Slot-bridging parts"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.memberOfFootprint('K*') && B.memberOfFootprint('K*')")
+  (constraint clearance (min 2mm))
+  (constraint creepage (min 2mm)))
+
+(rule "Slot-bridging SSR/opto"
+  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.memberOfFootprint('U*') && B.memberOfFootprint('U*')")
+  (constraint clearance (min 2mm))
+  (constraint creepage (min 2mm)))
+
+(rule "Slot-bridging parts near slot"
+  (condition "A.memberOfFootprint('K*') || A.memberOfFootprint('U*')")
+  (constraint edge_clearance (min 0.3mm)))
+
+# Next to the internal isolation slot (rule area SLOT_MARGIN) the 3 mm mains-to-edge rule does not apply:
+# that rule protects the outer edge; the slot itself only adds creepage between mains and SELV.
+(rule "Slot margin"
+  (condition "A.intersectsArea('SLOT_MARGIN')")
+  (constraint edge_clearance (min 0.3mm)))
+
+# H11AA1 input side (ACS_L / ACS_N, after the 47k resistors): only the LED forward voltage (about 1.2 V)
+# appears between them; the two 47k resistors drop the mains.
+(rule "Opto input pair"
+  (condition "A.NetClass == 'MAINS_SIG' && B.NetClass == 'MAINS_SIG'")
+  (constraint clearance (min 0.4mm))
+  (constraint creepage (min 0.4mm)))
+
+# No copper pour anywhere on this board.

@@ -1,0 +1,91 @@
+java -jar C:/Users/fluff/AppData/Local/Temp/claude/s/103676853997/scratchpad/freerouting/freerouting-2.6.0.jar -de C:\Users\fluff\Documents\Platformio\Projects\PickleReef_V2\hardware\kicad\picklereef-mains\autoroute\picklereef-mains.dsn -do C:\Users\fluff\Documents\Platformio\Projects\PickleReef_V2\hardware\kicad\picklereef-mains\autoroute\picklereef-mains.ses --router.autorouter.max_passes=60 --gui.enabled=false --router.automatic_neckdown=false --router.autorouter.fallback_strategies=direct-first,fanout-retry,short-escape,open-escape,no-fanout --router.copper_to_edge_clearance_um=3000
+2026-12-11 15:58:18.442 INFO   Freerouting v2.6.0 (build-date: 2026-11-25)
+2026-12-11 15:58:18.750 INFO   Hardware: 8 CPU cores, 467 CPU score, 4050 MB RAM
+2026-12-11 15:58:18.753 WARN   GUI is disabled and you don't have a console available, so the only feedback from Freerouting is in the log.
+2026-12-11 15:58:20.107 INFO   [DC4CE5\3F2DA8] Loading board file 'picklereef-mains.dsn'...
+2026-12-11 15:58:20.252 INFO   [DC4CE5\3F2DA8] Job 'DC4CE5\3F2DA8' started at 2026-12-11T15:58:20.251457300Z.
+2026-12-11 15:58:20.340 WARN   Design Warning: Board has 32 pre-existing clearance violation(s) in the loaded design (before routing):
+  - 32 unfixable violation(s) (cannot be resolved by Freerouting):
+      * 20 pin-to-pin clearance violations (first 5 shown):
+          - U4.3 <-> U4.2 [net ACS_N]
+          - U4.3 <-> U4.1 [net ACS_L]
+          - U4.3 <-> U4.2 [net ACS_N]
+          - U4.3 <-> U4.1 [net ACS_L]
+          - U4.2 [net ACS_N] <-> U4.1 [net ACS_L]
+          ... and 15 more
+      * 12 fixed trace/via clearance violations (first 5 shown):
+          - FixedTrace#497 [net AC_SK_SW] <-> FixedTrace#492 [net +12V]
+          - FixedTrace#497 [net AC_SK_SW] <-> U3.3 [net +12V]
+          - FixedTrace#497 [net AC_SK_SW] <-> ObstacleArea#3
+          - FixedTrace#496 [net AC_H2_SW] <-> FixedTrace#494 [net +12V]
+          - FixedTrace#496 [net AC_H2_SW] <-> U2.3 [net +12V]
+          ... and 7 more
+  - 0 potentially fixable violations
+Notice: Freerouting does not modify component placement, board outlines, or fixed items.
+Resolving these 32 unfixable violation(s) is the responsibility of the board author in their EDA tool (e.g. KiCad).
+2026-12-11 15:58:20.436 INFO   [DC4CE5\3F2DA8] Pipeline thread limits: autorouter pass is single-threaded, optimizer.max_threads=7.
+2026-12-11 15:58:20.494 INFO   [DC4CE5\3F2DA8] Fanout stage is enabled but skipped because the board has no SMD pins.
+2026-12-11 15:58:20.542 INFO   [DC4CE5\3F2DA8] Auto-routing stage started on board '92501d7793284bd7aa76ea5644f88dab' with baseline score 0.00 for 54 unrouted items.
+2026-12-11 15:58:22.007 INFO   [DC4CE5\3F2DA8] Auto-routing pass #1 on board '92501d7793284bd7aa76ea5644f88dab' was completed in 1.44 seconds with score 580.25 (17 unrouted and 32 violations), using 0.88 CPU seconds and the job allocated 0.20 GB of memory so far.
+2026-12-11 15:58:22.748 INFO   [DC4CE5\3F2DA8] Auto-routing pass #2 on board '1008d6a482be0b38f02b1758a1bfd0ce' was completed in 0.72 seconds with score 679.01 (13 unrouted and 32 violations), using 1.69 CPU seconds and the job allocated 0.50 GB of memory so far.
+2026-12-11 15:58:23.551 INFO   [DC4CE5\3F2DA8] Auto-routing pass #3 on board 'bd10808b06002e748f2dd787f126868c' was completed in 0.77 seconds with score 703.70 (12 unrouted and 32 violations), using 2.48 CPU seconds and the job allocated 0.89 GB of memory so far.
+2026-12-11 15:58:24.096 INFO   [DC4CE5\3F2DA8] Auto-routing pass #4 on board '9f81fc14e5014707e4c94b2cf579ec74' was completed in 0.52 seconds with score 753.09 (10 unrouted and 32 violations), using 2.48 CPU seconds and the job allocated 0.89 GB of memory so far.
+2026-12-11 15:58:24.605 INFO   [DC4CE5\3F2DA8] Auto-routing pass #5 on board '876000781fdcc691249e61c9bd44784e' was completed in 0.49 seconds with score 777.78 (9 unrouted and 32 violations), using 3.39 CPU seconds and the job allocated 1.29 GB of memory so far.
+2026-12-11 15:58:25.047 INFO   [DC4CE5\3F2DA8] Auto-routing pass #6 on board 'cdd18b59ceace2422d2b07ef9cc26f31' was completed in 0.42 seconds with score 753.09 (10 unrouted and 32 violations), using 3.39 CPU seconds and the job allocated 1.29 GB of memory so far.
+2026-12-11 15:58:25.487 INFO   [DC4CE5\3F2DA8] Auto-routing pass #7 on board '2bd835b222c9d0e4664c17d5f33bc998' was completed in 0.42 seconds with score 777.78 (9 unrouted and 32 violations), using 4.23 CPU seconds and the job allocated 1.76 GB of memory so far.
+2026-12-11 15:58:25.947 INFO   [DC4CE5\3F2DA8] Auto-routing pass #8 on board '3db50acdadbf0fcfc55aba59e0d4721e' was completed in 0.44 seconds with score 777.78 (9 unrouted and 32 violations), using 4.23 CPU seconds and the job allocated 1.76 GB of memory so far.
+2026-12-11 15:58:26.340 INFO   [DC4CE5\3F2DA8] Auto-routing pass #9 on board '7fda9d58875d5ef4330fa5c7d8cbc96f' was completed in 0.38 seconds with score 777.78 (9 unrouted and 32 violations), using 5.13 CPU seconds and the job allocated 2.29 GB of memory so far.
+2026-12-11 15:58:26.704 INFO   [DC4CE5\3F2DA8] Auto-routing pass #10 on board '4d986bbf15809ebccb787883c4e88d8d' was completed in 0.35 seconds with score 777.78 (9 unrouted and 32 violations), using 5.13 CPU seconds and the job allocated 2.29 GB of memory so far.
+2026-12-11 15:58:27.083 INFO   [DC4CE5\3F2DA8] Auto-routing pass #11 on board 'baa691c995551b33e6240644408f41e6' was completed in 0.36 seconds with score 777.78 (9 unrouted and 32 violations), using 5.13 CPU seconds and the job allocated 2.29 GB of memory so far.
+2026-12-11 15:58:27.361 INFO   [DC4CE5\3F2DA8] Auto-routing pass #12 on board '18bff3679b6ca8e3f0a46a7e7ff62d92' was completed in 0.26 seconds with score 777.78 (9 unrouted and 32 violations), using 6.06 CPU seconds and the job allocated 2.88 GB of memory so far.
+2026-12-11 15:58:27.645 INFO   [DC4CE5\3F2DA8] Auto-routing pass #13 on board 'f065924e52bb673ddaa7b8f305348c0b' was completed in 0.27 seconds with score 777.78 (9 unrouted and 32 violations), using 6.06 CPU seconds and the job allocated 2.88 GB of memory so far.
+2026-12-11 15:58:27.898 INFO   [DC4CE5\3F2DA8] Auto-routing pass #14 on board '3693e4f2f16b88b27439f8c0970ea3b3' was completed in 0.24 seconds with score 777.78 (9 unrouted and 32 violations), using 6.06 CPU seconds and the job allocated 2.88 GB of memory so far.
+2026-12-11 15:58:28.151 INFO   [DC4CE5\3F2DA8] Auto-routing pass #15 on board '1c036616f589381491b50b15332f97c6' was completed in 0.24 seconds with score 777.78 (9 unrouted and 32 violations), using 6.06 CPU seconds and the job allocated 2.88 GB of memory so far.
+2026-12-11 15:58:28.422 INFO   [DC4CE5\3F2DA8] Auto-routing pass #16 on board '9268a742cbca5a5eb538b00581b9111e' was completed in 0.26 seconds with score 777.78 (9 unrouted and 32 violations), using 7.03 CPU seconds and the job allocated 3.60 GB of memory so far.
+2026-12-11 15:58:28.659 INFO   [DC4CE5\3F2DA8] Auto-routing pass #17 on board 'cd350c1c45aa43825fd65091f72ba168' was completed in 0.22 seconds with score 777.78 (9 unrouted and 32 violations), using 7.03 CPU seconds and the job allocated 3.60 GB of memory so far.
+2026-12-11 15:58:28.943 INFO   [DC4CE5\3F2DA8] Auto-routing pass #18 on board '5b39dbfe744e5d90d80ebd20777c1da0' was completed in 0.27 seconds with score 777.78 (9 unrouted and 32 violations), using 7.03 CPU seconds and the job allocated 3.60 GB of memory so far.
+2026-12-11 15:58:29.219 INFO   [DC4CE5\3F2DA8] Auto-routing pass #19 on board '9317870c6f73e117d2a4ec80c4dff682' was completed in 0.26 seconds with score 777.78 (9 unrouted and 32 violations), using 7.03 CPU seconds and the job allocated 3.60 GB of memory so far.
+2026-12-11 15:58:29.497 INFO   [DC4CE5\3F2DA8] Auto-routing pass #20 on board '68f3ad854fa941b31d886563824f4973' was completed in 0.27 seconds with score 777.78 (9 unrouted and 32 violations), using 8.00 CPU seconds and the job allocated 4.36 GB of memory so far.
+2026-12-11 15:58:29.784 INFO   [DC4CE5\3F2DA8] Auto-routing pass #21 on board '96030e35a4c89ad474482e27674e33e0' was completed in 0.27 seconds with score 777.78 (9 unrouted and 32 violations), using 8.00 CPU seconds and the job allocated 4.36 GB of memory so far.
+2026-12-11 15:58:29.788 INFO   [DC4CE5\3F2DA8] The router's score (777.78) has not improved by more than 0.5 points in the last 10 passes (9 items still unconnected). Stopping the auto-router.
+The following connections could not be routed -- please review your design (e.g. check pad clearances, trace width rules, and available routing space):
+  Net 'ACS_L' (1 unrouted connection):
+    - U4-1  ->  R1-2
+  Net 'ACS_N' (1 unrouted connection):
+    - U4-2  ->  R2-2
+  Net 'AC_H2_SW' (2 unrouted connections):
+    - U2-2  ->  RV3-2
+    - J4-1  ->  RV3-2
+  Net 'AC_GP_SW' (1 unrouted connection):
+    - K2-14  ->  J6-1
+  Net 'AC_SK_SW' (2 unrouted connections):
+    - U3-2  ->  RV4-2
+    - J5-1  ->  RV4-2
+  Net 'AC_H1_SW' (2 unrouted connections):
+    - U1-2  ->  RV2-2
+    - J3-1  ->  RV2-2
+2026-12-11 15:58:29.884 INFO   [DC4CE5\3F2DA8] Auto-routing stage completed: started with 54 unrouted nets, completed in 9.44 seconds, final score: 777.78 (9 unrouted and 32 violations), using 8.00 total CPU seconds, 4.36 GB total allocated, and 196.1 MB peak heap usage.
+2026-12-11 15:58:29.954 INFO   [DC4CE5\3F2DA8] Optimization stage started on board '3deeba9ec8791acbf5474657bc0ae51e'. Baseline router score: 777.78, optimizer score: 848.77, incomplete connections: 9, clearance violations: 32.
+2026-12-11 15:58:30.684 INFO   [DC4CE5\3F2DA8] Optimizer pass #1 on board '58bb86f5f0c9c4a2b4a3acd1e2389553' was completed in 0.68 seconds with the score of 864.20 (9 unrouted and 32 violations).
+2026-12-11 15:58:30.705 INFO   [DC4CE5\3F2DA8] Optimizer pass #1: optimizer score 848.77 -> 864.20 (IMPROVED, 1.8182%), router score: 777.78, incomplete connections: 9, clearance violations: 32.
+2026-12-11 15:58:30.705 INFO   [DC4CE5\3F2DA8] Stopping optimizer because the improvement in this pass (1.8182%) is below the threshold (2.50%).
+2026-12-11 15:58:30.744 INFO   [DC4CE5\3F2DA8] Step slide: 0 of 0 tried moves kept in 0 passes, trace length 1251.90 -> 1251.90 mm, bends 71 -> 71, vias 3 -> 3, incomplete connections 9 -> 9, clearance violations 32 -> 32, in 0.03 seconds using 0.02 CPU seconds.
+2026-12-11 15:58:30.753 INFO   [DC4CE5\3F2DA8] Optimization stage completed:. Baseline router score: 777.78, baseline optimizer score: 848.77, final router score: 777.78, final optimizer score: 864.20, completed in 0.79 seconds, using 1.77 total CPU seconds, 0.78 GB total allocated, and 141.1 MB peak heap usage.
+2026-12-11 15:58:30.760 INFO   [DC4CE5\3F2DA8] Job 'DC4CE5\3F2DA8' finished with state: COMPLETED (elapsed: 10.51 seconds, finished at UTC: 2026-12-11T15:58:30.758802300Z).
+2026-12-11 15:58:30.809 INFO   Saving output file 'C:\Users\fluff\Documents\Platformio\Projects\PickleReef_V2\hardware\kicad\picklereef-mains\autoroute\picklereef-mains.ses' (SES)...
+2026-12-11 15:58:30.811 INFO   Successfully saved output file 'C:\Users\fluff\Documents\Platformio\Projects\PickleReef_V2\hardware\kicad\picklereef-mains\autoroute\picklereef-mains.ses' (12051 bytes).
+Adding duplicate image handler for 'PNG file'
+Adding duplicate image handler for 'JPEG file'
+Adding duplicate image handler for 'TIFF file'
+Adding duplicate image handler for 'GIF file'
+Adding duplicate image handler for 'PNM file'
+Adding duplicate image handler for 'PCX file'
+Adding duplicate image handler for 'IFF file'
+Adding duplicate image handler for 'Windows icon file'
+Adding duplicate image handler for 'Windows cursor file'
+Adding duplicate image handler for 'Windows animated cursor file'
+Adding duplicate image handler for 'TGA file'
+Adding duplicate image handler for 'XPM file'
+Adding duplicate image handler for 'WebP file'
+routed board saved: C:\Users\fluff\Documents\Platformio\Projects\PickleReef_V2\hardware\kicad\picklereef-mains\picklereef-mains.kicad_pcb
+wire links: 11 -> C:\Users\fluff\Documents\Platformio\Projects\PickleReef_V2\hardware\out\picklereef-mains-links.csv
