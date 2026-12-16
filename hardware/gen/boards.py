@@ -1,7 +1,8 @@
-"""PickleReef V2: the netlist and placement data for both boards.
+"""PickleReef V2: the netlist and placement data for both boards (main board with the drives, mains board).
 
-This file is the single source of truth. Run build.py with KiCad's Python to regenerate:
-    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/gen/build.py
+This file is the single source of truth. Run build.py with KiCad's Python and the board name to regenerate one board
+(without a name it rebuilds both and overwrites their routed PCBs):
+    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/gen/build.py picklereef-main
 
 Pin maps come from docs/io-budget.md. Change that file and this one together.
 """
@@ -16,7 +17,7 @@ CP10 = "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
 CP8 = "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 DO35 = "Diode_THT:D_DO-35_SOD27_P7.62mm_Horizontal"
 DO201 = "Diode_THT:D_DO-201AD_P15.24mm_Horizontal"
-SMB = "Diode_THT:D_DO-15_P10.16mm_Horizontal"  # P6KE33A TVS
+SMB = "Diode_THT:D_DO-15_P10.16mm_Horizontal"  # P6KE36A TVS
 TO220 = "Package_TO_SOT_THT:TO-220-3_Vertical"
 TO92 = "Package_TO_SOT_THT:TO-92_Inline_Wide"  # 2.54 mm pitch: legs bent out, CNC friendly
 FUSE_LV = "Fuse:Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal"
@@ -271,7 +272,7 @@ def main_board(with_pump=True, link=True):
         D("ZD1", "BZT52C15 15V", "+24V", "Q1_G", "input", fp=SOD123),
         Rs("R1", "100k", "Q1_G", "GND", "input"),
         CP("C1", "470u 35V", "+24V", "GND", "input"),
-        D("D1", "P6KE33A TVS", "+24V", "GND", "input", fp=SMB),
+        D("D1", "P6KE36A TVS", "+24V", "GND", "input", fp=SMB),
         # Phoenix MKDS horizontal: the wire entry is on the footprint's +y side, so on the bottom edge rot 0, top edge
         # rot 180, left edge rot 270 puts the openings facing out of the board
         conn("J1", "24V IN (UPS)", TB.format(n=2), ["VIN_RAW", "GND"], "edge_bottom", rot=0),
@@ -570,63 +571,14 @@ def bus(S, fx, T, rows):
     )
 
 
-# ========================================================================= GYRE DRIVER BOARD (JLC)
-# Two MCF8316A sensorless-FOC drivers for the two Maxspect Gyre pumps (24 V, 5-52 W each). Plugs into the main board's
-# spare header J21 with a straight 14-way ribbon (same pin order on both ends); takes its own fused 24 V feed from the UPS.
-# Datasheet facts (TI SLLSFI0C): VM 4.5-35 V, 8 A peak, 95 mohm HS+LS, 40-pin RGF 5x7 mm; default I2C target ID is 0x01
-# (changeable via I2C_TARGET_ADDR), so channel B's SCL sits behind a tri-state buffer to give channel A a new address first.
-RGF40 = "picklereef:VQFN-40-1EP_5x7mm_P0.5mm_TI-RGF0040E"
-SOT23_5 = "Package_TO_SOT_SMD:SOT-23-5"
+# ========================================================================= BRUSHLESS DRIVE BLOCKS (JLC)
+# One block per motor (Gyre A, Gyre B, return pump), placed on the main board by main_merged(): MCF8315C sensorless-FOC
+# driver, INA226 on its supply, fuse, shunt and terminal. Gyres are 24 V, 5-52 W each (about 2.2 A).
 TSSOP16 = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
+TSSOP24 = "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
+# spare header J21 (2 x 6): odd pins along the bottom row, even pins along the top
+SPARE_HDR = ["+3V3", "GND", "+5V", "GND", "SDA_X", "SCL_X", "SP_IO38", "SP_IO47", "SP_IO48", "SP_IO46", "SP_IO45", "GND"]
 LED0805 = "LED_SMD:LED_0805_2012Metric"
-
-
-def gyre_channel(s, cx, cy, vm_fuse_ref):
-    """One MCF8316A channel (s = 'A' or 'B') centred on (cx, cy). Returns its parts."""
-    n = lambda base: f"{base}_{s}"
-    i = 1 if s == "A" else 2  # reference numbering: U1/U2, C-series offset per channel
-    c0, r0 = (10 if s == "A" else 30), (10 if s == "A" else 30)
-    scl = "I2C_SCL" if s == "A" else "SCL_B"
-    pins = [(1, "DVDD", n("DVDD")), (2, "DGND", "GND"), (3, "FB_BK", n("BK")), (4, "GND_BK", "GND"), (5, "SW_BK", n("SW")),
-            (6, "CPL", n("CPL")), (7, "CPH", n("CPH")), (8, "CP", n("CP")),
-            (9, "VM", n("VM")), (10, "VM", n("VM")), (11, "VM", n("VM")), (12, "PGND", "GND"),
-            (13, "OUTA", n("U")), (14, "OUTA", n("U")), (15, "PGND", "GND"), (16, "OUTB", n("V")), (17, "OUTB", n("V")),
-            (18, "PGND", "GND"), (19, "OUTC", n("W")), (20, "OUTC", n("W")),
-            (21, "DRVOFF", n("DRVOFF")), (22, "NC", None), (23, "NC", None), (24, "NC", None), (25, "NC", None),
-            (26, "AGND", "GND"), (27, "AVDD", n("AVDD")), (28, "SPEED", n("SPD")), (29, "FG", n("FG")),
-            (30, "SDA", "I2C_SDA"), (31, "SCL", scl), (32, "EXT_WD", n("WD")), (33, "EXT_CLK", n("CLK")),
-            (34, "DIR", n("DIR")), (35, "BRAKE", n("BRK")), (36, "NC", None), (37, "NC", None), (38, "SOX", None),
-            (39, "NC", None), (40, "nFAULT", n("FLT")), (41, "EP", "GND")]
-    g, gp = f"gy{s}", f"gy{s}_pass"
-    P = [
-        ic(f"U{i}", "MCF8316A1VRGFR", "MCF8316A", RGF40, pins, g, at=(cx, cy), rot=0),
-        # supply and charge pump, hand-placed in two columns left of the VM / CP pins (datasheet Table 8-1)
-        Cs(f"C{c0}", "100n/50V", n("VM"), "GND", g, at=(cx - 5.6, cy + 2.5)),
-        Cs(f"C{c0 + 1}", "1u/50V", n("CP"), n("VM"), g, at=(cx - 5.6, cy + 0.3)),
-        Cs(f"C{c0 + 2}", "47n/50V", n("CPH"), n("CPL"), g, at=(cx - 5.6, cy - 1.9)),
-        Cs(f"C{c0 + 3}", "1u/16V", n("DVDD"), "GND", g, at=(cx - 5.6, cy - 4.1)),
-        Cs(f"C{c0 + 4}", "10u/50V", n("VM"), "GND", g, fp=C1210, at=(cx - 9.8, cy + 3.5)),
-        CP(f"C{c0 + 5}", "100u 50V", n("VM"), "GND", g, fp=CP8, at=(cx - 10.0, cy + 10.5)),
-        Cs(f"C{c0 + 6}", "1u/16V", n("AVDD"), "GND", g, at=(cx + 5.6, cy + 0.0)),
-        # buck (inductor mode, output unused: the pin still needs its L and C), datasheet Table 8-1 / Fig 7-2
-        ic(f"L{i}", "47uH", "Inductor", L_SMALL, [(1, "1", n("SW")), (2, "2", n("BK"))], g, at=(cx - 15.0, cy - 5.5), rot=0),
-        Cs(f"C{c0 + 7}", "22u/10V", n("BK"), "GND", g, at=(cx - 9.8, cy - 0.5)),
-        # tie-offs from the pin table: BRAKE low and DIR high through 10 k, DRVOFF low, EXT_WD / EXT_CLK low
-        Rs(f"R{r0}", "10k", n("BRK"), "GND", gp), Rs(f"R{r0 + 1}", "10k", n("DIR"), n("AVDD"), gp),
-        Rs(f"R{r0 + 2}", "10k", n("DRVOFF"), "GND", gp), Rs(f"R{r0 + 3}", "10k", n("WD"), "GND", gp),
-        Rs(f"R{r0 + 4}", "10k", n("CLK"), "GND", gp),
-        # tach: open-drain FG pulled up to the host's 3V3, then 1 k / 1 n like the main board's pump tach
-        Rs(f"R{r0 + 5}", "4k7", n("FG"), "+3V3", gp), Rs(f"R{r0 + 6}", "1k", n("FG"), f"FG_{s}_H", gp),
-        Cs(f"C{c0 + 8}", "1n", f"FG_{s}_H", "GND", gp),
-        # speed: ESP32 PWM (or leave the pin idle and command the speed over I2C), 100 k pull-down so it never floats
-        Rs(f"R{r0 + 7}", "1k", f"PWM_{s}_H", n("SPD"), gp), Rs(f"R{r0 + 8}", "100k", n("SPD"), "GND", gp),
-        # fault LED: nFAULT is open drain, so the pull-up to AVDD and the LED + 1 k both light it when it is pulled low
-        Rs(f"R{r0 + 9}", "5k1", n("FLT"), n("AVDD"), gp), Rs(f"R{r0 + 10}", "1k", n("AVDD"), n("LEDA"), gp),
-        ic(f"LED{i}", f"FAULT {s}", "LED", LED0805, [(1, "K", n("FLT")), (2, "A", n("LEDA"))], gp),
-        F(f"F{i + 1}", "T3.15A", "+24V", n("VM"), "fuses", fp=FUSE_LV),
-        conn(f"J{i + 2}", f"GYRE {s} MOTOR U/V/W", TB.format(n=3), [n("U"), n("V"), n("W")], f"motor{s}", rot=0),
-    ]
-    return P
 
 
 def gyre_channel_c(s, cx, cy):
@@ -745,59 +697,6 @@ def gyre_escape_stubs(cxs, cy):
     return stubs, vias
 
 
-def gyre_board():
-    P = []
-    # 24 V input, same chain as the main board: fuse, reverse-polarity P-FET, bulk cap, TVS. Own feed from the UPS.
-    P += [
-        F("F1", "T8A main", "VIN_F1", "VIN_RAW", "input"),
-        ic("Q1", "IRF4905 (rev. polarity)", "PMOS", TO220, [(1, "G", "Q1_G"), (2, "D", "VIN_F1"), (3, "S", "+24V")], "input"),
-        D("ZD1", "BZT52C15 15V", "+24V", "Q1_G", "input", fp=SOD123),
-        Rs("R1", "100k", "Q1_G", "GND", "input"),
-        CP("C1", "470u 50V", "+24V", "GND", "input", fp=CP10),
-        D("D1", "SMBJ28A TVS", "+24V", "GND", "input", fp=SMB_D),
-        conn("J1", "24V IN (UPS)", TB.format(n=2), ["VIN_RAW", "GND"], "edge_bottom", rot=0),
-    ]
-    # host header: same pin order as the main board's J21, so one straight ribbon joins them. IO3 and IO46 (strapping
-    # pins, low at reset thanks to the pull-downs) are the I2C enables for channels B and P; IO45 stays unconnected.
-    P += [conn("J2", "FROM MAIN J21 (straight ribbon)", HDR2.format(n=7),
-               ["+3V3", "GND", "GYRE_P_EN", "GND", "I2C_SDA", "I2C_SCL", "PWM_A_H", "PWM_B_H", "FG_A_H", "PWM_P_H", "FG_P_H",
-                "FG_B_H", "GYRE_B_EN", "GND"], "host", rot=90)]
-    # all three MCF8315C power up with the same I2C address: B and P sit behind tri-state SCL buffers, switched on one
-    # at a time so each can be given its own address (docs/gyre-board.md)
-    for ref, cref, r_en, r_pu, en, scl in (("U3", "C2", "R2", "R3", "GYRE_B_EN", "SCL_B"),
-                                          ("U5", "C3", "R4", "R5", "GYRE_P_EN", "SCL_P")):
-        P += [ic(ref, "SN74LVC1G126DBVR", "BUF", SOT23_5, [(1, "OE", en), (2, "A", "I2C_SCL"), (3, "GND", "GND"),
-                                                          (4, "Y", scl), (5, "VCC", "+3V3")], "logic"),
-              Cs(cref, "100n", "+3V3", "GND", "logic"), Rs(r_en, "100k", en, "GND", "logic"), Rs(r_pu, "4k7", scl, "+3V3", "logic")]
-    W, H, cy = 180, 76, 46
-    cxs = [("A", 58), ("B", 104), ("P", 150)]
-    for s_, cx_ in cxs:
-        P += gyre_channel_c(s_, cx_, cy)
-    regions = {"input": (2, 17, 30, 46), "edge_bottom": (9, H - 14, 20, 12, "ordered"),
-               "host": (48, 2, 24, 10), "logic": (76, 2, 70, 12)}
-    for s_, cx_ in cxs:
-        regions.update({f"gy{s_}": (0, 0, 0, 0), f"pwr{s_}": (cx_ - 18, 17, 42, 22),
-                        f"gy{s_}_pass": (cx_ + 9, cy - 9, 12, 24), f"motor{s_}": (cx_ - 6, H - 14, 22, 12, "ordered")})
-    names = {"A": "GYRE A", "B": "GYRE B", "P": "RETURN PUMP"}
-    return dict(
-        name="picklereef-gyre", title="PickleReef V2 brushless drive board (3x MCF8315C)",
-        size=(W, H), parts=P, slot=None, jlc=True, layers=4,
-        mounts=[(4, 4), (W - 4, 4), (4, H - 4), (W - 4, H - 4)],
-        mount_keepout=3.6,
-        regions=regions,
-        stubs=gyre_phase_stubs(cxs, cy, H - 8.27),
-        solid_gnd=["U1", "U2", "U4", "C15", "C35", "C55"],
-        power_nets=["+24V", "VIN_*", "VM_?", "VF_?", "U_?", "V_?", "W_?", "SW_?"],
-        sections=[("INPUT", ["input", "edge_bottom"]), ("HOST", ["host", "logic"])]
-        + [(names[s_], [f"gy{s_}", f"gy{s_}_pass", f"pwr{s_}"]) for s_, _ in cxs],
-        pad_labels=[("J1", "1", "+", 0, -6.8), ("J1", "2", "-", 0, -6.8)]
-        + [(j, str(k + 1), ch, 0, -6.8) for j in ("J3", "J4", "J5") for k, ch in enumerate("UVW")],
-        conn_labels={"J1": ("24V IN", 1.3, 0, -2.2), "J2": ("MAIN J21", 1.0), "J3": ("GYRE A", 1.3, 0, -2.2),
-                     "J4": ("GYRE B", 1.3, 0, -2.2), "J5": ("PUMP", 1.3, 0, -2.2)},
-        polarity_dots=dict(prefixes=["D", "ZD", "LED", "U", "Q", "J"], skip=[]),
-    )
-
-
 # ========================================================================= MAIN BOARD WITH THE DRIVES (JLC)
 # The main board plus the three identical motor channels (Gyre A, Gyre B, return pump) of the drive board, in a strip
 # along the bottom edge. The 24 V chain is the main board's own (moved next to the strip); there is no ribbon: the ESP32
@@ -810,28 +709,37 @@ def main_merged():
     mb = main_board(with_pump=False, link=False)
     W, H = 210, 106
     cy = H - 23.3                  # chip centre row; motor terminal pads at H - 8.27
+    BX, BY = -4.2, -2.8            # buck blocks: left so their right edges meet the 24 V input box's, up to the top margin
+    BY5 = BY - 1.0                 # 5 V block 1 mm higher still: 1.5 mm gaps to the 12 V box and the return pump box
     cxs = [("A", 23.5), ("B", 75), ("P", 126.5)]   # 51.5 mm pitch: ~5.5 mm routing lanes between the blocks
     netmap = {"PWM_A_H": "SP_IO9", "PWM_B_H": "SP_IO11", "FG_A_H": "SP_IO44", "FG_B_H": "SP_IO8",
               "PWM_P_H": "PUMP_PWM", "FG_P_H": "PUMP_TACH"}
     # IO3 drives the switch's active-low RESET (10 k pull-up). IO3 is only a strapping pin once the JTAG-select eFuse
     # is burnt, and a pull-up there is harmless anyway.
-    # IO46 reads the spare level sensor (J22). Strap pin: it has no external pull-up (the firmware turns the internal
-    # one on after boot), so it still reads low at reset whatever the float does.
-    used = {v for k, v in netmap.items() if v.startswith("SP_")} | {"SP_IO3", "SP_IO46"}
+    # Slow local inputs (floats, buttons) and the three drive fault lines go to a TCA9555 I2C expander (U9, 0x20)
+    # whose open-drain INT reaches IO7: any change, a drive fault included, interrupts the ESP32 at once, and one read
+    # of the expander says which input changed. The pins this frees (IO38, IO46, IO47, IO48) go to the spare header.
+    # IO0 is now only the BOOT button.
+    esp_remap = {"ATO_MAX": "EXP_INT", "ATO_MIN": "SP_IO47", "FLOAT_ROLLER": "SP_IO48", "BTN_TOPUP": "SP_IO38",
+                 "BTN_FILTER": "BOOT"}
     parts = []
     for p in mb["parts"]:
         if p.ref == "J21":  # the pins now used on the board are not on the header any more; it lies flat under the
             sw = {"I2C_SDA": "SDA_X", "I2C_SCL": "SCL_X"}           # USB section; its I2C is the switch's channel 3
-            # every free ESP32 pin went to the drives, the mux and the spare level input: what is left (power, the
-            # switch's spare I2C channel and IO45) fits a 2 x 4 header with every pin used
-            p.footprint, p.value = HDR2.format(n=4), "SPARE I/O (IO45 = strap pin, keep low at reset)"
-            p.pins = [(str(i + 1), str(i + 1), net) for i, net in
-                      enumerate(["+3V3", "GND", "+5V", "GND", "SDA_X", "SCL_X", "SP_IO45", "GND"])]
-            p.symbol = "Conn_8"
+            # power, the switch's spare I2C channel and the five ESP32 pins left free: a 2 x 6 header, every pin used
+            p.footprint = HDR2.format(n=6)
+            p.value = "SPARE I/O (IO45 low at reset; IO46 low while BOOT is held)"
+            p.pins = [(str(i + 1), str(i + 1), net) for i, net in enumerate(SPARE_HDR)]
+            p.symbol = "Conn_12"
             p.rot = 90
-            p.at = (27.51, 28.0)   # centred across the USB box, midway between the parts above and the box title
-        p.pins = [(n, nm, {"SP_IO3": "MUX_RST", "SP_IO46": "FLOAT_SPARE"}.get(net, net)) for n, nm, net in p.pins]
-        # the two bucks move to the free top-right corner, stacked (12 V above 5 V)
+            p.at = (31.32 - 6.35, 28.0)   # centred across the USB box, midway between the parts above and the box title
+        p.pins = [(n, nm, {"SP_IO3": "MUX_RST"}.get(net, net)) for n, nm, net in p.pins]
+        if p.ref == "U1":
+            p.pins = [(n, nm, esp_remap.get(net, net)) for n, nm, net in p.pins]
+        elif p.ref in ("SW2", "R50"):   # BOOT button and its pull-up stay on IO0; the filter button moves off it
+            p.pins = [(n, nm, "BOOT" if net == "BTN_FILTER" else net) for n, nm, net in p.pins]
+        # the two bucks move to the free top-right corner, stacked (12 V above 5 V), their boxes' right edges in line
+        # with the 24 V input box and the 12 V box at the top edge margin
         # 24 V input, hand-placed above the terminal: main fuse F1 straight above J1 (its VIN_RAW pad over the
         # terminal); the reverse-polarity FET top left with its tab facing the open strip under the 5 V buck (room for
         # a clip-on TO-220 heatsink), its gate zener / pull-down just below the gate pin; bulk cap, TVS
@@ -843,20 +751,23 @@ def main_merged():
         if p.ref in in24:
             p.at, p.rot, p.group = in24[p.ref], 0, "input"
         elif p.ref == "F3":   # the 12 V buck's fuse sits in its own buck block, under the regulator
-            p.at, p.rot = (181.0, 25.5), 0
+            p.at, p.rot = (181.0 + BX, 25.5 + BY), 0
         elif p.group == "power":
-            _shift(p, 136.3, -60.8)
+            _shift(p, 136.3 + BX, -60.8 + BY)
         elif p.group == "bucks":
-            _shift(p, 52.25, -28.8)
+            _shift(p, 52.25 + BX, -28.8 + BY5)
             # the 5 V buck gets its own fuse (F4) too: its input leaves the 24 V rail through it
             p.pins = [(n, nm, "BUCK5_IN" if net == "+24V" else net) for n, nm, net in p.pins]
         parts.append(p)
-    parts.append(F("F4", "2A mini blade", "+24V", "BUCK5_IN", "bucks", fp=FUSE_BLADE, at=(181.0, 57.5), rot=0))
+    for p in parts:   # bulk input caps 0.8 mm closer to the regulator tab (0.5 mm courtyard gap)
+        if p.ref in ("C20", "C21"):
+            p.at = (p.at[0] - 0.8, p.at[1])
+    parts.append(F("F4", "2A mini blade", "+24V", "BUCK5_IN", "bucks", fp=FUSE_BLADE, at=(181.0 + BX, 57.5 + BY5), rot=0))
     fuse_val = {"F1": "10A mini blade", "F3": "2A mini blade", "F4": "2A mini blade"}
     for p in parts:
         if p.ref in fuse_val:
             p.value = fuse_val[p.ref]
-    # spare level sensor input: same as the other floats (1 k series + 100 n at the MCU side, internal pull-up)
+    # spare level sensor input: same as the other floats (1 k series + 100 n at the expander side, its 100 k pull-up)
     parts += [conn("J22", "FLOAT spare level", XH.format(n=2), ["FLOAT_SPARE_EXT", "GND"], "bank"),
               Rs("R27", "1k", "FLOAT_SPARE_EXT", "FLOAT_SPARE", "inputs"), Cs("C19", "100n", "FLOAT_SPARE", "GND", "inputs")]
     for s_, cx_ in cxs:
@@ -874,10 +785,21 @@ def main_merged():
             (15, "SDA", "I2C_SDA"), (16, "VCC", "+3V3")], "gylogic"),
         Cs("C102", "100n", "+3V3", "GND", "gylogic"),
         Rs("R102", "10k", "MUX_RST", "+3V3", "gylogic"),
+        # IO expander (TI TCA9555, TSSOP-24, pinout from SCPS200): every port powers up as an input with a 100 k
+        # pull-up, which the floats and buttons use; the drive nFAULT lines keep their own pull-ups to the chip AVDD, so
+        # a drive without 24 V reads as faulted. INT is open-drain (10 k pull-up), cleared by reading the input port.
+        ic("U9", "TCA9555PWR", "TCA9555", TSSOP24,
+           [(1, "INT", "EXP_INT"), (2, "A1", "GND"), (3, "A2", "GND"),
+            (4, "P00", "FLT_A"), (5, "P01", "FLT_B"), (6, "P02", "FLT_P"), (7, "P03", "ATO_MAX"),
+            (8, "P04", "ATO_MIN"), (9, "P05", "FLOAT_ROLLER"), (10, "P06", "FLOAT_SPARE"), (11, "P07", "BTN_TOPUP"),
+            (12, "GND", "GND"), (13, "P10", "BTN_FILTER"), (14, "P11", None), (15, "P12", None), (16, "P13", None),
+            (17, "P14", None), (18, "P15", None), (19, "P16", None), (20, "P17", None),
+            (21, "A0", "GND"), (22, "SCL", "I2C_SCL"), (23, "SDA", "I2C_SDA"), (24, "VCC", "+3V3")],
+           "gylogic"),
+        Cs("C103", "100n", "+3V3", "GND", "gylogic"),
+        Rs("R103", "10k", "EXP_INT", "+3V3", "gylogic"),
     ] + [Rs(f"R{170 + k}", "4k7", net, "+3V3", "gylogic")      # each channel needs its own pull-ups (datasheet)
          for k, net in enumerate(f"{d}_{c}" for c in "ABPX" for d in ("SDA", "SCL"))]
-    # the switch sits low in the Inputs box with its reset pull-up, eight channel pull-ups and decoupling cap in a
-    # 2 x 5 grid to its right (top row: RESET, channel 0 and 1 pull-ups; bottom row: channel 2 and 3 pull-ups, VCC cap)
     # input conditioning: 27 parts in two rows of 14 under the ESP32 (4.6 mm pitch, tighter than the packer's 4.95, so
     # they fit the module's width). Slots and pad direction chosen to minimise wiring to the ESP32 pins above and the
     # connectors / pull-up partners (half-perimeter wire length 1416 -> 1240 mm, swap / flip search)
@@ -893,8 +815,6 @@ def main_merged():
         if p.ref in cond_at:
             *xy, p.rot = cond_at[p.ref]
             p.at = tuple(xy)
-    # Slots in the 2 x 5 grid chosen by a wire-length search (half-perimeter, swap / flip), decoupling cap C102 then
-    # moved next to the VCC pin (top right of the chip)
     # roller / ATO drivers: one column under each terminal. Each DRV8871 turned so its output pins (OUT2, PGND, OUT1,
     # VM) face the terminal straight above; 100 n VM cap and ILIM resistor beside the VM / ILIM pins, the ATO's
     # overfill cut-off (Q6, R56) under its IN1 pin, bulk caps at the bottom of each column.
@@ -913,14 +833,15 @@ def main_merged():
     mot_lbl = {"C22": (rc + 4.6, dy - 4.4, 0.6), "R45": (rc + 4.6, dy + 4.4, 0.6),
                "C24": (ac + 4.6, dy - 4.4, 0.6), "R46": (ac + 4.6, dy + 4.4, 0.6), "Q6": (ac - 4.9, dy + 6.5, 0.7),
                "R56": (ac + 3.3, dy + 8.2, 0.7)}
-    mux_at = {
-        "C102": (77.5, 56.55, 0), "R170": (82.4, 56.55, 0), "R176": (87.3, 56.55, 0), "R102": (92.2, 56.55, 0),
-        "R177": (97.1, 56.55, 0), "R171": (77.5, 60.05, 0), "R172": (82.4, 60.05, 0), "R173": (87.3, 60.05, 0),
-        "R175": (92.2, 60.05, 180), "R174": (97.1, 60.05, 180)}
+    # I2C chips stacked in the right-hand column of the Inputs box (IO expander above the mux); every resistor and
+    # cap of both in one 2 x 6 bank to their left. Each chip's decoupling cap and RESET / INT pull-up take the bank's
+    # right-hand end, nearest that chip: the expander's on the top row, the mux's on the bottom row
+    bx = [76.0 + 4.9 * k for k in range(6)]   # right end 2 mm from the chips
+    mux_at = {r: (bx[k], 55.05, 0) for k, r in enumerate(["R176", "R177", "R170", "R171", "R103", "C103"])}
+    mux_at.update({r: (bx[k], 58.55, 0) for k, r in enumerate(["R174", "R175", "R172", "R173", "R102", "C102"])})
+    mux_at.update({"U9": (108.2, 48.0, 0), "U103": (108.2, 57.1, 0)})
     for p in parts:
-        if p.ref == "U103":
-            p.at, p.rot = (70.0, 58.3), 0
-        elif p.ref in mux_at:
+        if p.ref in mux_at:
             *xy, p.rot = mux_at[p.ref]
             p.at = tuple(xy)
     # drive blocks: the speed / tach / fault / tie-off grid right of the chip, the supply cap column and the INA226
@@ -951,9 +872,11 @@ def main_merged():
                "F102": (3.4, -13.1, 0.9)}   # fuse label (with its rating) in the free space left of the holder
     # buck blocks: fuse labels in the gap left of the holder, output cap label beside its can, inductor and diode
     # labels above their parts (clear of the regulator pins)
-    ref_pos = {"F3": (172.0, 26.0, 1.0), "C2": (168.6, 30.8, 1.0), "L1": (163.8, 7.6, 1.0), "D2": (172.0, 11.8, 1.0),
-               "F4": (172.0, 58.0, 1.0), "C3": (168.6, 62.8, 1.0), "L2": (163.8, 39.6, 1.0), "D3": (172.0, 43.8, 1.0),
-               "Q1": (162.5, 82.5, 1.0)}   # the heatsink covers the FET's own label spot
+    ref_pos = {r: (x + BX, y + (BY if r in ("F3", "C2", "L1", "D2") else BY5), 1.0)
+               for r, (x, y) in {"F3": (172.0, 26.0), "C2": (168.6, 30.8), "L1": (163.8, 7.6), "D2": (172.0, 11.8),
+                                 "F4": (172.0, 58.0), "C3": (168.6, 62.8), "L2": (163.8, 39.6),
+                                 "D3": (172.0, 43.8)}.items()}
+    ref_pos["Q1"] = (162.5, 82.5, 1.0)   # the heatsink covers the FET's own label spot
     ref_pos.update(mot_lbl)
     import re as _re
 
@@ -972,8 +895,8 @@ def main_merged():
         fz.footprint, fz.value = FUSE_BLADE, "4A mini blade"   # fast blade: 4 A clears the ~2.2 A running current
     regions = dict(mb["regions"])
     regions["inputs"] = (50, 31.5, 64, 9.5)   # input conditioning: two rows under the ESP32, same width
-    regions["bank"] = (20, 45, 86, 17, "ordered")   # narrower: the top row ends at the spare level input, FLOW wraps
-    regions.update({"gylogic": (66, 52.5, 36, 11), "input": (0, 0, 0, 0), "spare": (20, 27.0, 22, 6.4),
+    regions["bank"] = (20, 43.5, 86, 17, "ordered")   # narrower: the top row ends at the spare level input, FLOW wraps
+    regions.update({"gylogic": (66, 51.0, 36, 11), "input": (0, 0, 0, 0), "spare": (20, 27.0, 22, 6.4),
                     "edge_bottom": (188.5, H - 14, 13, 12, "ordered"),
                     "esp_sup": (74, 7.5, 40, 24.5)})   # 1.5 mm lower: room for the top-middle mounting hole
     for s_, cx_ in cxs:
@@ -984,11 +907,13 @@ def main_merged():
                                            for k, ch in enumerate("UVW")]
     # spare header pin names: even pins (top row) above, odd pins (bottom row) below
     pad_labels += [("J21", str(i + 1), nm, 0, -1.9 if i % 2 else 1.9, 0.65)
-                   for i, nm in enumerate(["3V3", "GND", "5V", "GND", "SDA", "SCL", "IO45", "GND"])]
+                   for i, nm in enumerate(["3V3", "GND", "5V", "GND", "SDA", "SCL", "IO38", "IO47", "IO48", "IO46",
+                                           "IO45", "GND"])]
     labels = dict(mb["conn_labels"])
     labels["J21"] = ("SPARE I/O", 0.9)   # centred above the header's pin names (position: ref_pos)
     ref_pos["J21"] = (31.32, 21.9, 0.9)
     labels["U103"] = ("I2C MUX", 0.8)
+    labels["U9"] = ("IO EXP", 0.8)
     labels["J22"] = ("SPARE LVL", 1.0)
     labels.update({"SW1": ("RST", 1.0), "SW2": ("BOOT", 1.0)})   # ESP32 EN and IO0 buttons
     # fuse ratings on the silk: reference + rating, so the right blade goes back in
@@ -1000,13 +925,15 @@ def main_merged():
     bd.update(
         size=(W, H), parts=placed(parts, {r: i for i, r in enumerate(["J17", "J18", "J20", "J4", "J5", "J2", "J1",
                                                                       "J10", "J8", "J9", "J11", "J15", "J16", "J22", "J14", "J13", "J12"])}, {"J4": 120.0}),
-        section_boxes={"USB": (18.5, 2.5, 44.1, 36.1)},   # fixed outline: the spare header sits centred inside it
+        section_boxes={"USB": (18.5, 2.5, 44.1, 36.1),   # fixed outline: the spare header sits centred inside it
+                       "INPUT CONDITIONING": (48.7, 30.0, 115.0, 40.5),   # same width as the ESP32 box above
+                       "INPUTS": (18.5, 42.0, 115.0, 62.6)},   # right edge in line with Input Conditioning above
         silk_edge_margin=2.5,  # section boxes stay 2.5 mm in from the board edge (looks)
         heatsinks=["Q1"],      # 15 x 20 x 10 mm bolt-on TO-220 heatsink on the reverse-polarity FET
         # logo centred in the open space under the motor drivers (between the Inputs and 5 V buck boxes), the board
-        # name and version centred under it
-        logos=[dict(img="assets/picklereef-logo-silk.png", x=127.9 - 17.0, y=46.6, w=34)],
-        title_pos=(127.9, 56.6), title_size=1.0,
+        # name and version centred under it; both smaller since the Inputs box took the IO expander
+        logos=[dict(img="assets/picklereef-logo-silk.png", x=133.1 - 14.0, y=47.0, w=28)],
+        title_pos=(133.1, 55.6), title_size=0.85,
         ref_pos=ref_pos,
         upright_refs=[p.ref for p in parts if p.rot == 180 and p.footprint in (R0805, C0805, LED0805)],
         # M3 holes: four corners plus mid top/bottom edge (top one between the LDO and status LED)
@@ -1023,18 +950,7 @@ def main_merged():
     return bd
 
 
-# ========================================================================= ONE BOARD (main + Gyre + mains, JLC)
-# main_board() + gyre_channel() x2 + mains() composed into one 4-layer board. Nothing in the three source boards is
-# changed: this function copies and moves their parts.
-#   ref map:  main board refs unchanged;  Gyre refs +100 (U1 -> U101, C10 -> C110, J3 -> J103, F2 -> F102 ...);
-#             mains refs +200 (K1 -> K201, U5 -> U205, J2 -> J202, F1 -> F201 ...).
-#   dropped:  main J17 (mains ribbon) and J18 (12 V to mains), mains J1 / J7 (their ends), the Gyre board's own 24 V
-#             input chain (F1 Q1 ZD1 R1 C1 D1 J1) and host header J2: the main board's input chain feeds everything.
-#   merged nets: GND +3V3 +5V +24V +12V I2C_SDA I2C_SCL and the five mains command nets (same names on both sides).
-#   Gyre signals use the main board's spare GPIOs directly (nets renamed to SP_IOnn); J21 keeps only the pins left.
-MAINS_OX, MAINS_OY = 110.0, 0.0
-
-
+# ========================================================================= HELPERS
 def _renum(part, offset, netmap=None):
     import re
     m = re.match(r"([A-Za-z]+)(\d+)$", part.ref)
@@ -1048,169 +964,3 @@ def _shift(part, dx, dy):
     if part.at is not None:
         part.at = (part.at[0] + dx, part.at[1] + dy)
     return part
-
-
-ONE_DRU = """(version 1)
-
-# PickleReef V2 one-board design: main + Gyre drivers + 240 V mains section on one JLC 4-layer board.
-# Net classes come from the project file: MAINS = AC_*, MAINS_SIG = ACS_*.
-# Mains copper is on the outer layers only; the mains zone has rule areas that keep every inner-layer pour, track
-# and via out, and the outer-layer GND pours out (MAINS_KEEPOUT_*). Refs: mains parts are K2xx / U20x / F20x.
-
-(rule "Mains track width"
-  (condition "A.NetClass == 'MAINS'")
-  (constraint track_width (min 2.5mm)))
-
-(rule "Mains signal track width"
-  (condition "A.NetClass == 'MAINS_SIG'")
-  (constraint track_width (min 0.8mm)))
-
-(rule "Mains between nets"
-  (condition "A.NetClass == 'MAINS*' && B.NetClass == 'MAINS*' && A.Net != B.Net")
-  (constraint clearance (min 3mm))
-  (constraint creepage (min 3mm)))
-
-# Mains to anything low-voltage that has a net: 6 mm air, 8 mm creepage.
-(rule "Mains to SELV"
-  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != ''")
-  (constraint clearance (min 6mm))
-  (constraint creepage (min 8mm)))
-
-# Across the milled slot (rule area SLOT_MARGIN) the slot supplies the creepage, as on the standalone mains board.
-(rule "Mains to SELV across the slot"
-  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.intersectsArea('SLOT_MARGIN') && B.intersectsArea('SLOT_MARGIN')")
-  (constraint clearance (min 2.5mm))
-  (constraint creepage (min 8mm)))
-
-(rule "Mains to board edge"
-  (condition "A.NetClass == 'MAINS*'")
-  (constraint edge_clearance (min 3mm)))
-
-# Relays (K2xx) and SSR / opto (U20x) carry their own rated input-to-output spacing.
-(rule "Slot-bridging relays"
-  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.memberOfFootprint('K2*') && B.memberOfFootprint('K2*')")
-  (constraint clearance (min 2mm))
-  (constraint creepage (min 2mm)))
-
-(rule "Slot-bridging SSR"
-  (condition "A.NetClass == 'MAINS*' && B.NetClass != 'MAINS*' && B.NetName != '' && A.memberOfFootprint('U20?') && B.memberOfFootprint('U20?')")
-  (constraint clearance (min 2mm))
-  (constraint creepage (min 2mm)))
-
-(rule "Slot-bridging parts near slot"
-  (condition "A.memberOfFootprint('K2*') || A.memberOfFootprint('U20?')")
-  (constraint edge_clearance (min 0.3mm)))
-
-(rule "Slot margin"
-  (condition "A.intersectsArea('SLOT_MARGIN')")
-  (constraint edge_clearance (min 0.3mm)))
-
-(rule "Opto input pair"
-  (condition "A.NetClass == 'MAINS_SIG' && B.NetClass == 'MAINS_SIG'")
-  (constraint clearance (min 0.4mm))
-  (constraint creepage (min 0.4mm)))
-"""
-
-
-def one_board():
-    """Function-grouped layout (210 x 164):
-         top left   logic (ESP32, USB-C at the far corner from mains, input conditioning, JST sensor bank), J21 spare
-         top right  mains block (inlet on the top edge, outlets on the right edge, slot, keep-outs), 12 V taken from the buck
-         left col   12 V buck, 5 V buck, 24 V input chain (J1 bottom edge); pump driver; roller / ATO H-bridges
-         right low  Gyre A and B with their fuses and SCL buffer above; every DC output terminal on the bottom edge."""
-    mb, nb = main_board(), mains()
-    W, H = 210, 156
-    ox, oy = MAINS_OX, MAINS_OY
-    gy_net = {"PWM_A_H": "SP_IO9", "PWM_B_H": "SP_IO11", "FG_A_H": "SP_IO44", "FG_B_H": "SP_IO8", "GYRE_B_EN": "SP_IO3"}
-    used = set(gy_net.values())
-    group_shift = {"mcu_fixed": (-14, 0), "usb_c": (-14, 0), "power": (-17, 0), "bucks": (-49, 0),
-                   "pump_fixed": (-155, 84)}
-    parts = []
-    for p in mb["parts"]:
-        if p.ref in ("J17", "J18"):
-            continue
-        if p.ref == "J21":
-            p.pins = [(n, nm, None if net in used else net) for n, nm, net in p.pins]
-        if p.group in group_shift:
-            _shift(p, *group_shift[p.group])
-        if p.ref == "F3":  # the 12 V buck's fuse joins the 24 V input chain
-            p.at, p.group = None, "input"
-        parts.append(p)
-    # ---- Gyre channels: connectors on the bottom edge, bulk caps under the chips
-    ax, bx, cy = 128, 176, 125
-    gy = gyre_channel("A", ax, cy, "F2") + gyre_channel("B", bx, cy, "F3")
-    gy += [
-        ic("U3", "SN74LVC1G126DBVR", "BUF", SOT23_5, [(1, "OE", "GYRE_B_EN"), (2, "A", "I2C_SCL"), (3, "GND", "GND"),
-                                                      (4, "Y", "SCL_B"), (5, "VCC", "+3V3")], "logic"),
-        Cs("C2", "100n", "+3V3", "GND", "logic"),
-        Rs("R2", "100k", "GYRE_B_EN", "GND", "logic"), Rs("R3", "4k7", "SCL_B", "+3V3", "logic"),
-    ]
-    parts += [_renum(p, 100, gy_net) for p in gy]
-    # ---- mains block at the top-right corner, exactly as on the standalone board
-    for p in nb["parts"]:
-        if p.ref in ("J1", "J7"):
-            continue
-        _shift(p, ox, oy)
-        parts.append(_renum(p, 200))
-    ribbon = {"GP_CMD", "SKIMMER_CMD", "HEAT_MASTER", "HEAT_SSR1", "HEAT_SSR2"}
-    stubs = []
-    for net, a, b, w in nb["stubs"]:
-        if net in ribbon:
-            continue
-        if net == "+12V" and (a, b) in (((5, 16), (9, 12)), ((9, 12), (16, 8)), ((16, 8), (20, 8))):
-            continue
-        stubs.append((net, (a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy), w))
-    sx1, sy1, sx2, sy2 = nb["slot"]
-    slot = (sx1 + ox, sy1 + oy, sx2 + ox, sy2 + oy)
-    mw, mh = nb["size"]
-    # Hand-laid mains copper the autorouter would not complete (2.5 mm, outer layer, outputs on the right edge):
-    # neutral lane behind the outlet terminals (pins at x = ox + 86), and heater 2's fused output down to J204 pin 1.
-    tx, lane = ox + 86.0, ox + 92.5
-    n_pins = [oy + 7.0, oy + 18.5, oy + 35.5, oy + 54.5, oy + 71.0]
-    stubs += [("AC_N", (tx, y), (lane, y), 2.5) for y in n_pins]
-    stubs += [("AC_N", (lane, n_pins[i]), (lane, n_pins[i + 1]), 2.5) for i in range(len(n_pins) - 1)]
-    stubs += [("AC_GP_OUT", (ox + 71.5, oy + 17.5), (tx, oy + 26.0), 2.5),
-              ("AC_SK_OUT", (ox + 71.5, oy + 29.0), (tx, oy + 43.0), 2.5),
-              ("AC_L_IN", (ox + 71.5, oy + 6.0), (ox + 78.5, oy + 7.0), 2.5)]
-    stubs += [("AC_H2_OUT", (ox + 71.5, oy + 76.0), (ox + 74.0, oy + 78.5), 2.5),
-              ("AC_H2_OUT", (ox + 74.0, oy + 78.5), (tx, oy + 78.5), 2.5)]
-    # Isolation margins (8 mm creepage) on the low-voltage side: no GND pour or plane within ~8.5 mm left of the
-    # slot, and nothing but pads in the strip under the mains block.
-    nofill = [(slot[0] - 7.5, 0, slot[2], oy + mh + 3)]
-    barrier = [(slot[0] - 7.5, oy + 84.5, W, oy + 93.0)]
-    mounts = [(4, 4), (56, 56.5), (4, H - 4), (112, H - 4), (W - 4, H - 4)] + [(mx + ox, my + oy) for mx, my in nb["mounts"]]
-    regions = dict(mb["regions"])
-    regions.update({
-        "usb": (6, 12, 24, 14), "usb_c": (8, 0, 14, 11), "esp_sup": (60, 6, 40, 26),
-        "inputs": (6, 31, 92, 14), "bank": (6, 45, 92, 17, "ordered"),
-        "spare": (92, 43, 14, 20),
-        "input": (52, 97, 52, 24), "edge_bottom": (10, H - 14, 12, 12, "ordered"),
-        "pump": (4, 119, 42, 7), "pump_pwr": (4, 128, 44, 13), "out_pump": (50, H - 14, 20, 12, "ordered"),
-        "out_motor": (72, H - 14, 24, 12, "ordered"),
-        "motor_a": (56, 125, 26, 17), "motor_b": (82, 125, 26, 17),
-        "fixed": (0, 0, 0, 0), "gyA": (0, 0, 0, 0), "gyB": (0, 0, 0, 0),
-        "fuses": (110, 94, 96, 9), "logic": (112, 105, 60, 9),
-        "gyA_pass": (ax + 9, cy - 9, 12, 24), "gyB_pass": (bx + 9, cy - 9, 12, 24),
-        "motorA": (ax - 6, H - 14, 22, 12, "ordered"), "motorB": (bx - 6, H - 14, 22, 12, "ordered"),
-    })
-    sol = [r for r in mb["solid_gnd"] if r != "J17"] + ["U101", "U102", "C115", "C135"]
-    sections = [("ESP32", ["mcu_fixed", "esp_sup"]), ("INPUT CONDITIONING", ["inputs"]), ("INPUTS", ["bank"]),
-                ("USB", ["usb", "usb_c"]), ("SPARE I/O", ["spare"]),
-                ("12V BUCK", ["power"]), ("5V BUCK", ["bucks"]), ("24V INPUT", ["input"]),
-                ("PUMP", ["pump_fixed", "pump", "pump_pwr"]), ("ROLLER / ATO", ["motor_a", "motor_b"]),
-                ("GYRE A", ["gyA", "gyA_pass"]), ("GYRE B", ["gyB", "gyB_pass"]), ("GYRE FEED", ["fuses", "logic"]),
-                ("MAINS 240V", ["fixed"])]
-    pad_labels = [t for t in mb["pad_labels"] if t[0] != "J18"] + \
-        [(j, str(k + 1), ch, 0, -6.8) for j in ("J103", "J104") for k, ch in enumerate("UVW")]
-    labels = {k: v for k, v in mb["conn_labels"].items() if k not in ("J17", "J18")}
-    labels.update({"J103": ("GYRE A", 1.3, 0, -2.2), "J104": ("GYRE B", 1.3, 0, -2.2)})
-    keep = [(slot[2], 0, ox + mw, oy + mh)]
-    return dict(
-        name="picklereef-one", title="PickleReef V2 one-board",
-        size=(W, H), parts=placed(parts, {r: i for i, r in enumerate(["J4", "J5", "J2", "J1"])}, {}),
-        slot=slot, slot_label_y=3, title_pos=(185, 106), mains_keepouts=keep, mains_nofill=nofill, mains_barrier=barrier, mains_classes=True, dru=ONE_DRU,
-        jlc=True, layers=4, mounts=mounts, mount_keepout=3.6, regions=regions,
-        prewire=mb["prewire"], pad_labels=pad_labels, hand_solder=mb["hand_solder"], polarity_dots=mb["polarity_dots"],
-        conn_labels=labels, logos=[], solid_gnd=sol, ties=mb["ties"], stubs=stubs,
-        power_nets=mb["power_nets"] + ["VM_?", "U_?", "V_?", "W_?", "SW_?"], sections=sections,
-    )

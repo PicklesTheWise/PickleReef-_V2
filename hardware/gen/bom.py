@@ -20,9 +20,10 @@ NOTES = {
     "DRV10987SPWPR": "Sensorless BLDC pump driver. Program its EEPROM once over I2C (analog speed mode, start-up).",
     "DRV8871DDAR": "Roller / ATO H-bridge, current limit set by 22k on ILIM (about 2.9 A).",
     "INA226AIDGSR": "Pump current and voltage monitor, I2C address 0x40.",
+    "TCA9555PWR": "16-bit I2C IO expander (0x20): floats, buttons and the three drive fault lines; INT to IO7.",
     "220u 25V": "Low-ESR, 105 C, 8 mm radial (for example Panasonic FR or Rubycon ZLH). C2/C3 are the buck output caps.",
     "100u 50V": "Low-ESR, 105 C, 8 mm radial. C20/C21 are the buck input bulk caps, C34 the pump driver supply.",
-    "P6KE33A": "600 W TVS, 28 V stand-off, on the 24 V input. Band (cathode) to +24V.",
+    "P6KE36A": "600 W TVS, 30.8 V stand-off (clear of a 28.8 V lead-acid UPS charge), clamps about 50 V at 12 A, on the 24 V input. Band (cathode) to +24V.",
     "WS2812D-F5": "5 mm through-hole addressable RGB LED. Check the lead order on the part (DIN, VDD, GND, DOUT; VDD is the longest lead) against the silk pin-1 mark.",
     "LM2596S-12": "24 V to 12 V buck (motors, mains-board relay coils).",
     "LM2596S-5.0": "24 V to 5 V buck (logic, 3.3 V LDO).",
@@ -33,7 +34,7 @@ NOTES = {
 
 
 # JLC part choices, keyed by the board value. LCSC numbers here came back from JLC's own BOM matcher
-# (hardware/out/picklereef-main-bom-JLCPCB Assembly Order.xls, 2026-12-13); anything without one goes to the
+# (hardware/out/jlc/picklereef-main-bom-JLCPCB Assembly Order.xls, 2026-12-13); anything without one goes to the
 # matcher with a clean comment (manufacturer part number or plain value) so it can find a match.
 JLC = {
     "100n": ("100nF 50V X7R 0805", "C49678"), "100n/50V": ("100nF 50V X7R 0805", "C49678"),
@@ -97,6 +98,13 @@ def main():
         for (k, value, fpn), refs in groups.items():
             if k == "SMD":
                 comment, lcsc = JLC.get(value, (value, ""))
+                # the table is keyed by value only: a part number for one package must not land on another size
+                # (the drive blocks' 100 n are 0402, the table's 100 n is 0805), so drop it and name the real size
+                pkgs = ("0402", "0603", "0805", "1206", "1210", "2512")
+                said = next((p for p in pkgs if p in comment), None)
+                real = next((p for p in pkgs if f"_{p}_" in fpn), None)
+                if said and real and said != real:
+                    comment, lcsc = f"{value} {real}", ""
                 key = (lcsc, fpn) if lcsc else (comment, fpn)
                 row = merged.setdefault(key, [comment, [], fpn, lcsc])
                 row[1] += refs

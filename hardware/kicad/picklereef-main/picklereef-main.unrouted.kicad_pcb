@@ -24997,7 +24997,7 @@
 				)
 			)
 		)
-		(property "Value" "P6KE33A TVS"
+		(property "Value" "P6KE36A TVS"
 			(at 5.08 2.92 0)
 			(layer "F.Fab")
 			(uuid "0273b7a7-2baa-4652-91fe-f4ed647c4403")
