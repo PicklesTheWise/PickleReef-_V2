@@ -55,6 +55,8 @@ The source of truth is `hardware/gen/boards.py`. This page explains it.
 **PCNT allocation** (the S3 has 4 units): unit 0 for the encoder (A/B quadrature), unit 1 for the pump tach, unit 2 for flow, and unit 3 spare.
 
 ## Spare IO header J21 (2×7, 2.54 mm)
+> **2026-12-16:** J21 is now the link to the brushless drive board (`docs/gyre-board.md`). Pins 10 and 11 carry `PUMP_PWM` (GPIO10) and `PUMP_TACH` (GPIO12) instead of the strap pins GPIO45/46, and the return pump driver (DRV10987) with its INA226 moved to that board. The table below is the old spare-header layout. Its pin 13 / 14 rows are out of date: pin 13 is GPIO3 and pin 14 is GND.
+
 | Pin | Signal | Pin | Signal |
 |---|---|---|---|
 | 1 | 3V3 | 2 | GND |

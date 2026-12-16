@@ -380,10 +380,12 @@ def draw_bitmap(board, img, x, y, w, pitch=0.05, layer=pcbnew.F_SilkS):
             open_runs.setdefault(run, r)
 
 
-def add_text(board, txt, x, y, layer, size=1.5, mirror=False):
+def add_text(board, txt, x, y, layer, size=1.5, mirror=False, angle=0):
     t = pcbnew.PCB_TEXT(board)
     t.SetText(txt)
     t.SetPosition(V(x, y))
+    if angle:
+        t.SetTextAngle(pcbnew.EDA_ANGLE(angle, pcbnew.DEGREES_T))
     t.SetLayer(layer)
     t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
     t.SetTextThickness(mm(size * 0.18))
@@ -556,16 +558,32 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
             dot.SetCenter(pcbnew.VECTOR2I(int(dx), int(dy)))
             dot.SetEnd(pcbnew.VECTOR2I(int(dx) + mm(0.35), int(dy)))
             board.Add(dot)
+    # parts turned 180 deg keep their reference where an unturned one has it (above the part, upright)
+    for ref in bd.get("upright_refs", []):
+        f = fps[ref]
+        rf = f.Reference()
+        fp_, rp = f.GetPosition(), rf.GetPosition()
+        rf.SetPosition(pcbnew.VECTOR2I(2 * fp_.x - rp.x, 2 * fp_.y - rp.y))
+        rf.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T))
+    # hand-placed reference text: ref -> (x, y, size), upright
+    for ref, (x, y, size) in bd.get("ref_pos", {}).items():
+        rf = fps[ref].Reference()
+        rf.SetPosition(V(x, y))
+        rf.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T))
+        rf.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
+        rf.SetTextThickness(mm(size * 0.15))
     # connector function labels: replace the reference text on the silk with a short name, in the same place and angle
     for ref, (txt, size, *off) in bd.get("conn_labels", {}).items():
         rf = fps[ref].Reference()
         t = pcbnew.PCB_TEXT(board)
         t.SetText(txt)
-        ox, oy = off if off else (0, 0)
+        ox, oy = off[:2] if off else (0, 0)
         t.SetPosition(rf.GetPosition() + pcbnew.VECTOR2I(mm(ox), mm(oy)))
         ang = rf.GetTextAngle().AsDegrees() % 360  # keep it readable: never upside down
         if 90 < ang <= 270:
             ang -= 180
+        if len(off) > 2:  # optional fixed angle: (text, size, dx, dy, angle)
+            ang = off[2]
         t.SetTextAngle(pcbnew.EDA_ANGLE(ang, pcbnew.DEGREES_T))
         t.SetLayer(pcbnew.F_SilkS)
         t.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
@@ -647,6 +665,27 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
             for px, py in ((kx1, ky1), (kx2, ky1), (kx2, ky2), (kx1, ky2)):
                 ol.Append(mm(px + ORIGIN[0]), mm(py + ORIGIN[1]))
             board.Add(za)
+    # Isolation margins round the mains copper (low-voltage side). "mains_nofill": no GND pour or plane on any layer
+    # (tracks allowed, e.g. SELV coil pins); "mains_barrier": no pours, tracks or vias at all (pads still allowed).
+    for key, name, barrier in (("mains_nofill", "MAINS_MARGIN_NOFILL", False), ("mains_barrier", "MAINS_MARGIN_BARRIER", True)):
+        for kx1, ky1, kx2, ky2 in bd.get(key, []):
+            za = pcbnew.ZONE(board)
+            za.SetIsRuleArea(True)
+            za.SetZoneName(name)
+            za.SetDoNotAllowTracks(barrier)
+            za.SetDoNotAllowVias(barrier)
+            za.SetDoNotAllowZoneFills(True)
+            za.SetDoNotAllowPads(False)
+            za.SetDoNotAllowFootprints(False)
+            ls = pcbnew.LSET()
+            for l in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+                ls.AddLayer(l)
+            za.SetLayerSet(ls)
+            ol = za.Outline()
+            ol.NewOutline()
+            for px, py in ((kx1, ky1), (kx2, ky1), (kx2, ky2), (kx1, ky2)):
+                ol.Append(mm(px + ORIGIN[0]), mm(py + ORIGIN[1]))
+            board.Add(za)
     if bd["slot"]:
         x1, y1, x2, y2 = bd["slot"]
         add_rect(board, x1, y1, x2, y2, pcbnew.Edge_Cuts)
@@ -690,18 +729,19 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
     segs = list(bd.get("stubs", []))
     for net, w, pts in bd.get("rails", []):
         segs += [(net, pts[i], pts[i + 1], w) for i in range(len(pts) - 1)]
-    for net, a, b, w in segs:
+    for seg in segs:  # (net, start, end, width[, "F"]): copper is on B.Cu unless the 5th item says "F"
+        net, a, b, w = seg[:4]
         (sx, sy), (ex, ey) = pt(a), pt(b)
         t = pcbnew.PCB_TRACK(board)
         t.SetStart(V(sx, sy))
         t.SetEnd(V(ex, ey))
         t.SetWidth(mm(w))
-        t.SetLayer(pcbnew.B_Cu)
+        t.SetLayer(pcbnew.F_Cu if len(seg) > 4 and seg[4] == "F" else pcbnew.B_Cu)
         t.SetNet(board.FindNet(net))
         t.SetLocked(True)
         board.Add(t)
     tx, ty = bd.get("title_pos", (W / 2, H - 1.2 if not bd["slot"] else H - 2))
-    add_text(board, f'{bd["title"]} r{REV}', tx, ty, pcbnew.F_SilkS, 1.2)
+    add_text(board, f'{bd["title"]} r{REV}', tx, ty, pcbnew.F_SilkS, 1.2, angle=bd.get("title_angle", 0))
 
     # Netclasses live in the project file; written after SaveBoard.
     pcbnew.SaveBoard(str(pcb_path), board)
@@ -715,7 +755,7 @@ def write_project(bd, proj_dir):
         base = {"bus_width": 12, "clearance": 0.15, "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25,
                 "diff_pair_width": 0.2, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1,
                 "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)",
-                "track_width": 0.3, "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6}
+                "track_width": bd.get("signal_track", 0.3), "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6}
         classes = [dict(base, name="Default", priority=2147483647),
                    dict(base, name="POWER", track_width=1.2, clearance=0.15, via_diameter=0.8, via_drill=0.4,
                         priority=1)]
@@ -778,7 +818,7 @@ def write_lib_tables(proj_dir):
 def main():
     sch_only = "--sch-only" in sys.argv
     write_custom_footprints()
-    bds = [boards.main_board(), boards.mains(), boards.gyre_board(), boards.one_board()]
+    bds = [boards.main_merged(), boards.mains(), boards.gyre_board(), boards.one_board()]
     all_parts = [p for bd in bds for p in bd["parts"]]
     table = build_symbol_table(all_parts)
     write_symbol_lib(table, all_parts)

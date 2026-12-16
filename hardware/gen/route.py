@@ -251,6 +251,9 @@ def main():
     layers = board.GetCopperLayerCount()
     if name in JLC and layers == 4:
         add_gnd_plane(board)
+    # MAINS_MARGIN_NOFILL only stops the GND pours; Specctra has no such thing, so hide it from the router
+    for z in [z for z in board.Zones() if z.GetZoneName() == "MAINS_MARGIN_NOFILL"]:
+        board.Remove(z)
     dsn = work / f"{name}.dsn"
     if not pcbnew.ExportSpecctraDSN(board, str(dsn)):
         raise SystemExit("DSN export failed")

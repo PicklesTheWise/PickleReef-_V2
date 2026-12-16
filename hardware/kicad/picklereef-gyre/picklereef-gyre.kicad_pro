@@ -325,7 +325,11 @@
       },
       {
         "netclass": "POWER",
-        "pattern": "VM_*"
+        "pattern": "VM_?"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "VF_?"
       },
       {
         "netclass": "POWER",
@@ -341,7 +345,7 @@
       },
       {
         "netclass": "POWER",
-        "pattern": "SW_*"
+        "pattern": "SW_?"
       }
     ]
   },

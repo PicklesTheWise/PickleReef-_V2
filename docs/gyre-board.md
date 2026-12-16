@@ -1,4 +1,17 @@
-# Gyre driver board (`hardware/kicad/picklereef-gyre`)
+# Brushless drive board (`hardware/kicad/picklereef-gyre`)
+
+> **Current design (2026-12-16, supersedes the MCF8316A details below).** Three identical motor channels on one 180 x 76 mm brushless drive board: Gyre A, Gyre B and the return pump (P). Each channel is the same block: fuse (T3.15A) -> 5 mohm shunt with an INA226 across it -> **MCF8315C** (TI SLLSFU1A, 24-pin HTSSOP, 0.65 mm pitch, 3.5 A peak, 265 mohm H+L, 4.5 to 35 V) -> 3-way motor terminal on the bottom edge. The chip is the easier-to-route sibling of the MCF8316A: sensorless FOC, MPET self-measurement, EEPROM, speed over I2C / PWM / analog. The return pump's DRV10987 and its trimpot fallback are gone; it uses the same speed scheme as the Gyres (I2C command, optional PWM on SPEED with a 100 k pull-down).
+>
+> - **Refs:** chips U1 / U2 / U4 (A / B / P), INA226 U11 / U12 / U13, shunts RS1 / RS2 / RS3, fuses F2 / F3 / F4, inductors L1 / L2 / L3, motor terminals J3 / J4 / J5. Passives are C10.. / R10.. (A), C30.. / R30.. (B), C50.. / R50.. (P). Main 24 V chain F1 (T8A) Q1 ZD1 R1 C1 D1 J1, host header J2, SCL buffers U3 (B) and U5 (P).
+> - **Datasheet facts (MCF8315C):** no DIR pin on the 24-pin package (direction by I2C or by swapping two motor wires); buck needs 47 uH / 22 uF like the MCF8316A; VM 4.5 to 35 V (40 V abs); only the 3.5 A *peak* is rated, no continuous figure. Conduction loss is about 2.8x the MCF8316A's because of the higher on-resistance (265 vs 95 mohm), roughly 1.6 to 3.2 W at 2 A RMS by the datasheet formula, so **a thermal test at full speed is required**. The user is happy to add small heatsinks: put them on the back of the board under each chip (the thermal-via array is under the pad); a heatsink on top of the plastic body helps little.
+> - **INA226 addresses:** P 0x40 (as on the old main board), A 0x41 (A0 = 3V3), B 0x44 (A1 = 3V3). Shunt, 10 R filter resistors and bus-voltage tap as the old pump block.
+> - **Host ribbon J2 = main J21:** 1 3V3, 2/4/14 GND, **3 `GYRE_P_EN` (IO46)**, 5 SDA, 6 SCL, 7 `PWM_A_H` (IO9), 8 `PWM_B_H` (IO11), 9 `FG_A_H` (IO44), 10 `PWM_P_H` (IO10), 11 `FG_P_H` (IO12), 12 `FG_B_H` (IO8), 13 `GYRE_B_EN` (IO3). IO45 is not brought out. IO3 and IO46 are strapping pins and must be low at reset; the 100 k pull-downs keep the buffers off.
+> - **I2C address setup:** all three MCF8315C start at the same address, so only chip A is visible until B and P are switched on. Once, at commissioning: write A's new target ID (B and P buffers off), then enable B and give it its ID, then enable P and give it its ID. After that raise both enables permanently. The default ID is not stated in the datasheet text (the register's reset value shows 0h), so confirm it on the bench first.
+> - **Motor phases** are hand-laid copper (0.4 mm at the pins, 1.2 mm to the terminal) because the autorouter cannot neck a power track out of the pin row. Terminals are rotated so the wire entry faces the board edge.
+> - **Not done:** no LCSC numbers / BOM / CPL / gerbers for this board; JLC stock for the MCF8315C and the 5x20 mm fuse clips is unchecked; thermal and I2C bench tests.
+>
+> The sections below were written for the MCF8316A design and are kept for reference; the interface table in particular has changed (see the J2 list above).
+
 
 Two sensorless-FOC drivers (TI MCF8316A) for the two Maxspect Gyre pumps, so the ESP32 owns speed, ramp and start-up instead of the stock controllers. It is a separate JLC-made 4-layer board: the routed main board is untouched, and a Gyre fault can't take the return pump down.
 
@@ -23,7 +36,8 @@ A straight 14-way ribbon, same pin order at both ends. Only IO8/9/11/44 (no stra
 | 7 | SP_IO9 | `PWM_A_H`, speed A (optional, see below) | to Gyre |
 | 8 | SP_IO11 | `PWM_B_H`, speed B (optional) | to Gyre |
 | 9 | SP_IO44 | `FG_A_H`, tach A | from Gyre |
-| 10, 11 | SP_IO45/46 | unconnected (strapping pins) | |
+| 10 | PUMP_PWM (IO10) | return pump speed, filtered on the drive board (R85 / C83) | to drive board |
+| 11 | PUMP_TACH (IO12) | return pump FG, after R88 / C89 | from drive board |
 | 12 | SP_IO8 | `FG_B_H`, tach B | from Gyre |
 | 13 | SP_IO3 | `GYRE_B_EN`, channel B I2C enable, 100 k pull-down | to Gyre |
 
