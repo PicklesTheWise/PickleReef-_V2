@@ -413,7 +413,7 @@ def control_base(with_pump=True, link=True):
         ties=[*[t for u, l, d, ci, co in (("U2", "L1", "D2", "C17", "C2"), ("U3", "L2", "D3", "C18", "C3"))
                 for t in ((u, "2", d, "1", 1.2), (d, "1", l, "1", 1.2), (ci, "1", u, "1", 1.0), (l, "2", co, "1", 1.2))],
               ("U8", "1", "2"), ("U6", "15", "16"), ("U6", "17", "18"), ("U6", "19", "20"), ("U6", "21", "22"), ("U6", "23", "24")],
-        power_nets=["+24V", "+12V", "+5V", "VIN_*", "PUMP_24V_*", "BUCK12_IN", "ROLLER_M*", "ATO_M*",
+        power_nets=["+24V", "+12V", "+5V", "VIN_*", "PUMP_24V_*", "BUCK12_IN", "ROLLER_M?", "ATO_M?",   # M1 / M2 only: not ATO_MIN / ATO_MAX
                     "SW12", "SW5", "MOT_*"],
         sections=[("ESP32", ["mcu_fixed", "esp_sup"]), ("INPUT CONDITIONING", ["inputs"]),
                   ("INPUTS", ["bank"]), ("MAINS LINK", ["edge_left"]), ("POWER 12V / 5V", ["power", "bucks"]),
@@ -712,6 +712,27 @@ def gyre_escape_stubs(cxs, cy):
     return stubs, vias
 
 
+def trunk_24v(cxs, cy):
+    """Hand-laid 24 V input trunk on B.Cu (outer, 1 oz). The three drives take up to ~2.2 A each and the bucks ~1.6 A,
+    so J1 -> F1 -> Q1 carries up to ~8 A: far too much for the router's 1.2 mm power class. Positions follow the
+    24 V block (J1 pad 1 at (131.82, 5.39), F1 pads at x 121.9 / 131.82, Q1 G / D / S at x 130 / 127.46 / 124.92,
+    y 28) and the drive fuses (+24V pad at (cx + 21, cy - 14.8)). The bucks' feeds are left to the router."""
+    sy = 63.5                                   # strip between the Inputs box and the drive boxes (no THT pads)
+    fy = cy - 14.8                              # drive fuse +24V pad row
+    fx = [cx + 21.0 for _, cx in cxs]           # 44.5, 96.0, 147.5
+    qs = 124.92                                 # Q1 source pin
+    return [
+        ("VIN_RAW", (131.82, 5.39), (131.82, 18.5), 3.5),                  # J1 + straight down into F1
+        ("VIN_F1", (121.9, 21.9), (121.9, 24.0), 3.5),                     # F1 -> Q1 drain, clear of the source pin
+        ("VIN_F1", (121.9, 24.0), (127.46, 24.0), 3.5),
+        ("VIN_F1", (127.46, 24.0), (127.46, 28.0), 1.6),                   # neck between the 2.54 mm pitch pins
+        ("+24V", (qs, 28.0), (qs, 31.0), 1.6),                             # Q1 source: neck, then the full trunk
+        ("+24V", (qs, 31.0), (qs, sy), 3.5),
+        ("+24V", (qs, sy), (fx[0], sy), 3.0),                              # left: Gyre A + Gyre B
+        ("+24V", (qs, sy), (fx[2], sy), 2.5),                              # right: return pump
+    ] + [("+24V", (x, sy), (x, fy), 2.5) for x in fx]                      # a drop into each 4 A drive fuse
+
+
 # ========================================================================= CONTROL BOARD WITH THE DRIVES (JLC)
 # The control board plus the three identical motor channels (Gyre A, Gyre B, return pump) of the drive board, in a strip
 # along the bottom edge. The 24 V chain is the control board's own (moved next to the strip); there is no ribbon: the ESP32
@@ -755,16 +776,18 @@ def control_board():
             p.pins = [(n, nm, "BOOT" if net == "BTN_FILTER" else net) for n, nm, net in p.pins]
         # the two bucks move to the free top-right corner, stacked (12 V above 5 V), their boxes' right edges in line
         # with the 24 V input box and the 12 V box at the top edge margin
-        # 24 V input, hand-placed above the terminal: main fuse F1 straight above J1 (its VIN_RAW pad over the
-        # terminal); the reverse-polarity FET top left with its tab facing the open strip under the 5 V buck (room for
-        # a clip-on TO-220 heatsink), its gate zener / pull-down just below the gate pin; bulk cap, TVS
-        in24 = {"F1": (185.5, H - 26.0), "C1": (160.5, H - 14.5), "Q1": (170.0, H - 21.8),
-                "D1": (171.0, H - 9.5), "ZD1": (174.0, H - 18.0), "R1": (174.0, H - 14.5)}
+        # 24 V input in the top middle (swapped with the roller / ATO drivers, which went to the rear edge by their
+        # sockets): J1 on the top edge, main fuse F1 under it (its VIN_RAW pad straight under J1's), the
+        # reverse-polarity FET under the fuse with its tab and bolt-on heatsink facing down, bulk cap beside J1,
+        # gate zener / pull-down beside the fuse, TVS beside the FET
+        in24 = {"J1": (131.82, 5.39, 180), "F1": (121.9, 18.5, 0), "Q1": (130.0, 28.0, 180),
+                "C1": (138.8, 9.0, 0), "ZD1": (139.0, 20.5, 0), "R1": (144.5, 20.5, 0), "D1": (135.0, 28.5, 0)}
         # every 24 V fuse is a mini blade (ATM, 32 V DC) in a Keystone 3568 PCB holder
         if p.symbol == "Fuse":
             p.footprint = FUSE_BLADE
         if p.ref in in24:
-            p.at, p.rot, p.group = in24[p.ref], 0, "input"
+            *xy, p.rot = in24[p.ref]
+            p.at, p.group = tuple(xy), "input"
         elif p.ref == "F3":   # the 12 V buck's fuse sits in its own buck block, under the regulator
             p.at, p.rot = (181.0 + BX, 25.5 + BY), 0
         elif p.group == "power":
@@ -785,6 +808,11 @@ def control_board():
     # spare level sensor input: same as the other floats (1 k series + 100 n at the expander side, its 100 k pull-up)
     parts += [conn("J22", "FLOAT spare level", XH.format(n=2), ["FLOAT_SPARE_EXT", "GND"], "bank"),
               Rs("R27", "1k", "FLOAT_SPARE_EXT", "FLOAT_SPARE", "inputs"), Cs("C19", "100n", "FLOAT_SPARE", "GND", "inputs")]
+    # front-panel USB: a 4-pin lead to a panel-mount USB-C breakout (V, D-, D+, G) on the case front. In parallel with
+    # J20 on the connector side, so it shares the ESD array, the 22 R series resistors and the D12 power OR-ing (USB 2.0
+    # full speed only: the short stub to the unused connector does not matter). Beside J20, on the front edge.
+    parts.append(conn("J23", "USB PANEL (V D- D+ G)", HDR.format(n=4), ["VBUS", "USB_DM_C", "USB_DP_C", "GND"],
+                      "mcu_fixed", at=(34.6, 6.3), rot=90))
     for s_, cx_ in cxs:
         # the block's own bus: every I2C net of the channel (chip and INA226) goes to the switch channel SDA_s / SCL_s
         chmap = dict(netmap, I2C_SDA=f"SDA_{s_}", I2C_SCL=f"SCL_{s_}", SCL_B=f"SCL_{s_}", SCL_P=f"SCL_{s_}")
@@ -815,6 +843,19 @@ def control_board():
         Rs("R103", "10k", "EXP_INT", "+3V3", "gylogic"),
     ] + [Rs(f"R{170 + k}", "4k7", net, "+3V3", "gylogic")      # each channel needs its own pull-ups (datasheet)
          for k, net in enumerate(f"{d}_{c}" for c in "ABPX" for d in ("SDA", "SCL"))]
+    # front-panel menu buttons (UP / DOWN stacked beside the LCD rows, ENTER beside them): the two old function buttons
+    # become UP and DOWN; ENTER is new, on expander P11 with the same 1 k series / 100 n conditioning. J12 keeps its
+    # 4 pins: the three buttons share one GND.
+    btn = {"BTN_TOPUP": "BTN_UP", "BTN_TOPUP_EXT": "BTN_UP_EXT", "BTN_FILTER": "BTN_DOWN", "BTN_FILTER_EXT": "BTN_DOWN_EXT"}
+    for p in parts:
+        p.pins = [(n, nm, btn.get(net, net)) for n, nm, net in p.pins]
+        if p.ref == "J12":
+            p.value = "BUTTONS up/down/enter"
+            p.pins = [(str(i + 1), str(i + 1), net)
+                      for i, net in enumerate(["BTN_UP_EXT", "BTN_DOWN_EXT", "BTN_ENTER_EXT", "GND"])]
+        elif p.ref == "U9":
+            p.pins = [(n, nm, "BTN_ENTER" if nm == "P11" else net) for n, nm, net in p.pins]
+    parts += [Rs("R28", "1k", "BTN_ENTER_EXT", "BTN_ENTER", "gylogic"), Cs("C26", "100n", "BTN_ENTER", "GND", "gylogic")]
     # input conditioning: 27 parts in two rows of 14 under the ESP32 (4.6 mm pitch, tighter than the packer's 4.95, so
     # they fit the module's width). Slots and pad direction chosen to minimise wiring to the ESP32 pins above and the
     # connectors / pull-up partners (half-perimeter wire length 1416 -> 1240 mm, swap / flip search)
@@ -838,16 +879,28 @@ def control_board():
               "C23": (rc - 1.75, dy + 13.5, 0),
               "U8": (ac, dy, 90), "C24": (ac + 4.6, dy - 2.0, 90), "R46": (ac + 4.6, dy + 2.0, 90),
               "Q6": (ac - 2.0, dy + 6.5, 0), "R56": (ac + 2.5, dy + 6.5, 0), "C25": (ac - 1.75, dy + 13.5, 0)}
+    mot_at.update({"J4": (rc + 2.56, 5.39, 180), "J5": (ac + 2.58, 5.39, 180)})   # terminals above their chips
+    # labels of the cap / resistor pair beside each chip: above the cap and below the resistor; Q6's to its left
+    mot_lbl = {"C22": (rc + 4.6, dy - 4.4, 0.6), "R45": (rc + 4.6, dy + 4.4, 0.6),
+               "C24": (ac + 4.6, dy - 4.4, 0.6), "R46": (ac + 4.6, dy + 4.4, 0.6), "Q6": (ac - 4.9, dy + 6.5, 0.7),
+               "R56": (ac + 5.9, dy + 6.5, 0.7)}   # R56: beside it once the column is turned
+    # The columns above are drawn with the terminal on the top edge. They now sit on the rear (bottom) edge by their
+    # sockets, in the corner the 24 V input left: each column turned 180 deg about its own centre, terminal pads in
+    # line with the drive terminals (H - 8.27)
+    new_c, y0 = {"roller": 177.5, "ato": 193.5}, (H - 8.27) + 5.39   # right of the box title
+
+    def turn(x, y, col):
+        oc, nc = (rc, new_c["roller"]) if col == "roller" else (ac, new_c["ato"])
+        return nc + (oc - x), y0 - y
+    col_of = lambda r: "roller" if r in ("U7", "C22", "R45", "C23", "J4") else "ato"
+    mot_at = {r: (*turn(x, y, col_of(r)), (rot + 180) % 360) for r, (x, y, rot) in mot_at.items()}
+    mot_lbl = {r: (*turn(x, y, col_of(r)), s) for r, (x, y, s) in mot_lbl.items()}
     for p in parts:
         if p.ref in mot_at:
             *xy, p.rot = mot_at[p.ref]
             p.at = tuple(xy)
-        elif p.ref == "J4":   # M1 on the right-hand pad, under which the turned chip's OUT1 now sits (no crossing)
+        if p.ref == "J4":   # M1 on the right-hand pad, under which the turned chip's OUT1 now sits (no crossing)
             p.pins = [(n, nm, {"ROLLER_M1": "ROLLER_M2", "ROLLER_M2": "ROLLER_M1"}[net]) for n, nm, net in p.pins]
-    # labels of the cap / resistor pair beside each chip: above the cap and below the resistor; Q6's to its left
-    mot_lbl = {"C22": (rc + 4.6, dy - 4.4, 0.6), "R45": (rc + 4.6, dy + 4.4, 0.6),
-               "C24": (ac + 4.6, dy - 4.4, 0.6), "R46": (ac + 4.6, dy + 4.4, 0.6), "Q6": (ac - 4.9, dy + 6.5, 0.7),
-               "R56": (ac + 3.3, dy + 8.2, 0.7)}
     # I2C chips stacked in the right-hand column of the Inputs box (IO expander above the mux); every resistor and
     # cap of both in one 2 x 6 bank to their left. Each chip's decoupling cap and RESET / INT pull-up take the bank's
     # right-hand end, nearest that chip: the expander's on the top row, the mux's on the bottom row
@@ -855,6 +908,7 @@ def control_board():
     mux_at = {r: (bx[k], 55.05, 0) for k, r in enumerate(["R176", "R177", "R170", "R171", "R103", "C103"])}
     mux_at.update({r: (bx[k], 58.55, 0) for k, r in enumerate(["R174", "R175", "R172", "R173", "R102", "C102"])})
     mux_at.update({"U9": (108.2, 48.0, 0), "U103": (108.2, 57.1, 0)})
+    mux_at.update({"R28": (bx[0] - 4.9, 55.05, 0), "C26": (bx[0] - 4.9, 58.55, 0)})   # ENTER: one column left of the bank
     for p in parts:
         if p.ref in mux_at:
             *xy, p.rot = mux_at[p.ref]
@@ -891,7 +945,7 @@ def control_board():
                for r, (x, y) in {"F3": (172.0, 26.0), "C2": (168.6, 30.8), "L1": (163.8, 7.6), "D2": (172.0, 11.8),
                                  "F4": (172.0, 58.0), "C3": (168.6, 62.8), "L2": (163.8, 39.6),
                                  "D3": (172.0, 43.8)}.items()}
-    ref_pos["Q1"] = (162.5, 82.5, 1.0)   # the heatsink covers the FET's own label spot
+    ref_pos["Q1"] = (120.2, 28.0, 1.0)    # left of the FET: the heatsink covers its own label spot
     ref_pos.update(mot_lbl)
     import re as _re
 
@@ -924,12 +978,21 @@ def control_board():
     pad_labels += [("J21", str(i + 1), nm, 0, -1.9 if i % 2 else 1.9, 0.65)
                    for i, nm in enumerate(["3V3", "GND", "5V", "GND", "SDA", "SCL", "IO38", "IO47", "IO48", "IO46",
                                            "IO45", "GND"])]
+    # J1 now on the top edge, J4 / J5 on the bottom edge: their names and +/- marks go on the board side
+    # (J1's either side of its name, on the name's row: "- 24V IN +")
+    j1 = {"+": (2.8, 8.5), "-": (-2.8, 8.5)}
+    pad_labels = [(j, n, t, *(j1[t] if j == "J1" else (0, -6.8))) if j in ("J1", "J5") else (j, n, t, *rest)
+                  for j, n, t, *rest in pad_labels]
     labels = dict(mb["conn_labels"])
+    labels.update({"J1": ("24V IN", 1.3, 0, 2.2), "J4": ("ROLLER", 1.3, 0, -2.2), "J5": ("ATO", 1.3, 0, -2.2)})
     labels["J21"] = ("SPARE I/O", 0.9)   # centred above the header's pin names (position: ref_pos)
     ref_pos["J21"] = (31.32, 21.9, 0.9)
     labels["U103"] = ("I2C MUX", 0.8)
     labels["U9"] = ("IO EXP", 0.8)
     labels["J22"] = ("SPARE LVL", 1.0)
+    labels["J23"] = ("USB PANEL", 0.8)
+    ref_pos["J23"] = (38.41, 9.3, 0.8)
+    pad_labels += [("J23", str(i + 1), nm, 0, -2.2, 0.65) for i, nm in enumerate(["V", "D-", "D+", "G"])]
     labels.update({"SW1": ("RST", 1.0), "SW2": ("BOOT", 1.0)})   # ESP32 EN and IO0 buttons
     # fuse ratings on the silk: reference + rating, so the right blade goes back in
     labels.update({f: (f"{f} {a}", 0.9) for f, a in [("F1", "10A"), ("F3", "2A"), ("F4", "2A"), ("F102", "4A"),
@@ -942,7 +1005,9 @@ def control_board():
                                                                       "J10", "J8", "J9", "J11", "J15", "J16", "J22", "J14", "J13", "J12"])}, {"J4": 120.0}),
         section_boxes={"USB": (18.5, 2.5, 44.1, 36.1),   # fixed outline: the spare header sits centred inside it
                        "INPUT CONDITIONING": (48.7, 30.0, 115.0, 40.5),   # same width as the ESP32 box above
-                       "INPUTS": (18.5, 42.0, 115.0, 62.6)},   # right edge in line with Input Conditioning above
+                       "INPUTS": (18.5, 42.0, 115.0, 62.6),   # right edge in line with Input Conditioning above
+                       # rear-edge corner: top in line with the drive boxes, right edge with the bucks above
+                       "MOTOR DRIVERS": (154.0, 64.5, 201.2, 103.5)},
         silk_edge_margin=2.5,  # section boxes stay 2.5 mm in from the board edge (looks)
         heatsinks=["Q1"],      # 15 x 20 x 10 mm bolt-on TO-220 heatsink on the reverse-polarity FET
         # logo centred in the open space under the motor drivers (between the Inputs and 5 V buck boxes), the board
@@ -954,7 +1019,7 @@ def control_board():
         # M3 holes: four corners plus mid top/bottom edge (top one between the LDO and status LED)
         mounts=[(4, 4), (103, 3.5), (206, 4), (3.5, 102), (102.8, 102.5), (206, 102)],
         regions=regions, pad_labels=pad_labels, conn_labels=labels,
-        stubs=gyre_phase_stubs(cxs, cy, H - 8.27) + gyre_escape_stubs(cxs, cy)[0],
+        stubs=gyre_phase_stubs(cxs, cy, H - 8.27) + gyre_escape_stubs(cxs, cy)[0] + trunk_24v(cxs, cy),
         stub_vias=gyre_escape_stubs(cxs, cy)[1],
         solid_gnd=list(mb["solid_gnd"]) + ["J22", "U101", "U102", "U104", "C115", "C135", "C155"],
         power_nets=list(mb["power_nets"]) + ["VM_?", "VF_?", "U_?", "V_?", "W_?", "SW_?", "PGND_?", "BUCK5_IN"],

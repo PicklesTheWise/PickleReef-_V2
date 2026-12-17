@@ -81,9 +81,10 @@ Every port powers up as an input with an internal 100 k pull-up. Leave them all 
 | P04 | `ATO_MIN` | internal, plus 1 k / 100 nF | ATO low-level float (J15); starts a top-up |
 | P05 | `FLOAT_ROLLER` | internal, plus 1 k / 100 nF | Roller trigger float (J11) |
 | P06 | `FLOAT_SPARE` | internal, plus 1 k / 100 nF | Spare level float (J22) |
-| P07 | `BTN_TOPUP` | internal, plus 1 k / 100 nF | Button (J12) |
-| P10 | `BTN_FILTER` | internal, plus 1 k / 100 nF | Button (J12) |
-| P11–P17 | – | internal | Unused |
+| P07 | `BTN_UP` | internal, plus 1 k / 100 nF | Menu button (J12) |
+| P10 | `BTN_DOWN` | internal, plus 1 k / 100 nF | Menu button (J12) |
+| P11 | `BTN_ENTER` | internal, plus 1 k / 100 nF | Menu button (J12) |
+| P12–P17 | – | internal | Unused |
 
 **Drive faults:** each nFAULT pull-up comes from its own chip's 3.3 V AVDD, so a drive with no 24 V (blown fuse, supply off) reads as faulted. On USB power alone, all three read faulted. Check the drive's INA226 bus voltage to tell a dead supply from a real fault, then read the chip's fault status registers over its mux channel for the cause.
 
@@ -151,7 +152,7 @@ The ULN2803 sits on the mains board's SELV strip.
 | J15 | ATO min float ("ATO MIN") | ATO_MIN, GND |
 | J16 | ATO max float, overfill ("ATO MAX") | ATO_MAX, GND |
 | J22 | Spare level float ("SPARE LVL") | FLOAT_SPARE, GND |
-| J12 | Buttons (top-up, filter) | TOPUP, GND, FILTER, GND |
+| J12 | Menu buttons (up, down, enter) | UP, DOWN, ENTER, GND |
 | J13 | Roller encoder (600 p/r, NPN open collector, 5–24 V; run at 5 V) | 5V, GND, A, B |
 | J14 | Flow sensor | 5V, GND, SIG |
 

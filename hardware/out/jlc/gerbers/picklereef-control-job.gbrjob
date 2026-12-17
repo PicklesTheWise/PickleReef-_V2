@@ -5,12 +5,12 @@
       "Application": "Pcbnew",
       "Version": "10.0.8-rc1"
     },
-    "CreationDate": "2026-12-16T22:20:10+00:00"
+    "CreationDate": "2026-12-17T16:37:55+00:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "picklereef-control",
-      "GUID": "7069636b-6c65-4726-9565-662d6d61696e",
+      "GUID": "7069636b-6c65-4726-9565-662d636f6e74",
       "Revision": "rev?"
     },
     "Size": {
@@ -27,7 +27,7 @@
       "PadToPad": 0.15,
       "PadToTrack": 0.15,
       "TrackToTrack": 0.15,
-      "MinLineWidth": 0.2,
+      "MinLineWidth": 0.18,
       "TrackToRegion": 0.3,
       "RegionToRegion": 0.3
     },

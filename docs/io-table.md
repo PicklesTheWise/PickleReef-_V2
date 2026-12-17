@@ -29,8 +29,8 @@ Every ESP32-S3 pin and every IO expander port, in one place, for writing the fir
 | 16 | 9 | `ROLLER_DIR` | Roller motor direction | out | GPIO | U7 IN1 | DRV8871 internal pull-down |
 | 17 | 10 | `STATUS_LED` | Status RGB LED | out | RMT (WS2812) | LED1 DIN | 100 R series (R55) |
 | 18 | 11 | `ATO_ON` | ATO pump on | out | GPIO (no PWM) | U8 IN1 | 1 k series (R56). Q6 forces it off when `ATO_MAX` trips |
-| 19 | 13 | `USB_DM` | USB D− | USB | native USB | J20 | 22 R, ESD (U12) |
-| 20 | 14 | `USB_DP` | USB D+ | USB | native USB | J20 | 22 R, ESD (U12) |
+| 19 | 13 | `USB_DM` | USB D− | USB | native USB | J20, or J23 to the panel USB-C | 22 R, ESD (U12) |
+| 20 | 14 | `USB_DP` | USB D+ | USB | native USB | J20, or J23 to the panel USB-C | 22 R, ESD (U12) |
 | 21 | 23 | `PUMP_FLOW` | Flow sensor | in | PCNT unit 1 | J14 pin 3 | 2.2 k pull-up to 5 V (R40), then a 10 k / 20 k divider and 1 nF (R41, R42, C13) |
 | 35–37 | 28–30 | – | Not connected | – | – | – | Used inside the module by the octal PSRAM |
 | 38 | 31 | `SP_IO38` | Spare | – | – | J21 pin 7 | – |
@@ -61,9 +61,10 @@ Leave every port as an input. That's the power-on default, with an internal 100 
 | P04 | 8 | `ATO_MIN` | ATO low-level float | per float wiring | J15 pin 1 | 1 k / 100 nF (R22, C7) |
 | P05 | 9 | `FLOAT_ROLLER` | Roller trigger float | per float wiring | J11 pin 1 | 1 k / 100 nF (R21, C6) |
 | P06 | 10 | `FLOAT_SPARE` | Spare level float | per float wiring | J22 pin 1 | 1 k / 100 nF (R27, C19) |
-| P07 | 11 | `BTN_TOPUP` | Top-up button | low | J12 pin 1 | 1 k / 100 nF (R25, C10) |
-| P10 | 13 | `BTN_FILTER` | Filter button | low | J12 pin 3 | 1 k / 100 nF (R24, C9) |
-| P11–P17 | 14–20 | – | Unused | – | – | Internal pull-up only |
+| P07 | 11 | `BTN_UP` | Menu UP button | low | J12 pin 1 | 1 k / 100 nF (R25, C10) |
+| P10 | 13 | `BTN_DOWN` | Menu DOWN button | low | J12 pin 2 | 1 k / 100 nF (R24, C9) |
+| P11 | 14 | `BTN_ENTER` | Menu ENTER button | low | J12 pin 3 | 1 k / 100 nF (R28, C26) |
+| P12–P17 | 15–20 | – | Unused | – | – | Internal pull-up only |
 
 **Drive faults:** a drive with no 24 V reads as faulted, because its fault pull-up runs from the chip's own supply. On USB power alone, all three read faulted. Check that drive's INA226 bus voltage before treating a fault as real.
 

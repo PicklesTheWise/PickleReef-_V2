@@ -8,7 +8,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, LCSC numbe
 
 | Qty | Value | Footprint | References | Notes |
 |---|---|---|---|---|
-| 19 | 100n | C_0805_2012Metric | C4, C6, C7, C8, C9, C10, C19, C22, C24, C31, C40, C102, C103, C119, C120, C139, C140, C159, C160 |  |
+| 20 | 100n | C_0805_2012Metric | C4, C6, C7, C8, C9, C10, C19, C22, C24, C26, C31, C40, C102, C103, C119, C120, C139, C140, C159, C160 |  |
 | 4 | 1n | C_0805_2012Metric | C13, C118, C138, C158 |  |
 | 2 | 10u 50V | C_1210_3225Metric | C17, C18 |  |
 | 3 | 10u | C_0805_2012Metric | C28, C29, C30 |  |
@@ -34,7 +34,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, LCSC numbe
 | 4 | 100k | R_0805_2012Metric | R1, R118, R138, R158 |  |
 | 16 | 4k7 | R_0805_2012Metric | R2, R3, R15, R16, R17, R115, R135, R155, R170, R171, R172, R173, R174, R175, R176, R177 |  |
 | 23 | 10k | R_0805_2012Metric | R4, R5, R6, R12, R13, R26, R41, R49, R50, R102, R103, R110, R112, R113, R114, R130, R132, R133, R134, R150, R152, R153, R154 |  |
-| 16 | 1k | R_0805_2012Metric | R21, R22, R23, R24, R25, R27, R56, R116, R117, R120, R136, R137, R140, R156, R157, R160 |  |
+| 17 | 1k | R_0805_2012Metric | R21, R22, R23, R24, R25, R27, R28, R56, R116, R117, R120, R136, R137, R140, R156, R157, R160 |  |
 | 1 | 2k2 | R_0805_2012Metric | R40 |  |
 | 1 | 20k | R_0805_2012Metric | R42 |  |
 | 2 | 22k | R_0805_2012Metric | R45, R46 |  |
@@ -83,7 +83,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, LCSC numbe
 | 1 | DS18B20 HEATER2 | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J9 |  |
 | 1 | DS18B20 AMBIENT | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J10 |  |
 | 1 | FLOAT roller trigger | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J11 |  |
-| 1 | BUTTONS topup/filter | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | J12 |  |
+| 1 | BUTTONS up/down/enter | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | J12 |  |
 | 1 | ENCODER 5V | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | J13 |  |
 | 1 | FLOW SENSOR | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J14 |  |
 | 1 | FLOAT ATO min | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J15 |  |
@@ -92,6 +92,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, LCSC numbe
 | 1 | 12V TO MAINS BOARD | TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal | J18 |  |
 | 1 | SPARE I/O (IO45 low at reset; IO46 low while BOOT is held) | PinHeader_2x06_P2.54mm_Vertical | J21 |  |
 | 1 | FLOAT spare level | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J22 |  |
+| 1 | USB PANEL (V D- D+ G) | PinHeader_1x04_P2.54mm_Vertical | J23 |  |
 | 1 | GYRE A MOTOR U/V/W | TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal | J103 |  |
 | 1 | GYRE B MOTOR U/V/W | TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal | J104 |  |
 | 1 | RETURN PUMP MOTOR U/V/W | TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal | J105 |  |
