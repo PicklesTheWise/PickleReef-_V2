@@ -1,4 +1,4 @@
-# PickleReef V2 main board: power budget
+# PickleReef V2 control board: power budget
 
 Values marked **MEASURE** are estimates. Replace them with clamp-meter or bench-supply readings before you fix the fuse and buck converter sizes.
 

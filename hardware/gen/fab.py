@@ -1,9 +1,9 @@
-"""JLCPCB fabrication + assembly outputs for the routed main board.
+"""JLCPCB fabrication + assembly outputs for the routed control board.
 
     "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/gen/fab.py
 
-Writes to hardware/out/jlc/: Gerbers + Excellon drill (zipped as picklereef-main-gerbers.zip) and the pick-and-place
-file picklereef-main-cpl.csv (Designator, Mid X, Mid Y, Layer, Rotation; SMD parts only). The BOM CSV comes from
+Writes to hardware/out/jlc/: Gerbers + Excellon drill (zipped as picklereef-control-gerbers.zip) and the pick-and-place
+file picklereef-control-cpl.csv (Designator, Mid X, Mid Y, Layer, Rotation; SMD parts only). The BOM CSV comes from
 bom.py. Check JLC's placement preview after upload: their part orientations sometimes differ from KiCad's, mostly on
 diodes, electrolytics and ICs, and the preview is where to fix rotations.
 """
@@ -17,7 +17,7 @@ import pcbnew
 
 CLI = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 HW = pathlib.Path(__file__).resolve().parents[1]
-PCB = HW / "kicad" / "picklereef-main" / "picklereef-main.kicad_pcb"
+PCB = HW / "kicad" / "picklereef-control" / "picklereef-control.kicad_pcb"
 OUT = HW / "out" / "jlc"
 LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,F.Mask,B.Mask,Edge.Cuts"  # no bottom silk (user)
 
@@ -44,7 +44,7 @@ def main():
         "-o", str(g) + "/", str(PCB))
     run("pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th", "--drill-origin", "plot",
         "--excellon-units", "mm", "-o", str(g) + "/", str(PCB))
-    z = OUT / "picklereef-main-gerbers.zip"
+    z = OUT / "picklereef-control-gerbers.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(g.iterdir()):
             zf.write(f, f.name)
@@ -53,7 +53,7 @@ def main():
     run("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "--smd-only",
         "--use-drill-file-origin", "-o", str(raw), str(PCB))
     with open(raw, newline="", encoding="utf-8") as f, \
-            open(OUT / "picklereef-main-cpl.csv", "w", newline="", encoding="utf-8") as o:
+            open(OUT / "picklereef-control-cpl.csv", "w", newline="", encoding="utf-8") as o:
         w = csv.writer(o)
         w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
         n = 0

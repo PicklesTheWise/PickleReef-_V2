@@ -2,52 +2,50 @@
   (base_design "picklereef-mains")
   (placement
     (resolution um 10)
-    (component "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open"
-      (place F2 690000 -820000 front 0)
-      (place F3 690000 -960000 front 0)
-      (place F4 690000 -490000 front 0)
-      (place F5 690000 -375000 front 0)
-    )
-    (component "MountingHole_3.2mm_M3"
-      (place H1 240000 -240000 front 0)
-      (place H2 1160000 -240000 front 0)
-      (place H3 240000 -1060000 front 0)
-      (place H4 1160000 -1060000 front 0)
-    )
-    (component "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open::1"
-      (place F1 915000 -260000 front 180)
-    )
-    (component "RV_Disc_D12mm_W4.2mm_P7.5mm"
-      (place RV2 606600 -885000 front 180)
-      (place RV3 606600 -1025000 front 180)
-      (place RV4 606600 -525000 front 180)
-    )
-    (component "TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal"
-      (place J3 1060000 -820000 front 90)
-      (place J4 1060000 -985000 front 90)
-      (place J5 1060000 -630000 front 90)
-      (place J6 1060000 -460000 front 90)
-    )
-    (component "Relay_SPDT_Finder_40.31"
-      (place K1 400000 -600000 front 0)
-      (place K2 400000 -280000 front 0)
-    )
-    (component "C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4"
-      (place C1 720000 -610000 front 0)
-    )
     (component "DIP-18_W7.62mm_Socket"
       (place U5 245000 -755000 front 0)
     )
-    (component "SSR_Omron_G3MB-202P"
-      (place U1 581600 -820000 front 180)
-      (place U2 581600 -960000 front 180)
-      (place U3 581600 -460000 front 180)
+    (component "MountingHole_3.2mm_M3"
+      (place H1 240000 -240000 front 0)
+      (place H2 950000 -240000 front 0)
+      (place H3 240000 -1700000 front 0)
+      (place H4 1160000 -1700000 front 0)
+    )
+    (component "RV_Disc_D12mm_W4.2mm_P7.5mm"
+      (place RV2 606600 -1362500 front 180)
+      (place RV3 606600 -1682500 front 180)
+      (place RV4 606600 -992500 front 180)
+    )
+    (component "TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal"
+      (place J2 1060000 -337500 front 90)
+      (place J3 1060000 -1297500 front 90)
+      (place J4 1060000 -1617500 front 90)
+      (place J5 1060000 -977500 front 90)
+      (place J6 1060000 -657500 front 90)
+    )
+    (component "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open"
+      (place F2 690000 -1297500 front 0)
+      (place F3 690000 -1617500 front 0)
+      (place F4 690000 -977500 front 0)
+      (place F5 690000 -657500 front 0)
     )
     (component "RV_Disc_D12mm_W4.2mm_P7.5mm::1"
-      (place RV1 720000 -690000 front 0)
+      (place RV1 720000 -1167500 front 0)
     )
-    (component "TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal::1"
-      (place J2 1060000 -270000 front 180)
+    (component "SSR_Omron_G3MB-202P"
+      (place U1 581600 -1297500 front 180)
+      (place U2 581600 -1617500 front 180)
+      (place U3 581600 -927500 front 180)
+    )
+    (component "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open::1"
+      (place F1 915000 -337500 front 180)
+    )
+    (component "Relay_SPDT_Finder_40.31"
+      (place K1 400000 -1077500 front 0)
+      (place K2 400000 -562500 front 0)
+    )
+    (component "C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4"
+      (place C1 720000 -1087500 front 0)
     )
     (component "IDC-Header_2x05_P2.54mm_Vertical"
       (place J1 245000 -580000 front 0)
@@ -85,122 +83,21 @@
       )
     )
     (network_out 
-      (net "AC_L_IN"
-        (wire
-          (path B.Cu 25000
-            985000 -270000
-            925000 -270000
-            915000 -260000
-          )
-        )
-      )
-      (net "AC_GP_OUT"
-        (wire
-          (path B.Cu 25000
-            1060000 -460000
-            1000000 -460000
-            915000 -375000
-          )
-        )
-      )
-      (net "AC_N"
-        (wire
-          (path B.Cu 25000
-            1127109 -555000
-            1060000 -555000
-          )
-        )
-        (wire
-          (path B.Cu 25000
-            1060000 -385000
-            1087459 -385000
-            1127109 -424650
-            1127109 -555000
-          )
-        )
-        (wire
-          (path B.Cu 25000
-            1127109 -555000
-            1127109 -745000
-          )
-        )
-        (wire
-          (path B.Cu 25000
-            1127109 -745000
-            1127109 -855167
-            1072276 -910000
-            1060000 -910000
-          )
-        )
-        (wire
-          (path B.Cu 25000
-            1127109 -745000
-            1060000 -745000
-          )
-        )
-        (wire
-          (path B.Cu 25000
-            1060000 -385000
-            1060000 -270000
-          )
-        )
-        (wire
-          (path B.Cu 25000
-            810000 -725650
-            795000 -710650
-            795000 -706333
-          )
-        )
-      )
-      (net "GP_N"
-        (wire
-          (path B.Cu 5000
-            321200 -755000
-            330217 -745983
-            330217 -424783
-            400000 -355000
-          )
-        )
-      )
-      (net "AC_SK_OUT"
-        (wire
-          (path B.Cu 25000
-            1060000 -630000
-            1040190 -630000
-            915000 -504810
-            915000 -490000
-          )
-        )
-      )
       (net GND
         (wire
           (path B.Cu 5000
-            245000 -605400
-            245000 -580000
-          )
-        )
-        (wire
-          (path B.Cu 5000
-            261518 -563482
-            245000 -580000
-          )
-        )
-        (wire
-          (path B.Cu 5000
+            245000 -494241
+            316680 -565921
+            316680 -721370
+            302032 -736018
+            302032 -901168
             245000 -958200
-            301018 -902182
-            301018 -744196
-            316700 -728514
-            316700 -602811
-            277371 -563482
-            261518 -563482
           )
         )
         (wire
           (path B.Cu 5000
-            250000 -410800
-            261518 -422318
-            261518 -563482
+            245000 -580000
+            245000 -605400
           )
         )
       )
@@ -208,8 +105,9 @@
         (wire
           (path B.Cu 5000
             321200 -856600
-            325800 -856600
-            429200 -960000
+            337259 -872659
+            337259 -1525559
+            429200 -1617500
           )
         )
       )
@@ -217,17 +115,19 @@
         (wire
           (path B.Cu 5000
             321200 -831200
-            418000 -831200
-            429200 -820000
+            352414 -862414
+            352414 -1220714
+            429200 -1297500
           )
         )
       )
       (net "HEAT_MASTER_N"
         (wire
           (path B.Cu 5000
+            400000 -1152500
+            365168 -1117668
+            365168 -849768
             321200 -805800
-            400000 -727000
-            400000 -675000
           )
         )
       )
@@ -235,18 +135,17 @@
         (wire
           (path B.Cu 5000
             321200 -780400
-            360682 -740918
-            360682 -528518
-            429200 -460000
+            429200 -888400
+            429200 -927500
           )
         )
       )
-      (net "AC_H2_OUT"
+      (net "GP_N"
         (wire
-          (path B.Cu 25000
-            1060000 -985000
-            940000 -985000
-            915000 -960000
+          (path B.Cu 5000
+            321200 -755000
+            400000 -676200
+            400000 -637500
           )
         )
       )

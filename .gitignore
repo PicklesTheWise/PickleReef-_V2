@@ -6,3 +6,9 @@
 fp-info-cache
 .pio/
 .vscode/
+
+# generated board STEP exports (rebuild with kicad-cli pcb export step)
+hardware/out/*.step
+# large vendor originals (9-11 MB each); the case model embeds what it uses
+hardware/case/models/GX12-* Plug.step
+hardware/case/models/GX16-4P v2.STEP

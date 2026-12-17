@@ -1,8 +1,8 @@
-"""PickleReef V2: the netlist and placement data for both boards (main board with the drives, mains board).
+"""PickleReef V2: the netlist and placement data for both boards (control board with the drives, mains board).
 
 This file is the single source of truth. Run build.py with KiCad's Python and the board name to regenerate one board
 (without a name it rebuilds both and overwrites their routed PCBs):
-    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/gen/build.py picklereef-main
+    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/gen/build.py picklereef-control
 
 Pin maps come from docs/io-budget.md. Change that file and this one together.
 """
@@ -92,7 +92,7 @@ def ic(ref, value, symbol, fp, pinmap, group, **kw):
     return Part(ref, value, symbol, fp, [(str(n), nm, net) for n, nm, net in pinmap], group, **kw)
 
 
-# Main board J17 <-> mains board J1, straight 10-way ribbon. Logic level (3.3 V) into the mains board's ULN2803.
+# Control board J17 <-> mains board J1, straight 10-way ribbon. Logic level (3.3 V) into the mains board's ULN2803.
 # Left column (odd pins) is GND / unused except pin 9; the right column escapes towards the ULN inputs.
 MAINS_RIBBON = ["GND", None, "GND", "HEAT_SSR2", None, "HEAT_SSR1", None, "HEAT_MASTER", "GP_CMD", "SKIMMER_CMD"]
 
@@ -102,7 +102,7 @@ def placed(P, order, xmin):
     return [setattr(q, "xmin", xmin.get(q.ref)) or q for q in sorted(P, key=lambda q: order.get(q.ref, 0))]
 
 
-# ======================================================================= MAIN BOARD (JLC)
+# ======================================================================= CONTROL BOARD (JLC)
 # Controller + drive board merged into one 2-layer board made by JLCPCB: vias are fine, passives and small ICs are
 # SMD (0805, SOT-23, SOIC-14, SOD-123, SMA/SMB), power parts, connectors and modules stay through-hole.
 R0805 = "Resistor_SMD:R_0805_2012Metric"
@@ -144,7 +144,7 @@ def Cs(ref, value, n1, n2, group, **kw):
 
 
 def pump_block(PX, PY, fixed, pwr, small, outg, conn_rot=180):
-    """Return-pump driver, shared by the main board (old layout, one-board) and the drive board: DRV10987S
+    """Return-pump driver, shared by the control board (old layout, one-board) and the drive board: DRV10987S
     sensorless 3-phase driver + INA226 on its supply, fuse, shunt, speed trimpot, tach filter, U/V/W terminal.
     (PX, PY) = driver centre; fixed / pwr / small / outg = placement groups. The I2C pull-ups are not included."""
     # ---- pump driver: DRV10987S sensorless 3-phase driver (24 V, 2 A / 3 A peak) + INA226 on its supply.
@@ -192,7 +192,7 @@ def pump_block(PX, PY, fixed, pwr, small, outg, conn_rot=180):
     return P
 
 
-def main_board(with_pump=True, link=True):
+def control_base(with_pump=True, link=True):
     """Everything except the 240 V switching: the DevKit and its inputs, 24 V input, 12 V and 5 V bucks, pump
     interface + current sense, the two H-bridges (roller motor, ATO pump)."""
     P = []
@@ -364,7 +364,7 @@ def main_board(with_pump=True, link=True):
     order = {r: i for i, r in enumerate(["J17", "J18", "J20", "J4", "J5", "J2", "J1",
                                          "J10", "J8", "J9", "J11", "J15", "J16", "J12", "J14", "J13"])}
     bd = dict(
-        name="picklereef-main", title="PickleReef V2 main board (controller + drive)",
+        name="picklereef-control", title="PickleReef V2 control board",
         size=(W, H), parts=placed(P, order, {"J4": 120.0}), slot=None, jlc=True, layers=4,
         # M3 holes: four corners plus two across the middle at about 1/3 and 2/3 of the length (free space between sections)
         mounts=[(4, 4), (W - 4, 4), (4, H - 4), (W - 4, H - 4), (70, 56.5), (150, 50)],
@@ -470,7 +470,12 @@ def mains():
     ssr = lambda ref, val, ctl, lin, lout, y: ic(ref, val, "SSR", SSR,
                                                  [(1, "~1", lout), (2, "~2", lin), (3, "+", "+12V"), (4, "-", ctl)],
                                                  "fixed", at=(S + 10.16, y), rot=180)
-    rows = {"K2": 8, "U3": 26, "K1": 40, "U1": 62, "U2": 76}
+    # Every terminal sits on the rear edge straight in front of its powerCON on the case's back wall (32 mm pitch):
+    # TC are the terminal centres along the board's y (in, GP, skimmer, heater 1, heater 2), YF the matching L pins
+    # (pin 1, the lower one). Each channel's fuse runs straight into its L pin, and the switches sit up beside them.
+    TC = [10, 42, 74, 106, 138]
+    YF = [c + 3.75 for c in TC]
+    rows = {"K2": YF[1] - 9.5, "U3": YF[2] - 5, "K1": YF[3] - 22, "U1": YF[3], "U2": YF[4]}
     P += [
         relay("K2", "GP OUTLET 40.31 12V", "GP_N", "AC_L", "AC_GP_SW", rows["K2"]),
         ssr("U3", "G3MB-202P DC12 SKIMMER", "SKIMMER_N", "AC_L", "AC_SK_SW", rows["U3"]),
@@ -484,9 +489,9 @@ def mains():
     T = fx + 37.0  # output terminal pin column
     fuse = lambda ref, val, a, b, y: F(ref, val, a, b, "fixed", fp=FUSE_MAINS, at=(fx, y))
     P += [
-        F("F1", "T10A", "AC_L_IN", "AC_L", "fixed", fp=FUSE_MAINS, at=(fx + 22.5, 6.0), rot=180),
-        fuse("F5", "T5A GP", "AC_GP_SW", "AC_GP_OUT", 17.5),
-        fuse("F4", "T2A skimmer", "AC_SK_SW", "AC_SK_OUT", 29),
+        F("F1", "T10A", "AC_L_IN", "AC_L", "fixed", fp=FUSE_MAINS, at=(fx + 22.5, YF[0]), rot=180),
+        fuse("F5", "T5A GP", "AC_GP_SW", "AC_GP_OUT", YF[1]),
+        fuse("F4", "T2A skimmer", "AC_SK_SW", "AC_SK_OUT", YF[2]),
         fuse("F2", "T1A heater1", "AC_H1_SW", "AC_H1_OUT", rows["U1"]),
         fuse("F3", "T1A heater2", "AC_H2_SW", "AC_H2_OUT", rows["U2"]),
     ]
@@ -500,33 +505,34 @@ def mains():
         two("C1", "100n X2 275VAC P10", "C", X2CAP, "AC_L", "AC_N", "fixed", at=(fx + 3, rows["K1"] + 1), rot=0),
         two("RV1", "S10K275", "Varistor", MOV, "AC_L", "AC_N", "fixed", at=(fx + 3, rows["K1"] + 9), rot=0),
     ]
-    # Input on the top edge (rot 180: wires enter from the top; pin 1 = N on the right, towards the neutral lane).
-    # Outputs on the right edge (rot 90: wires enter from the right; pin 1 = L at the bottom, pin 2 = N above it).
+    # All five terminals on the right (rear) edge, wires entering from the powerCONs (rot 90: pin 1 = L at the
+    # bottom, pin 2 = N above it). PE is not on the board: it goes to an earth block in the case.
     out = lambda ref, val, l, ly: conn(ref, val, TB_MAINS2, [l, "AC_N"], "fixed", at=(T, ly), rot=90)
     P += [
-        conn("J2", "MAINS IN N/L", TB_MAINS2, ["AC_N", "AC_L_IN"], "fixed", at=(T, 7.0), rot=180),
-        out("J6", "GP OUTLET", "AC_GP_OUT", 26),
-        out("J5", "SKIMMER", "AC_SK_OUT", 43),
-        out("J3", "HEATER 1", "AC_H1_OUT", rows["U1"]),
-        out("J4", "HEATER 2", "AC_H2_OUT", rows["U2"] + 2.5),
+        out("J2", "MAINS IN", "AC_L_IN", YF[0]),
+        out("J6", "GP OUTLET", "AC_GP_OUT", YF[1]),
+        out("J5", "SKIMMER", "AC_SK_OUT", YF[2]),
+        out("J3", "HEATER 1", "AC_H1_OUT", YF[3]),
+        out("J4", "HEATER 2", "AC_H2_OUT", YF[4]),
     ]
-    H = 90
+    H = TC[-1] + 16
     return dict(
         name="picklereef-mains", title="PickleReef V2 mains board (240 VAC)",
         size=(T + 14, H), parts=P,
         slot=(S - 0.8, 4.0, S + 0.8, H - 4.0),  # x1, y1, x2, y2: 1.6 mm wide (1.5 mm end mill), tabs top and bottom
         gap=3.5,
-        mounts=[(4, 4), (T + 10, 4), (4, H - 4), (T + 10, H - 4)],
+        # top-right hole pulled in past J2, so the neutral lane behind the terminals keeps its 4 mm
+        mounts=[(4, 4), (T - 11, 4), (4, H - 4), (T + 10, H - 4)],
         regions={
             "fixed": (0, 0, 0, 0),
         },
         power_nets=[],
         # The live bus is laid by hand: the autorouter keeps a flat 4 mm everywhere and will not use the lane
         # beside the slot, where the DRC allows 2.5 mm (the slot breaks the creepage path).
-        stubs=bus(S, fx, T, rows),
+        stubs=bus(S, fx, T, rows, YF),
     )
 
-def bus(S, fx, T, rows):
+def bus(S, fx, T, rows, yf):
     """Hand-laid copper for the mains board, as (net, start, end, width) in board coordinates.
     The autorouter keeps one flat clearance per class and will not use the lanes beside the slot,
     where the DRC allows less (the slot breaks the creepage path)."""
@@ -546,22 +552,31 @@ def bus(S, fx, T, rows):
     seg = lambda net, w, *pts: [(net, pts[i], pts[i + 1], w) for i in range(len(pts) - 1)]
     return (
         # live bus: F1 -> K2 COM/NC -> U3 line -> K1 COM/NC
-        seg(L, M, (fx, 6.0), com(k2), nc(k2), line(u3), movb(u3), (S + 5.16, u3 + 10), com(k1), nc(k1))
+        seg(L, M, (fx, yf[0]), com(k2), nc(k2), line(u3), movb(u3), (S + 5.16, u3 + 10), com(k1), nc(k1))
+        # mains in: J2's L pin straight into F1
+        + seg("AC_L_IN", M, (fx + 22.5, yf[0]), (T, yf[0]))
         # suppression tap: K1 COM -> C1 -> RV1; neutral from J3's N pin -> RV1 -> C1
         + seg(L, M, com(k1), cl, rl)
         + seg("AC_N", M, (T, u1 - 7.5), (rn[0] + 3, u1 - 7.5), rn, cn)
         # heater live: K1 NO -> U1 line -> U2 line
         + seg(H, M, no(k1), (S + 15.5, k1 + 14.5), (S + 5.5, k1 + 14.5), line(u1), movb(u1), line(u2), movb(u2))
         # switched outputs to their fuses (and the SSR MOVs)
-        + seg("AC_GP_SW", M, no(k2), (fx, 17.5))
-        + seg("AC_SK_SW", M, mova(u3), outp(u3), (fx, 29))
+        + seg("AC_GP_SW", M, no(k2), (fx, yf[1]))
+        + seg("AC_SK_SW", M, mova(u3), outp(u3), (fx, yf[2]))
         + seg("AC_H1_SW", M, mova(u1), outp(u1), (fx, u1))
-        + seg("AC_H1_OUT", M, (fx + 22.5, u1), (T, u1))
         + seg("AC_H2_SW", M, mova(u2), outp(u2), (fx, u2))
+        # neutral lane behind the terminals (between their bodies and the rear edge), a stub to every N pin
+        + seg("AC_N", M, (T + 7, yf[0] - 7.5), (T + 7, yf[4] - 7.5))
+        + [seg("AC_N", M, (T, y - 7.5), (T + 7, y - 7.5))[0] for y in yf]
+        # each fuse straight into its terminal's L pin
+        + [seg(n, M, (fx + 22.5, y), (T, y))[0] for n, y in
+           (("AC_GP_OUT", yf[1]), ("AC_SK_OUT", yf[2]), ("AC_H1_OUT", yf[3]), ("AC_H2_OUT", yf[4]))]
         # +12 V: J7 (left edge) -> K2 coil -> down the slot side -> U3, K1 coil, U1, U2 -> under U2 -> ULN COM
-        + seg("+12V", V, (5, 16), (9, 12), (16, 8), a1(k2))
+        + seg("+12V", V, (5, 16), (9, 12), (16, 12), (16, k2 - 4), a1(k2))
         + seg("+12V", V, a1(k2), (S - 2.54, k2 + 5.46), vcc(u3), (S - 2.54, k1 - 5), a1(k1),
               (S - 2.54, k1 + 5.46), vcc(u1), vcc(u2), (S - 2.54, u2 + 4), (12.12, u2 + 4), (12.12, 75.82))
+        # GND: J7 straight down the left edge into the ribbon's GND pins (the router can't reach J1 pin 1 past pin 2)
+        + seg("GND", 0.5, (5, 21.08), (4.5, 22.5), (4.5, 38.0))
         # ribbon J1 -> ULN inputs, fanned down between the ULN's pin rows (J1 at (4.5, 38), U5 pin 1 at (4.5, 55.5))
         + seg("GP_CMD", 0.5, (4.5, 48.16), (4.5, 55.5))
         + seg("SKIMMER_CMD", 0.5, (7.04, 48.16), (6.2, 50.0), (6.2, 58.04), (4.5, 58.04))
@@ -572,7 +587,7 @@ def bus(S, fx, T, rows):
 
 
 # ========================================================================= BRUSHLESS DRIVE BLOCKS (JLC)
-# One block per motor (Gyre A, Gyre B, return pump), placed on the main board by main_merged(): MCF8315C sensorless-FOC
+# One block per motor (Gyre A, Gyre B, return pump), placed on the control board by control_board(): MCF8315C sensorless-FOC
 # driver, INA226 on its supply, fuse, shunt and terminal. Gyres are 24 V, 5-52 W each (about 2.2 A).
 TSSOP16 = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 TSSOP24 = "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
@@ -697,16 +712,16 @@ def gyre_escape_stubs(cxs, cy):
     return stubs, vias
 
 
-# ========================================================================= MAIN BOARD WITH THE DRIVES (JLC)
-# The main board plus the three identical motor channels (Gyre A, Gyre B, return pump) of the drive board, in a strip
-# along the bottom edge. The 24 V chain is the main board's own (moved next to the strip); there is no ribbon: the ESP32
-# pins go straight to the channels (nets renamed to the main board's spare-pin names). Refs: channel parts +100
+# ========================================================================= CONTROL BOARD WITH THE DRIVES (JLC)
+# The control board plus the three identical motor channels (Gyre A, Gyre B, return pump) of the drive board, in a strip
+# along the bottom edge. The 24 V chain is the control board's own (moved next to the strip); there is no ribbon: the ESP32
+# pins go straight to the channels (nets renamed to the control board's spare-pin names). Refs: channel parts +100
 # (U1 -> U101, C10 -> C110, F2 -> F102, J3 -> J103 ...).
 # I2C: a TCA9546A switch (U103, 0x70) gives every block its own bus: channel 0 = Gyre A, 1 = Gyre B, 2 = return pump,
 # 3 = spare header. Each block's MCF8315C and INA226 sit alone on their channel, so all three blocks are identical
 # (MCF8315C at its default address, INA226 at 0x40) and a driver that hangs its bus only takes its own channel down.
-def main_merged():
-    mb = main_board(with_pump=False, link=False)
+def control_board():
+    mb = control_base(with_pump=False, link=False)
     W, H = 210, 106
     cy = H - 23.3                  # chip centre row; motor terminal pads at H - 8.27
     BX, BY = -4.2, -2.8            # buck blocks: left so their right edges meet the 24 V input box's, up to the top margin

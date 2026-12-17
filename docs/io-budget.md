@@ -1,12 +1,12 @@
 # PickleReef V2: IO budget and pin map
 
 Two boards:
-- **Main board** (`hardware/kicad/picklereef-main`, 210 × 106 mm, made and SMD-assembled by JLCPCB, 4 layers: inner layer 1 is a solid GND plane). It holds the ESP32-S3 module, input conditioning, the 24 V input, the 12 V and 5 V bucks, the roller/ATO motor drivers, and three brushless drive blocks (Gyre A, Gyre B, return pump) behind an I2C mux.
+- **Control board** (`hardware/kicad/picklereef-control`, 210 × 106 mm, made and SMD-assembled by JLCPCB, 4 layers: inner layer 1 is a solid GND plane). It holds the ESP32-S3 module, input conditioning, the 24 V input, the 12 V and 5 V bucks, the roller/ATO motor drivers, and three brushless drive blocks (Gyre A, Gyre B, return pump) behind an I2C mux.
 - **Mains board** (`hardware/kicad/picklereef-mains`, single-sided, milled). It handles 240 V switching only.
 
-They're linked by a 10-way ribbon (main J17 ↔ mains J1) and a 12 V pair (main J18 ↔ mains J7).
+They're linked by a 10-way ribbon (control J17 ↔ mains J1) and a 12 V pair (control J18 ↔ mains J7).
 
-The source of truth is `hardware/gen/boards.py` (`main_merged()` for the main board). This page explains it.
+The source of truth is `hardware/gen/boards.py` (`control_board()` for the control board). This page explains it.
 
 **MCU:** ESP32-S3-WROOM-1U-N16R8, a bare module with 16 MB quad flash, 8 MB octal PSRAM (which uses GPIO35–37 internally, so those pins are not connected) and a U.FL socket for an external antenna. It's programmed over native USB on USB-C J20 (GPIO19/20).
 - **3.3 V:** from an AMS1117-3.3 LDO, fed by the 5 V buck.
@@ -141,7 +141,7 @@ The ULN2803 sits on the mains board's SELV strip.
 
 **No mains sense:** the UPS reports power loss.
 
-## Main board connectors
+## Control board connectors
 **Inputs:** top-entry JST XH sockets in one bank next to the ESP32.
 
 | Ref | Function | Pins |

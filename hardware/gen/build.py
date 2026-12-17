@@ -40,8 +40,8 @@ def f(v):
 
 
 # =============================================================== custom footprints
-def fp_text(name, pads, body, notes=(), attr="through_hole"):
-    """pads: (num, x, y, size, drill, shape). body: (x1, y1, x2, y2)."""
+def fp_text(name, pads, body, notes=(), attr="through_hole", model=None):
+    """pads: (num, x, y, size, drill, shape). body: (x1, y1, x2, y2). model: STEP path, origin on the footprint's."""
     x1, y1, x2, y2 = body
     out = [f'(footprint {q(name)}', '  (version 20240108)', '  (generator "picklereef_gen")', '  (layer "F.Cu")',
            f'  (property "Reference" "REF**" (at {f(x1)} {f(y1 - 1.5)} 0) (layer "F.SilkS") '
@@ -58,6 +58,8 @@ def fp_text(name, pads, body, notes=(), attr="through_hole"):
     for num, x, y, size, drill, shape in pads:
         out.append(f'  (pad {q(num)} thru_hole {shape} (at {f(x)} {f(y)}) (size {f(size)} {f(size)}) '
                    f'(drill {f(drill)}) (layers "*.Cu" "*.Mask"))')
+    if model:
+        out.append(f'  (model {q(model)} (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
     out.append(")")
     return "\n".join(out) + "\n"
 
@@ -92,7 +94,7 @@ def write_custom_footprints():
             ("3", 12.7, 0, 2.0, 1.0, "circle"), ("4", 15.24, 0, 2.0, 1.0, "circle")]
     (pretty / "SSR_Omron_G3MB-202P.kicad_mod").write_text(fp_text(
         "SSR_Omron_G3MB-202P", pads, (-4.6, -2.65, 19.9, 2.65),
-        notes=[("G3MB-202P  VERIFY pitch", -4, -1.5)]))
+        notes=[("G3MB-202P  VERIFY pitch", -4, -1.5)], model=_OWN + "SSR_Omron_G3MB-202P.step"))
 
 
 # =============================================================== symbols
@@ -270,6 +272,8 @@ MODEL_OVERRIDES = {
     "Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal": _OWN + "Fuseholder_Clip-5x20mm.step",
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": _OWN + "USB_C_HRO_TYPE-C-31-M-12.step",
     "SW_Push_1P1T_XKB_TS-1187A": _OWN + "SW_TS-1187A.step",
+    "TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal":
+        _OWN + "TerminalBlock_MetzConnect_Type175_RT02702HBLC.step",
     "Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm":
         "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step",
 }
@@ -898,7 +902,7 @@ def write_lib_tables(proj_dir):
 def main():
     sch_only = "--sch-only" in sys.argv
     write_custom_footprints()
-    bds = [boards.main_merged(), boards.mains()]
+    bds = [boards.control_board(), boards.mains()]
     all_parts = [p for bd in bds for p in bd["parts"]]
     table = build_symbol_table(all_parts)
     write_symbol_lib(table, all_parts)

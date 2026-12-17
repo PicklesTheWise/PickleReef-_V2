@@ -21,11 +21,11 @@
       )
     )
     (boundary
-      (path pcb 0  120000 -110000  20000 -110000  20000 -20000  120000 -20000
-            120000 -110000)
+      (path pcb 0  120000 -174000  20000 -174000  20000 -20000  120000 -20000
+            120000 -174000)
     )
-    (keepout "" (polygon signal 0  47200 -106000  48800 -106000  48800 -24000  47200 -24000
-            47200 -106000))
+    (keepout "" (polygon signal 0  47200 -170000  48800 -170000  48800 -24000  47200 -24000
+            47200 -170000))
     (autoroute_settings
       (fanout off) (autoroute on) (postroute on) (vias on)
       (via_costs 250) (plane_via_costs 5) (start_ripup_costs 100) (start_pass_no 1)
@@ -40,52 +40,50 @@
     )
   )
   (placement
-    (component "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open"
-      (place F2 69000 -82000 front 0 (PN "T1A heater1"))
-      (place F4 69000 -49000 front 0 (PN "T2A skimmer"))
-      (place F3 69000 -96000 front 0 (PN "T1A heater2"))
-      (place F5 69000 -37500 front 0 (PN "T5A GP"))
-    )
-    (component MountingHole_3.2mm_M3
-      (place H4 116000 -106000 front 0 (PN M3))
-      (place H2 116000 -24000 front 0 (PN M3))
-      (place H3 24000 -106000 front 0 (PN M3))
-      (place H1 24000 -24000 front 0 (PN M3))
-    )
-    (component "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open::1"
-      (place F1 91500 -26000 front 180 (PN T10A))
-    )
-    (component RV_Disc_D12mm_W4.2mm_P7.5mm
-      (place RV2 60660 -88500 front 180 (PN S10K275))
-      (place RV3 60660 -102500 front 180 (PN S10K275))
-      (place RV4 60660 -52500 front 180 (PN S10K275))
-    )
-    (component TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal
-      (place J6 106000 -46000 front 90 (PN "GP OUTLET"))
-      (place J4 106000 -98500 front 90 (PN "HEATER 2"))
-      (place J5 106000 -63000 front 90 (PN SKIMMER))
-      (place J3 106000 -82000 front 90 (PN "HEATER 1"))
-    )
-    (component Relay_SPDT_Finder_40.31
-      (place K2 40000 -28000 front 0 (PN "GP OUTLET 40.31 12V"))
-      (place K1 40000 -60000 front 0 (PN "HEATER MASTER 40.31 12V"))
-    )
-    (component C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4
-      (place C1 72000 -61000 front 0 (PN "100n X2 275VAC P10"))
-    )
     (component "DIP-18_W7.62mm_Socket"
       (place U5 24500 -75500 front 0 (PN ULN2803A))
     )
-    (component "SSR_Omron_G3MB-202P"
-      (place U1 58160 -82000 front 180 (PN "G3MB-202P DC12 HEATER1"))
-      (place U2 58160 -96000 front 180 (PN "G3MB-202P DC12 HEATER2"))
-      (place U3 58160 -46000 front 180 (PN "G3MB-202P DC12 SKIMMER"))
+    (component MountingHole_3.2mm_M3
+      (place H1 24000 -24000 front 0 (PN M3))
+      (place H4 116000 -170000 front 0 (PN M3))
+      (place H3 24000 -170000 front 0 (PN M3))
+      (place H2 95000 -24000 front 0 (PN M3))
+    )
+    (component RV_Disc_D12mm_W4.2mm_P7.5mm
+      (place RV4 60660 -99250 front 180 (PN S10K275))
+      (place RV2 60660 -136250 front 180 (PN S10K275))
+      (place RV3 60660 -168250 front 180 (PN S10K275))
+    )
+    (component TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal
+      (place J6 106000 -65750 front 90 (PN "GP OUTLET"))
+      (place J2 106000 -33750 front 90 (PN "MAINS IN"))
+      (place J3 106000 -129750 front 90 (PN "HEATER 1"))
+      (place J5 106000 -97750 front 90 (PN SKIMMER))
+      (place J4 106000 -161750 front 90 (PN "HEATER 2"))
+    )
+    (component "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open"
+      (place F2 69000 -129750 front 0 (PN "T1A heater1"))
+      (place F3 69000 -161750 front 0 (PN "T1A heater2"))
+      (place F4 69000 -97750 front 0 (PN "T2A skimmer"))
+      (place F5 69000 -65750 front 0 (PN "T5A GP"))
     )
     (component RV_Disc_D12mm_W4.2mm_P7.5mm::1
-      (place RV1 72000 -69000 front 0 (PN S10K275))
+      (place RV1 72000 -116750 front 0 (PN S10K275))
     )
-    (component TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal::1
-      (place J2 106000 -27000 front 180 (PN "MAINS IN N/L"))
+    (component "SSR_Omron_G3MB-202P"
+      (place U1 58160 -129750 front 180 (PN "G3MB-202P DC12 HEATER1"))
+      (place U3 58160 -92750 front 180 (PN "G3MB-202P DC12 SKIMMER"))
+      (place U2 58160 -161750 front 180 (PN "G3MB-202P DC12 HEATER2"))
+    )
+    (component "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open::1"
+      (place F1 91500 -33750 front 180 (PN T10A))
+    )
+    (component Relay_SPDT_Finder_40.31
+      (place K1 40000 -107750 front 0 (PN "HEATER MASTER 40.31 12V"))
+      (place K2 40000 -56250 front 0 (PN "GP OUTLET 40.31 12V"))
+    )
+    (component C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4
+      (place C1 72000 -108750 front 0 (PN "100n X2 275VAC P10"))
     )
     (component "IDC-Header_2x05_P2.54mm_Vertical"
       (place J1 24500 -58000 front 0 (PN "FROM CONTROLLER"))
@@ -95,22 +93,50 @@
     )
   )
   (library
-    (image "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open"
-      (outline (polygon signal 0  24245 -5045  -1745 -5045  -1745 5045  24245 5045))
-      (outline (path signal 120  -110 4910  22610 4910))
-      (outline (path signal 120  -110 1750  -110 4910))
-      (outline (path signal 120  -110 -4910  -110 -1750))
-      (outline (path signal 120  -110 -4910  22610 -4910))
-      (outline (path signal 120  22610 1750  22610 4910))
-      (outline (path signal 120  22610 -4910  22610 -1750))
-      (outline (path signal 100  0 4800  0 -4800))
-      (outline (path signal 100  0 -4800  22500 -4800))
-      (outline (path signal 100  22500 4800  0 4800))
-      (outline (path signal 100  22500 -4800  22500 4800))
-      (pin Round[A]Pad_3000.000000_um 1 0 0)
-      (pin Round[A]Pad_3000.000000_um 2 22500 0)
-      (keepout "" (circle F.Cu 3200 11250 0))
-      (keepout "" (circle B.Cu 3200 11250 0))
+    (image "DIP-18_W7.62mm_Socket"
+      (outline (polygon signal 0  9135 -21895  -1515 -21895  -1515 1575  9135 1575))
+      (outline (path signal 120  1160 1330  1160 -21650))
+      (outline (path signal 120  1160 -21650  6460 -21650))
+      (outline (path signal 120  2810 1330  1160 1330))
+      (outline (path signal 120  6460 1330  4810 1330))
+      (outline (path signal 120  6460 -21650  6460 1330))
+      (outline (path signal 120  -1330 1390  8950 1390  8950 -21710  -1330 -21710  -1330 1390))
+      (outline (polygon signal 0  4750 1330  4761.46 1365.27  4791.46 1387.06  4828.54 1387.06
+            4858.54 1365.27  4870 1330  4851.95 1135.23  4798.42 947.084
+            4711.23 771.982  4593.35 615.883  4448.79 484.102  4282.48 381.127
+            4100.08 310.465  3907.8 274.522  3712.2 274.522  3519.92 310.465
+            3337.52 381.127  3171.21 484.102  3026.65 615.883  2908.77 771.982
+            2821.58 947.084  2768.05 1135.23  2750 1330  2761.46 1365.27
+            2791.46 1387.06  2828.54 1387.06  2858.54 1365.27  2870 1330
+            2870 1237.42  2906.12 1055.81  2976.98 884.743  3079.86 730.785
+            3210.78 599.855  3364.74 496.983  3535.81 426.124  3717.42 390
+            3902.58 390  4084.19 426.124  4255.26 496.983  4409.22 599.855
+            4540.15 730.785  4643.02 884.743  4713.88 1055.81  4750 1237.42
+            4750 1330))
+      (outline (path signal 100  635 270  1635 1270))
+      (outline (path signal 100  635 -21590  635 270))
+      (outline (path signal 100  1635 1270  6985 1270))
+      (outline (path signal 100  6985 1270  6985 -21590))
+      (outline (path signal 100  6985 -21590  635 -21590))
+      (outline (path signal 100  -1270 1330  8890 1330  8890 -21650  -1270 -21650  -1270 1330))
+      (pin RoundRect[A]Pad_1800.000000x1800.000000_282.320000_um_0.000000_0 1 0 0)
+      (pin Round[A]Pad_1800.000000_um 2 0 -2540)
+      (pin Round[A]Pad_1800.000000_um 3 0 -5080)
+      (pin Round[A]Pad_1800.000000_um 4 0 -7620)
+      (pin Round[A]Pad_1800.000000_um 5 0 -10160)
+      (pin Round[A]Pad_1800.000000_um 6 0 -12700)
+      (pin Round[A]Pad_1800.000000_um 7 0 -15240)
+      (pin Round[A]Pad_1800.000000_um 8 0 -17780)
+      (pin Round[A]Pad_1800.000000_um 9 0 -20320)
+      (pin Round[A]Pad_1800.000000_um 10 7620 -20320)
+      (pin Round[A]Pad_1800.000000_um 11 7620 -17780)
+      (pin Round[A]Pad_1800.000000_um 12 7620 -15240)
+      (pin Round[A]Pad_1800.000000_um 13 7620 -12700)
+      (pin Round[A]Pad_1800.000000_um 14 7620 -10160)
+      (pin Round[A]Pad_1800.000000_um 15 7620 -7620)
+      (pin Round[A]Pad_1800.000000_um 16 7620 -5080)
+      (pin Round[A]Pad_1800.000000_um 17 7620 -2540)
+      (pin Round[A]Pad_1800.000000_um 18 7620 0)
     )
     (image MountingHole_3.2mm_M3
       (outline (polygon signal 0  372.747 3427.32  741.112 3366.93  1100.8 3267.06  1447.58 3128.89
@@ -145,23 +171,6 @@
             3180.58 352.026  3200 0))
       (keepout "" (circle F.Cu 3700))
       (keepout "" (circle B.Cu 3700))
-    )
-    (image "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open::1"
-      (outline (polygon signal 0  -1745 5045  24245 5045  24245 -5045  -1745 -5045))
-      (outline (path signal 120  22610 -4910  22610 -1750))
-      (outline (path signal 120  22610 1750  22610 4910))
-      (outline (path signal 120  -110 -4910  22610 -4910))
-      (outline (path signal 120  -110 -4910  -110 -1750))
-      (outline (path signal 120  -110 1750  -110 4910))
-      (outline (path signal 120  -110 4910  22610 4910))
-      (outline (path signal 100  22500 -4800  22500 4800))
-      (outline (path signal 100  22500 4800  0 4800))
-      (outline (path signal 100  0 -4800  22500 -4800))
-      (outline (path signal 100  0 4800  0 -4800))
-      (pin Round[A]Pad_3000.000000_um 1 0 0)
-      (pin Round[A]Pad_3000.000000_um 2 22500 0)
-      (keepout "" (circle F.Cu 3200 11250 0))
-      (keepout "" (circle B.Cu 3200 11250 0))
     )
     (image RV_Disc_D12mm_W4.2mm_P7.5mm
       (outline (polygon signal 0  -2495 1525  9995 1525  9995 -3165  -2495 -3165))
@@ -221,6 +230,62 @@
       (pin RoundRect[A]Pad_2900.000000x2900.000000_279.908000_um_0.000000_0 1 0 0)
       (pin Round[A]Pad_2900.000000_um 2 7500 0)
     )
+    (image "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open"
+      (outline (polygon signal 0  24245 -5045  -1745 -5045  -1745 5045  24245 5045))
+      (outline (path signal 120  -110 4910  22610 4910))
+      (outline (path signal 120  -110 1750  -110 4910))
+      (outline (path signal 120  -110 -4910  -110 -1750))
+      (outline (path signal 120  -110 -4910  22610 -4910))
+      (outline (path signal 120  22610 1750  22610 4910))
+      (outline (path signal 120  22610 -4910  22610 -1750))
+      (outline (path signal 100  0 4800  0 -4800))
+      (outline (path signal 100  0 -4800  22500 -4800))
+      (outline (path signal 100  22500 4800  0 4800))
+      (outline (path signal 100  22500 -4800  22500 4800))
+      (pin Round[A]Pad_3000.000000_um 1 0 0)
+      (pin Round[A]Pad_3000.000000_um 2 22500 0)
+      (keepout "" (circle F.Cu 3200 11250 0))
+      (keepout "" (circle B.Cu 3200 11250 0))
+    )
+    (image RV_Disc_D12mm_W4.2mm_P7.5mm::1
+      (outline (polygon signal 0  9995 -3165  -2495 -3165  -2495 1525  9995 1525))
+      (outline (path signal 150  -2250 1283.33  -2250 -2916.67))
+      (outline (path signal 150  -2250 1283.33  9750 1283.33))
+      (outline (path signal 150  -2250 -2916.67  9750 -2916.67))
+      (outline (path signal 150  9750 1283.33  9750 -2916.67))
+      (outline (path signal 100  -2250 1283.33  -2250 -2916.67))
+      (outline (path signal 100  -2250 1283.33  9750 1283.33))
+      (outline (path signal 100  -2250 -2916.67  9750 -2916.67))
+      (outline (path signal 100  9750 1283.33  9750 -2916.67))
+      (pin Round[A]Pad_2200.000000_um 1 0 0)
+      (pin Round[A]Pad_2200.000000_um 2 7500 -1633.33)
+    )
+    (image "SSR_Omron_G3MB-202P"
+      (outline (polygon signal 0  -5095 3145  20395 3145  20395 -3145  -5095 -3145))
+      (outline (path signal 120  -4600 2650  19900 2650  19900 -2650  -4600 -2650  -4600 2650))
+      (outline (path signal 100  -4600 2650  19900 2650  19900 -2650  -4600 -2650  -4600 2650))
+      (pin Rect[A]Pad_2700.000000x2700.000000_um 1 0 0)
+      (pin Round[A]Pad_2700.000000_um 2 7620 0)
+      (pin Round[A]Pad_2000.000000_um 3 12700 0)
+      (pin Round[A]Pad_2000.000000_um 4 15240 0)
+    )
+    (image "Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open::1"
+      (outline (polygon signal 0  -1745 5045  24245 5045  24245 -5045  -1745 -5045))
+      (outline (path signal 120  22610 -4910  22610 -1750))
+      (outline (path signal 120  22610 1750  22610 4910))
+      (outline (path signal 120  -110 -4910  22610 -4910))
+      (outline (path signal 120  -110 -4910  -110 -1750))
+      (outline (path signal 120  -110 1750  -110 4910))
+      (outline (path signal 120  -110 4910  22610 4910))
+      (outline (path signal 100  22500 -4800  22500 4800))
+      (outline (path signal 100  22500 4800  0 4800))
+      (outline (path signal 100  0 -4800  22500 -4800))
+      (outline (path signal 100  0 4800  0 -4800))
+      (pin Round[A]Pad_3000.000000_um 1 0 0)
+      (pin Round[A]Pad_3000.000000_um 2 22500 0)
+      (keepout "" (circle F.Cu 3200 11250 0))
+      (keepout "" (circle B.Cu 3200 11250 0))
+    )
     (image Relay_SPDT_Finder_40.31
       (outline (polygon signal 0  26745 -10195  -2745 -10195  -2745 2695  26745 2695))
       (outline (path signal 120  -2620 2570  26620 2570))
@@ -259,118 +324,6 @@
       (outline (path signal 100  -1500 2500  11500 2500  11500 -2500  -1500 -2500  -1500 2500))
       (pin Round[A]Pad_2400.000000_um 1 0 0)
       (pin Round[A]Pad_2400.000000_um 2 10000 0)
-    )
-    (image "DIP-18_W7.62mm_Socket"
-      (outline (polygon signal 0  9135 -21895  -1515 -21895  -1515 1575  9135 1575))
-      (outline (path signal 120  1160 1330  1160 -21650))
-      (outline (path signal 120  1160 -21650  6460 -21650))
-      (outline (path signal 120  2810 1330  1160 1330))
-      (outline (path signal 120  6460 1330  4810 1330))
-      (outline (path signal 120  6460 -21650  6460 1330))
-      (outline (path signal 120  -1330 1390  8950 1390  8950 -21710  -1330 -21710  -1330 1390))
-      (outline (polygon signal 0  4750 1330  4761.46 1365.27  4791.46 1387.06  4828.54 1387.06
-            4858.54 1365.27  4870 1330  4851.95 1135.23  4798.42 947.084
-            4711.23 771.982  4593.35 615.883  4448.79 484.102  4282.48 381.127
-            4100.08 310.465  3907.8 274.522  3712.2 274.522  3519.92 310.465
-            3337.52 381.127  3171.21 484.102  3026.65 615.883  2908.77 771.982
-            2821.58 947.084  2768.05 1135.23  2750 1330  2761.46 1365.27
-            2791.46 1387.06  2828.54 1387.06  2858.54 1365.27  2870 1330
-            2870 1237.42  2906.12 1055.81  2976.98 884.743  3079.86 730.785
-            3210.78 599.855  3364.74 496.983  3535.81 426.124  3717.42 390
-            3902.58 390  4084.19 426.124  4255.26 496.983  4409.22 599.855
-            4540.15 730.785  4643.02 884.743  4713.88 1055.81  4750 1237.42
-            4750 1330))
-      (outline (path signal 100  635 270  1635 1270))
-      (outline (path signal 100  635 -21590  635 270))
-      (outline (path signal 100  1635 1270  6985 1270))
-      (outline (path signal 100  6985 1270  6985 -21590))
-      (outline (path signal 100  6985 -21590  635 -21590))
-      (outline (path signal 100  -1270 1330  8890 1330  8890 -21650  -1270 -21650  -1270 1330))
-      (pin RoundRect[A]Pad_1800.000000x1800.000000_282.320000_um_0.000000_0 1 0 0)
-      (pin Round[A]Pad_1800.000000_um 2 0 -2540)
-      (pin Round[A]Pad_1800.000000_um 3 0 -5080)
-      (pin Round[A]Pad_1800.000000_um 4 0 -7620)
-      (pin Round[A]Pad_1800.000000_um 5 0 -10160)
-      (pin Round[A]Pad_1800.000000_um 6 0 -12700)
-      (pin Round[A]Pad_1800.000000_um 7 0 -15240)
-      (pin Round[A]Pad_1800.000000_um 8 0 -17780)
-      (pin Round[A]Pad_1800.000000_um 9 0 -20320)
-      (pin Round[A]Pad_1800.000000_um 10 7620 -20320)
-      (pin Round[A]Pad_1800.000000_um 11 7620 -17780)
-      (pin Round[A]Pad_1800.000000_um 12 7620 -15240)
-      (pin Round[A]Pad_1800.000000_um 13 7620 -12700)
-      (pin Round[A]Pad_1800.000000_um 14 7620 -10160)
-      (pin Round[A]Pad_1800.000000_um 15 7620 -7620)
-      (pin Round[A]Pad_1800.000000_um 16 7620 -5080)
-      (pin Round[A]Pad_1800.000000_um 17 7620 -2540)
-      (pin Round[A]Pad_1800.000000_um 18 7620 0)
-    )
-    (image "SSR_Omron_G3MB-202P"
-      (outline (polygon signal 0  -5095 3145  20395 3145  20395 -3145  -5095 -3145))
-      (outline (path signal 120  -4600 2650  19900 2650  19900 -2650  -4600 -2650  -4600 2650))
-      (outline (path signal 100  -4600 2650  19900 2650  19900 -2650  -4600 -2650  -4600 2650))
-      (pin Rect[A]Pad_2700.000000x2700.000000_um 1 0 0)
-      (pin Round[A]Pad_2700.000000_um 2 7620 0)
-      (pin Round[A]Pad_2000.000000_um 3 12700 0)
-      (pin Round[A]Pad_2000.000000_um 4 15240 0)
-    )
-    (image RV_Disc_D12mm_W4.2mm_P7.5mm::1
-      (outline (polygon signal 0  9995 -3165  -2495 -3165  -2495 1525  9995 1525))
-      (outline (path signal 150  -2250 1283.33  -2250 -2916.67))
-      (outline (path signal 150  -2250 1283.33  9750 1283.33))
-      (outline (path signal 150  -2250 -2916.67  9750 -2916.67))
-      (outline (path signal 150  9750 1283.33  9750 -2916.67))
-      (outline (path signal 100  -2250 1283.33  -2250 -2916.67))
-      (outline (path signal 100  -2250 1283.33  9750 1283.33))
-      (outline (path signal 100  -2250 -2916.67  9750 -2916.67))
-      (outline (path signal 100  9750 1283.33  9750 -2916.67))
-      (pin Round[A]Pad_2200.000000_um 1 0 0)
-      (pin Round[A]Pad_2200.000000_um 2 7500 -1633.33)
-    )
-    (image TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal::1
-      (outline (polygon signal 0  -4245 5995  11745 5995  11745 -5995  -4245 -5995))
-      (outline (path signal 120  11370 -5620  300 -5620))
-      (outline (path signal 120  11370 5620  11370 -5620))
-      (outline (path signal 120  -300 -5620  -3870 -5620))
-      (outline (path signal 120  -3870 -5620  -3870 5620))
-      (outline (path signal 120  -3870 -4900  11370 -4900))
-      (outline (path signal 120  -3870 -3000  11370 -3000))
-      (outline (path signal 120  -3870 3600  11370 3600))
-      (outline (path signal 120  -3870 5620  11370 5620))
-      (outline (path signal 100  11250 -5500  -3150 -5500))
-      (outline (path signal 100  11250 5500  11250 -5500))
-      (outline (path signal 100  8638 955  6545 -1138))
-      (outline (path signal 100  8455 1138  6362 -955))
-      (outline (path signal 100  1138 955  -955 -1138))
-      (outline (path signal 100  955 1138  -1138 -955))
-      (outline (path signal 100  -3150 -5500  -3750 -4900))
-      (outline (path signal 100  -3750 -4900  11250 -4900))
-      (outline (path signal 100  -3750 -4900  -3750 5500))
-      (outline (path signal 100  -3750 -3000  11250 -3000))
-      (outline (path signal 100  -3750 3600  11250 3600))
-      (outline (path signal 100  -3750 5500  11250 5500))
-      (outline (path signal 100  6000 0  6019.43 240.617  6077.19 475.002  6171.82 697.085
-            6300.84 901.113  6460.91 1081.8  6647.9 1234.48  6856.96 1355.18
-            7082.67 1440.78  7319.19 1489.06  7560.4 1498.78  7800.04 1469.69
-            8031.91 1402.52  8250 1299.04  8448.67 1161.91  8622.77 994.684
-            8767.78 801.699  8879.97 587.95  8956.41 358.973  8995.14 120.7
-            8995.14 -120.7  8956.41 -358.973  8879.97 -587.95  8767.78 -801.699
-            8622.77 -994.684  8448.67 -1161.91  8250 -1299.04  8031.91 -1402.52
-            7800.04 -1469.69  7560.4 -1498.78  7319.19 -1489.06  7082.67 -1440.78
-            6856.96 -1355.18  6647.9 -1234.48  6460.91 -1081.8  6300.84 -901.113
-            6171.82 -697.085  6077.19 -475.002  6019.43 -240.617  6000 0))
-      (outline (path signal 100  -1500 0  -1480.58 240.617  -1422.81 475.002  -1328.18 697.085
-            -1199.16 901.113  -1039.09 1081.8  -852.097 1234.48  -643.039 1355.18
-            -417.326 1440.78  -180.805 1489.06  60.399 1498.78  300.039 1469.69
-            531.907 1402.52  750 1299.04  948.668 1161.91  1122.77 994.684
-            1267.79 801.699  1379.97 587.95  1456.41 358.973  1495.14 120.7
-            1495.14 -120.7  1456.41 -358.973  1379.97 -587.95  1267.79 -801.699
-            1122.77 -994.684  948.668 -1161.91  750 -1299.04  531.907 -1402.52
-            300.039 -1469.69  60.399 -1498.78  -180.805 -1489.06  -417.326 -1440.78
-            -643.039 -1355.18  -852.097 -1234.48  -1039.09 -1081.8  -1199.16 -901.113
-            -1328.18 -697.085  -1422.81 -475.002  -1480.58 -240.617  -1500 0))
-      (pin RoundRect[A]Pad_2900.000000x2900.000000_279.908000_um_0.000000_0 1 0 0)
-      (pin Round[A]Pad_2900.000000_um 2 7500 0)
     )
     (image "IDC-Header_2x05_P2.54mm_Vertical"
       (outline (polygon signal 0  6215 -15755  -3675 -15755  -3675 5595  6215 5595))
@@ -599,45 +552,6 @@
     )
   )
   (network
-    (net AC_H1_SW
-      (pins F2-1 RV2-1 U1-1)
-    )
-    (net AC_H1_OUT
-      (pins F2-2 J3-1)
-    )
-    (net AC_L_IN
-      (pins F1-1 J2-2)
-    )
-    (net AC_L
-      (pins F1-2 K2-11 K2-12 C1-1 U3-2 RV4-2 K1-11 K1-12 RV1-1)
-    )
-    (net AC_L_HEAT
-      (pins RV2-2 RV3-2 U1-2 U2-2 K1-14)
-    )
-    (net AC_GP_OUT
-      (pins J6-1 F5-2)
-    )
-    (net AC_N
-      (pins J6-2 C1-2 J4-2 RV1-2 J2-1 J5-2 J3-2)
-    )
-    (net AC_GP_SW
-      (pins K2-14 F5-1)
-    )
-    (net +12V
-      (pins K2-A1 U5-10 U1-3 U2-3 U3-3 K1-A1 J7-1)
-    )
-    (net GP_N
-      (pins K2-A2 U5-18)
-    )
-    (net AC_H2_SW
-      (pins RV3-1 F3-1 U2-1)
-    )
-    (net AC_SK_SW
-      (pins F4-1 U3-1 RV4-1)
-    )
-    (net AC_SK_OUT
-      (pins F4-2 J5-1)
-    )
     (net GP_CMD
       (pins U5-1 J1-9)
     )
@@ -656,6 +570,9 @@
     (net GND
       (pins U5-9 J1-1 J1-3 J7-2)
     )
+    (net +12V
+      (pins U5-10 U1-3 U3-3 K1-A1 K2-A1 J7-1 U2-3)
+    )
     (net HEAT_SSR2_N
       (pins U5-14 U2-4)
     )
@@ -668,8 +585,44 @@
     (net SKIMMER_N
       (pins U5-17 U3-4)
     )
+    (net GP_N
+      (pins U5-18 K2-A2)
+    )
+    (net AC_SK_SW
+      (pins RV4-1 U3-1 F4-1)
+    )
+    (net AC_L
+      (pins RV4-2 RV1-1 U3-2 F1-2 K1-11 K1-12 C1-1 K2-11 K2-12)
+    )
+    (net AC_H1_SW
+      (pins RV2-1 F2-1 U1-1)
+    )
+    (net AC_L_HEAT
+      (pins RV2-2 U1-2 K1-14 RV3-2 U2-2)
+    )
+    (net AC_GP_OUT
+      (pins J6-1 F5-2)
+    )
+    (net AC_N
+      (pins J6-2 RV1-2 J2-2 C1-2 J3-2 J5-2 J4-2)
+    )
+    (net AC_H1_OUT
+      (pins F2-2 J3-1)
+    )
+    (net AC_H2_SW
+      (pins F3-1 RV3-1 U2-1)
+    )
     (net AC_H2_OUT
       (pins F3-2 J4-1)
+    )
+    (net AC_L_IN
+      (pins F1-1 J2-1)
+    )
+    (net AC_SK_OUT
+      (pins F4-2 J5-1)
+    )
+    (net AC_GP_SW
+      (pins K2-14 F5-1)
     )
     (class kicad_default +12V GND GP_CMD GP_N HEAT_MASTER HEAT_MASTER_N HEAT_SSR1
       HEAT_SSR1_N HEAT_SSR2 HEAT_SSR2_N SKIMMER_CMD SKIMMER_N
@@ -693,54 +646,67 @@
     )
   )
   (wiring
-    (wire (path B.Cu 800  45460 -33460  45460 -46000)(net +12V)(type fix))
-    (wire (path B.Cu 800  45460 -55000  40000 -60000)(net +12V)(type fix))
-    (wire (path B.Cu 800  32120 -100000  32120 -95820)(net +12V)(type fix))
-    (wire (path B.Cu 800  45460 -65460  45460 -82000)(net +12V)(type fix))
-    (wire (path B.Cu 800  40000 -60000  45460 -65460)(net +12V)(type fix))
-    (wire (path B.Cu 800  40000 -28000  45460 -33460)(net +12V)(type fix))
-    (wire (path B.Cu 800  45460 -96000  45460 -100000  32120 -100000)(net +12V)(type fix))
-    (wire (path B.Cu 800  29000 -32000  36000 -28000)(net +12V)(type fix))
-    (wire (path B.Cu 800  45460 -46000  45460 -55000)(net +12V)(type fix))
-    (wire (path B.Cu 800  45460 -82000  45460 -96000)(net +12V)(type fix))
-    (wire (path B.Cu 800  36000 -28000  40000 -28000)(net +12V)(type fix))
+    (wire (path B.Cu 800  45460 -161750  45460 -165750  32120 -165750)(net +12V)(type fix))
+    (wire (path B.Cu 800  45460 -92750  45460 -102750)(net +12V)(type fix))
+    (wire (path B.Cu 800  40000 -56250  45460 -61710)(net +12V)(type fix))
+    (wire (path B.Cu 800  36000 -52250  40000 -56250)(net +12V)(type fix))
+    (wire (path B.Cu 800  45460 -129750  45460 -161750)(net +12V)(type fix))
+    (wire (path B.Cu 800  45460 -102750  40000 -107750)(net +12V)(type fix))
+    (wire (path B.Cu 800  36000 -32000  36000 -52250)(net +12V)(type fix))
+    (wire (path B.Cu 800  45460 -113210  45460 -129750)(net +12V)(type fix))
     (wire (path B.Cu 800  25000 -36000  29000 -32000)(net +12V)(type fix))
-    (wire (path B.Cu 2500  63500 -35500  69000 -37500)(net AC_GP_SW)(type fix))
-    (wire (path B.Cu 2500  91500 -82000  106000 -82000)(net AC_H1_OUT)(type fix))
-    (wire (path B.Cu 2500  58160 -82000  69000 -82000)(net AC_H1_SW)(type fix))
-    (wire (path B.Cu 2500  60660 -88500  58160 -82000)(net AC_H1_SW)(type fix))
-    (wire (path B.Cu 2500  60660 -102500  58160 -96000  69000 -96000)(net AC_H2_SW)(type fix))
-    (wire (path B.Cu 2500  56500 -35500  50540 -46000)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  69000 -26000  60000 -28000)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  53160 -52500  53160 -56000)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  60000 -60000  72000 -61000)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  50540 -46000  53160 -52500)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  60000 -28000  56500 -35500)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  60000 -60000  56500 -67500)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  53160 -56000  60000 -60000)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  72000 -61000  72000 -69000)(net AC_L)(type fix))
-    (wire (path B.Cu 2500  53500 -74500  50540 -82000)(net AC_L_HEAT)(type fix))
-    (wire (path B.Cu 2500  63500 -74500  53500 -74500)(net AC_L_HEAT)(type fix))
-    (wire (path B.Cu 2500  63500 -67500  63500 -74500)(net AC_L_HEAT)(type fix))
-    (wire (path B.Cu 2500  50540 -96000  53160 -102500)(net AC_L_HEAT)(type fix))
-    (wire (path B.Cu 2500  50540 -82000  53160 -88500  50540 -96000)(net AC_L_HEAT)(type fix))
-    (wire (path B.Cu 2500  82500 -74500  79500 -70630  82000 -61000)(net AC_N)(type fix))
-    (wire (path B.Cu 2500  106000 -74500  82500 -74500)(net AC_N)(type fix))
-    (wire (path B.Cu 2500  60660 -52500  58160 -46000  69000 -49000)(net AC_SK_SW)(type fix))
+    (wire (path B.Cu 800  32120 -165750  32120 -95820)(net +12V)(type fix))
+    (wire (path B.Cu 800  29000 -32000  36000 -32000)(net +12V)(type fix))
+    (wire (path B.Cu 800  40000 -107750  45460 -113210)(net +12V)(type fix))
+    (wire (path B.Cu 800  45460 -61710  45460 -92750)(net +12V)(type fix))
+    (wire (path B.Cu 2500  91500 -65750  106000 -65750)(net AC_GP_OUT)(type fix))
+    (wire (path B.Cu 2500  63500 -63750  69000 -65750)(net AC_GP_SW)(type fix))
+    (wire (path B.Cu 2500  91500 -129750  106000 -129750)(net AC_H1_OUT)(type fix))
+    (wire (path B.Cu 2500  60660 -136250  58160 -129750  69000 -129750)(net AC_H1_SW)(type fix))
+    (wire (path B.Cu 2500  91500 -161750  106000 -161750)(net AC_H2_OUT)(type fix))
+    (wire (path B.Cu 2500  60660 -168250  58160 -161750  69000 -161750)(net AC_H2_SW)(type fix))
+    (wire (path B.Cu 2500  53160 -102750  60000 -107750)(net AC_L)(type fix))
+    (wire (path B.Cu 2500  72000 -108750  72000 -116750)(net AC_L)(type fix))
+    (wire (path B.Cu 2500  60000 -56250  56500 -63750  50540 -92750  53160 -99250)(net AC_L)(type fix))
+    (wire (path B.Cu 2500  60000 -107750  56500 -115250)(net AC_L)(type fix))
+    (wire (path B.Cu 2500  69000 -33750  60000 -56250)(net AC_L)(type fix))
+    (wire (path B.Cu 2500  53160 -99250  53160 -102750)(net AC_L)(type fix))
+    (wire (path B.Cu 2500  60000 -107750  72000 -108750)(net AC_L)(type fix))
+    (wire (path B.Cu 2500  53160 -136250  50540 -161750)(net AC_L_HEAT)(type fix))
+    (wire (path B.Cu 2500  53500 -122250  50540 -129750)(net AC_L_HEAT)(type fix))
+    (wire (path B.Cu 2500  50540 -161750  53160 -168250)(net AC_L_HEAT)(type fix))
+    (wire (path B.Cu 2500  63500 -122250  53500 -122250)(net AC_L_HEAT)(type fix))
+    (wire (path B.Cu 2500  50540 -129750  53160 -136250)(net AC_L_HEAT)(type fix))
+    (wire (path B.Cu 2500  63500 -115250  63500 -122250)(net AC_L_HEAT)(type fix))
+    (wire (path B.Cu 2500  91500 -33750  106000 -33750)(net AC_L_IN)(type fix))
+    (wire (path B.Cu 2500  106000 -154250  113000 -154250)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  106000 -90250  113000 -90250)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  106000 -122250  82500 -122250)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  106000 -122250  113000 -122250)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  113000 -26250  113000 -154250)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  82500 -122250  79500 -118380)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  106000 -58250  113000 -58250)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  79500 -118380  82000 -108750)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  106000 -26250  113000 -26250)(net AC_N)(type fix))
+    (wire (path B.Cu 2500  91500 -97750  106000 -97750)(net AC_SK_OUT)(type fix))
+    (wire (path B.Cu 2500  58160 -92750  69000 -97750)(net AC_SK_SW)(type fix))
+    (wire (path B.Cu 2500  60660 -99250  58160 -92750)(net AC_SK_SW)(type fix))
+    (wire (path B.Cu 500  25000 -41080  24500 -42500  24500 -58000)(net GND)(type fix))
     (wire (path B.Cu 500  24500 -68160  24500 -75500)(net GP_CMD)(type fix))
-    (wire (path B.Cu 500  28750 -67200  28750 -70000)(net HEAT_MASTER)(type fix))
-    (wire (path B.Cu 500  27200 -71400  27200 -80580  24500 -80580)(net HEAT_MASTER)(type fix))
     (wire (path B.Cu 500  28750 -70000  27200 -71400)(net HEAT_MASTER)(type fix))
+    (wire (path B.Cu 500  27200 -80580  24500 -80580)(net HEAT_MASTER)(type fix))
+    (wire (path B.Cu 500  28750 -67200  28750 -70000)(net HEAT_MASTER)(type fix))
     (wire (path B.Cu 500  27040 -65620  28750 -67200)(net HEAT_MASTER)(type fix))
-    (wire (path B.Cu 500  29750 -64600  29750 -70500)(net HEAT_SSR1)(type fix))
-    (wire (path B.Cu 500  27040 -63080  29750 -64600)(net HEAT_SSR1)(type fix))
+    (wire (path B.Cu 500  27200 -71400  27200 -80580)(net HEAT_MASTER)(type fix))
     (wire (path B.Cu 500  28200 -83120  24500 -83120)(net HEAT_SSR1)(type fix))
-    (wire (path B.Cu 500  29750 -70500  28200 -71900  28200 -83120)(net HEAT_SSR1)(type fix))
-    (wire (path B.Cu 500  30750 -71000  29200 -72400)(net HEAT_SSR2)(type fix))
-    (wire (path B.Cu 500  30750 -62000  30750 -71000)(net HEAT_SSR2)(type fix))
+    (wire (path B.Cu 500  28200 -71900  28200 -83120)(net HEAT_SSR1)(type fix))
+    (wire (path B.Cu 500  27040 -63080  29750 -64600  29750 -70500  28200 -71900)(net HEAT_SSR1)(type fix))
     (wire (path B.Cu 500  29200 -85660  24500 -85660)(net HEAT_SSR2)(type fix))
+    (wire (path B.Cu 500  30750 -62000  30750 -71000)(net HEAT_SSR2)(type fix))
     (wire (path B.Cu 500  27040 -60540  30750 -62000)(net HEAT_SSR2)(type fix))
-    (wire (path B.Cu 500  29200 -72400  29200 -85660)(net HEAT_SSR2)(type fix))
-    (wire (path B.Cu 500  27040 -68160  26200 -70000  26200 -78040  24500 -78040)(net SKIMMER_CMD)(type fix))
+    (wire (path B.Cu 500  30750 -71000  29200 -72400  29200 -85660)(net HEAT_SSR2)(type fix))
+    (wire (path B.Cu 500  26200 -70000  26200 -78040)(net SKIMMER_CMD)(type fix))
+    (wire (path B.Cu 500  27040 -68160  26200 -70000)(net SKIMMER_CMD)(type fix))
+    (wire (path B.Cu 500  26200 -78040  24500 -78040)(net SKIMMER_CMD)(type fix))
   )
 )
