@@ -60,7 +60,7 @@ Leave every port as an input. That's the power-on default, with an internal 100 
 | P03 | 7 | `ATO_MAX` | Overfill float | high = tripped (open) | J16 pin 1, Q6 gate | 10 k pull-up (R26), 1 k / 100 nF (R23, C8) |
 | P04 | 8 | `ATO_MIN` | ATO low-level float | per float wiring | J15 pin 1 | 1 k / 100 nF (R22, C7) |
 | P05 | 9 | `FLOAT_ROLLER` | Roller trigger float | per float wiring | J11 pin 1 | 1 k / 100 nF (R21, C6) |
-| P06 | 10 | `FLOAT_SPARE` | Spare level float | per float wiring | J22 pin 1 | 1 k / 100 nF (R27, C19) |
+| P06 | 10 | `FLOAT_SPARE` | Skimmer overflow float: cuts the skimmer (firmware) | high = tripped (float open, fail-safe) | J22 pin 1 | 1 k / 100 nF (R27, C19) |
 | P07 | 11 | `BTN_UP` | Menu UP button | low | J12 pin 1 | 1 k / 100 nF (R25, C10) |
 | P10 | 13 | `BTN_DOWN` | Menu DOWN button | low | J12 pin 2 | 1 k / 100 nF (R24, C9) |
 | P11 | 14 | `BTN_ENTER` | Menu ENTER button | low | J12 pin 3 | 1 k / 100 nF (R28, C26) |

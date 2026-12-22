@@ -17,6 +17,7 @@ import pcbnew
 
 sys.path.insert(0, str(Path(__file__).parent))
 import boards  # noqa: E402
+import schematic  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 KICAD_DIR = HERE.parent / "kicad"
@@ -67,28 +68,6 @@ def fp_text(name, pads, body, notes=(), attr="through_hole", model=None):
 def write_custom_footprints():
     pretty = LIB_DIR / "picklereef.pretty"
     pretty.mkdir(parents=True, exist_ok=True)
-    P = 2.54
-    # ESP32-S3-DevKitC-1: two 1x22 rows. ROW SPACING MUST BE VERIFIED WITH CALIPERS.
-    row = 22.86
-    pads = [(str(i + 1), i * P, 0.0, 1.8, 1.0, "rect" if i == 0 else "circle") for i in range(22)]
-    pads += [(str(23 + i), i * P, row, 1.8, 1.0, "circle") for i in range(22)]
-    body = (-5.5, row / 2 - 12.7, 57.24, row / 2 + 12.7)
-    (pretty / "ESP32-S3-DevKitC-1.kicad_mod").write_text(fp_text(
-        "ESP32-S3-DevKitC-1", pads, body,
-        notes=[("ESP32-S3-DevKitC-1  J1 top / J3 bottom", 0, row / 2 - 2),
-               ("VERIFY row spacing 22.86mm", 0, row / 2),
-               ("antenna end <-  -> USB end", 0, row / 2 + 2)]))
-    # Generic buck module (Mini560 class): IN+/IN- one end, OUT-/OUT+ other end.
-    pads = [("1", 0, 0, 2.0, 1.0, "rect"), ("2", 0, 2 * P, 2.0, 1.0, "circle"),
-            ("3", 17.78, 2 * P, 2.0, 1.0, "circle"), ("4", 17.78, 0, 2.0, 1.0, "circle")]
-    (pretty / "Module_Buck_Mini560.kicad_mod").write_text(fp_text(
-        "Module_Buck_Mini560", pads, (-2.0, -5.0, 19.78, 10.08),
-        notes=[("BUCK MODULE  IN | OUT", 1.5, 1.5), ("VERIFY module pads", 1.5, 3.5)]))
-    # H-bridge breakout (DRV8871 class) on a 1x6 row: VM GND IN1 IN2 OUT1 OUT2
-    pads = [(str(i + 1), i * P, 0, 1.8, 1.0, "rect" if i == 0 else "circle") for i in range(6)]
-    (pretty / "Module_HBridge_DRV8871.kicad_mod").write_text(fp_text(
-        "Module_HBridge_DRV8871", pads, (-4.0, -19.0, 21.0, 2.0),
-        notes=[("H-BRIDGE MODULE 25x20", -3, -15), ("VM GND IN1 IN2 O1 O2", -3, -12)]))
     # Omron G3MB-202P (SIP-4): 1,2 = load, 3 = +, 4 = -. PITCHES MUST BE VERIFIED.
     pads = [("1", 0, 0, 2.4, 1.1, "rect"), ("2", 7.62, 0, 2.4, 1.1, "circle"),
             ("3", 12.7, 0, 2.0, 1.0, "circle"), ("4", 15.24, 0, 2.0, 1.0, "circle")]
@@ -174,6 +153,7 @@ def write_symbol_lib(table, all_parts):
 
 
 # =============================================================== schematic
+# Old flat schematic (generic boxes joined by net labels), no longer called: schematic.py writes it now.
 def write_schematic(bd, table, proj_dir, sym_uuids):
     root = uid()
     groups = {}
@@ -259,6 +239,9 @@ def load_fp(fpid):
         for m in models:
             m.m_Filename = MODEL_OVERRIDES[name]
             fp.Add3DModel(m)
+    # FootprintLoad leaves the library nickname empty; set it, or "Update PCB from Schematic" sees every
+    # footprint as different from its symbol's "Lib:Name" and wants to replace it
+    fp.SetFPID(pcbnew.LIB_ID(lib, name))
     return fp
 
 
@@ -468,7 +451,7 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         fp = load_fp(p.footprint)
         fp.SetReference(p.ref)
         fp.SetValue(p.value)
-        fp.SetPath(pcbnew.KIID_PATH(f"/{sym_uuids[p.ref]}"))
+        fp.SetPath(pcbnew.KIID_PATH(sym_uuids[p.ref]))   # "/<sheet>/<symbol>" from schematic.write
         add_fuse_model(fp, p)
         if p.ref in bd.get("heatsinks", []):
             add_heatsink(fp)
@@ -766,6 +749,8 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         ly = bd.get("slot_label_y", 3)
         add_text(board, "SELV 12V", x1 - 14, ly, pcbnew.F_SilkS, 1.5)
         add_text(board, "DANGER 240VAC", x2 + 22, ly, pcbnew.F_SilkS, 1.5)
+    for txt, bx, by, bs in bd.get("bottom_silk", []):  # warnings on the solder side (mirrored: read from below)
+        add_text(board, txt, bx, by, pcbnew.B_SilkS, bs, mirror=True)
         # Rule area SLOT_MARGIN: the DRU relaxes copper-to-edge clearance next to the internal slot
         # (the 3 mm mains edge rule is for the outer edge; the slot only adds creepage).
         za = pcbnew.ZONE(board)
@@ -777,6 +762,7 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         za.SetDoNotAllowPads(False)
         za.SetDoNotAllowFootprints(False)
         ls = pcbnew.LSET()
+        ls.AddLayer(pcbnew.F_Cu)
         ls.AddLayer(pcbnew.B_Cu)
         za.SetLayerSet(ls)
         ol = za.Outline()
@@ -836,19 +822,21 @@ def write_project(bd, proj_dir):
     pro = proj_dir / f'{bd["name"]}.kicad_pro'
     data = json.loads(pro.read_text()) if pro.exists() else {}
     if bd.get("jlc"):  # JLCPCB 2/4-layer: 0.15 mm track/space and 0.3 mm vias are inside their capability
-        base = {"bus_width": 12, "clearance": 0.15, "diff_pair_gap": 0.25, "diff_pair_via_gap": 0.25,
+        vd, vh = bd.get("via", (0.6, 0.3))  # the mains board (2 oz) asks for bigger vias and gaps
+        base = {"bus_width": 12, "clearance": bd.get("signal_clearance", 0.15), "diff_pair_gap": 0.25,
+                "diff_pair_via_gap": 0.25,
                 "diff_pair_width": 0.2, "line_style": 0, "microvia_diameter": 0.3, "microvia_drill": 0.1,
                 "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)",
-                "track_width": bd.get("signal_track", 0.3), "via_diameter": 0.6, "via_drill": 0.3, "wire_width": 6}
+                "track_width": bd.get("signal_track", 0.3), "via_diameter": vd, "via_drill": vh, "wire_width": 6}
         classes = [dict(base, name="Default", priority=2147483647),
                    dict(base, name="POWER", track_width=1.2, clearance=0.15, via_diameter=0.8, via_drill=0.4,
                         priority=1)]
         patterns = [{"netclass": "POWER", "pattern": p} for p in bd["power_nets"]]
         if bd.get("mains_classes"):  # 240 V nets on a JLC board: wide tracks, big clearances, outer layers only
-            classes.append(dict(base, name="MAINS", track_width=2.5, clearance=4.0, via_diameter=0.8, via_drill=0.4,
-                                priority=0))
-            classes.append(dict(base, name="MAINS_SIG", track_width=0.8, clearance=4.0, via_diameter=0.8, via_drill=0.4,
-                                priority=1))
+            classes.append(dict(base, name="MAINS", track_width=2.5, clearance=4.0, via_diameter=max(vd, 0.8),
+                                via_drill=max(vh, 0.4), priority=0))
+            classes.append(dict(base, name="MAINS_SIG", track_width=0.8, clearance=4.0, via_diameter=max(vd, 0.8),
+                                via_drill=max(vh, 0.4), priority=1))
             patterns += [{"netclass": "MAINS_SIG", "pattern": "ACS_*"}, {"netclass": "MAINS", "pattern": "AC_*"}]
         if bd.get("dru"):
             (proj_dir / f'{bd["name"]}.kicad_dru').write_text(bd["dru"])
@@ -893,7 +881,9 @@ def write_project(bd, proj_dir):
 def write_lib_tables(proj_dir):
     (proj_dir / "sym-lib-table").write_text(
         '(sym_lib_table\n  (version 7)\n  (lib (name "picklereef")(type "KiCad")'
-        '(uri "${KIPRJMOD}/../lib/picklereef.kicad_sym")(options "")(descr "PickleReef generated symbols"))\n)\n')
+        '(uri "${KIPRJMOD}/../lib/picklereef.kicad_sym")(options "")(descr "PickleReef generated symbols"))\n'
+        '  (lib (name "picklereef_sch")(type "KiCad")(uri "${KIPRJMOD}/picklereef_sch.kicad_sym")(options "")'
+        '(descr "Generated per-board chip and connector symbols"))\n)\n')
     (proj_dir / "fp-lib-table").write_text(
         '(fp_lib_table\n  (version 7)\n  (lib (name "picklereef")(type "KiCad")'
         '(uri "${KIPRJMOD}/../lib/picklereef.pretty")(options "")(descr "PickleReef custom footprints"))\n)\n')
@@ -918,9 +908,9 @@ def main():
         if dup:
             print(f'{bd["name"]}: DUPLICATE REFS {sorted(dup)}')
             ok = False
-        sym_uuids = {p.ref: uid() for p in bd["parts"]}
         write_lib_tables(proj)
-        root = write_schematic(bd, table, proj, sym_uuids)
+        # the wired, hierarchical schematic (schematic.py); it returns each part's symbol path for the PCB link
+        sym_uuids, root = schematic.write(bd, proj)
         if not sch_only:
             problems = build_pcb(bd, proj, sym_uuids, root)
             for pr in problems:

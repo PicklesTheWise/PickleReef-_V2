@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1090" viewBox="0 0 1800 1090" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<defs>
+<marker id="ae67e22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e67e22"/></marker>
+<marker id="a555555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
+<marker id="ac0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+<marker id="a2c6fbb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c6fbb"/></marker>
+<marker id="a7d3c98" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d3c98"/></marker>
+<style>.t{font-size:15px;font-weight:700}.b{font-size:13px;fill:#222}</style>
+</defs>
+<rect width="1800" height="1090" fill="#ffffff"/>
+<text x="30" y="40" font-size="24" font-weight="700" fill="#222">PickleReef V2: control board block diagram</text>
+<text x="30" y="62" font-size="13" fill="#666">picklereef-control, 210 x 106 mm, 4 layers. Pin detail in docs/io-table.md, reasoning in docs/io-budget.md.</text>
+<path d="M350,215 L372,215 L372,1050 L1450,1050" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="372" cy="215" r="4" fill="#c0392b"/>
+<text x="380" y="1042" font-size="12" fill="#c0392b" text-anchor="start" font-weight="600">+24 V</text>
+<path d="M372,330 L352,330" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#ac0392b)" stroke-linejoin="round"/>
+<circle cx="372" cy="330" r="4" fill="#c0392b"/>
+<path d="M372,440 L352,440" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#ac0392b)" stroke-linejoin="round"/>
+<circle cx="372" cy="440" r="4" fill="#c0392b"/>
+<path d="M610,1050 L610,1002" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#ac0392b)" stroke-linejoin="round"/>
+<circle cx="610" cy="1050" r="4" fill="#c0392b"/>
+<path d="M1030,1050 L1030,1002" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#ac0392b)" stroke-linejoin="round"/>
+<circle cx="1030" cy="1050" r="4" fill="#c0392b"/>
+<path d="M1450,1050 L1450,1002" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#ac0392b)" stroke-linejoin="round"/>
+<path d="M190,140 L190,158" fill="none" stroke="#c0392b" stroke-width="3" marker-end="url(#ac0392b)" stroke-linejoin="round"/>
+<path d="M190,480 L190,518" fill="none" stroke="#e67e22" stroke-width="2.5" marker-end="url(#ae67e22)" stroke-linejoin="round"/>
+<text x="198" y="504" font-size="12" fill="#e67e22" text-anchor="start" font-weight="600">+5 V</text>
+<path d="M30,690 L14,690 L14,440 L28,440" fill="none" stroke="#e67e22" stroke-width="2" marker-end="url(#ae67e22)" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<text x="22" y="625" font-size="12" fill="#e67e22" text-anchor="start" font-weight="600">VBUS to 5 V</text>
+<path d="M350,550 L700,550" fill="none" stroke="#fff" stroke-width="8.5"/>
+<path d="M350,550 L700,550" fill="none" stroke="#e67e22" stroke-width="2.5" marker-end="url(#ae67e22)" stroke-linejoin="round"/>
+<text x="560" y="543" font-size="12" fill="#e67e22" text-anchor="start" font-weight="600">+3.3 V</text>
+<path d="M350,680 L675,680 L675,648 L698,648" fill="none" stroke="#fff" stroke-width="8"/>
+<path d="M350,680 L675,680 L675,648 L698,648" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<text x="420" y="673" font-size="12" fill="#555555" text-anchor="start" font-weight="600">USB D+/D- (GPIO19/20)</text>
+<path d="M640,455 L700,455" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<path d="M640,590 L700,590" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<path d="M640,125 L700,125" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<path d="M640,222 L700,210" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<path d="M740,232 L740,378" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<text x="748" y="330" font-size="12" fill="#555555" text-anchor="start" font-weight="600">INT -&gt; GPIO7</text>
+<path d="M900,380 L900,280 L1020,280 L1020,160" fill="none" stroke="#2c6fbb" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M962,160 L1078,160" fill="none" stroke="#2c6fbb" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="1020" cy="160" r="4" fill="#2c6fbb"/>
+<text x="908" y="300" font-size="12" fill="#2c6fbb" text-anchor="start" font-weight="600">I2C  GPIO13 / 14</text>
+<path d="M1340,125 L1398,125" fill="none" stroke="#2c6fbb" stroke-width="2.5" marker-end="url(#a2c6fbb)" stroke-linejoin="round"/>
+<text x="1369" y="117" font-size="12" fill="#2c6fbb" text-anchor="middle" font-weight="600">ch3</text>
+<path d="M1580,125 L1618,125" fill="none" stroke="#2c6fbb" stroke-width="2.5" marker-end="url(#a2c6fbb)" stroke-linejoin="round"/>
+<path d="M1320,232 L1320,255 L1475,255 L1475,770 L650,770" fill="none" stroke="#2c6fbb" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M650,770 L650,798" fill="none" stroke="#2c6fbb" stroke-width="2.5" marker-end="url(#a2c6fbb)" stroke-linejoin="round"/>
+<circle cx="650" cy="770" r="4" fill="#2c6fbb"/>
+<path d="M1070,770 L1070,798" fill="none" stroke="#2c6fbb" stroke-width="2.5" marker-end="url(#a2c6fbb)" stroke-linejoin="round"/>
+<circle cx="1070" cy="770" r="4" fill="#2c6fbb"/>
+<path d="M1475,770 L1490,770 L1490,798" fill="none" stroke="#2c6fbb" stroke-width="2.5" marker-end="url(#a2c6fbb)" stroke-linejoin="round"/>
+<circle cx="1475" cy="770" r="4" fill="#2c6fbb"/>
+<text x="1483" y="300" font-size="12" fill="#2c6fbb" text-anchor="start" font-weight="600">ch0 / ch1 / ch2</text>
+<path d="M800,662 L800,740" fill="none" stroke="#555555" stroke-width="2" stroke-linejoin="round"/>
+<path d="M570,740 L1410,740" fill="none" stroke="#555555" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="800" cy="740" r="4" fill="#555555"/>
+<path d="M570,740 L570,798" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<path d="M990,740 L990,798" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<path d="M1410,740 L1410,798" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<text x="808" y="732" font-size="12" fill="#555555" text-anchor="start" font-weight="600">SPEED (PWM) out, FG (tach) in</text>
+<path d="M1000,400 L1078,400" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<path d="M1000,515 L1078,515" fill="none" stroke="#555555" stroke-width="2" marker-end="url(#a555555)" stroke-linejoin="round"/>
+<path d="M1000,640 L1078,640" fill="none" stroke="#7d3c98" stroke-width="2.5" marker-end="url(#a7d3c98)" stroke-linejoin="round"/>
+<path d="M1440,640 L1518,640" fill="none" stroke="#fff" stroke-width="9"/>
+<path d="M1440,640 L1518,640" fill="none" stroke="#7d3c98" stroke-width="3" marker-end="url(#a7d3c98)" stroke-linejoin="round"/>
+<rect x="30" y="80" width="320" height="60" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.8"/>
+<text x="42" y="102" class="t" fill="#c0392b">J1  24 V IN</text>
+<text x="42" y="122" class="b">from the UPS, 5.08 mm screw terminal</text>
+<rect x="30" y="160" width="320" height="110" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.8"/>
+<text x="42" y="182" class="t" fill="#c0392b">INPUT PROTECTION</text>
+<text x="42" y="202" class="b">F1 10 A mini blade fuse</text>
+<text x="42" y="220" class="b">Q1 P-FET reverse polarity (heatsink)</text>
+<text x="42" y="238" class="b">D1 P6KE36A TVS (30.8 V stand-off)</text>
+<rect x="30" y="290" width="320" height="90" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.8"/>
+<text x="42" y="312" class="t" fill="#c0392b">12 V BUCK</text>
+<text x="42" y="332" class="b">F3 2 A -&gt; U2 LM2596S-12</text>
+<text x="42" y="350" class="b">-&gt; roller, ATO, mains board (J18)</text>
+<rect x="30" y="400" width="320" height="80" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.8"/>
+<text x="42" y="422" class="t" fill="#c0392b">5 V BUCK</text>
+<text x="42" y="442" class="b">F4 2 A -&gt; U3 LM2596S-5.0</text>
+<text x="42" y="460" class="b">-&gt; flow, encoder, LCD, 3.3 V LDO</text>
+<rect x="30" y="520" width="320" height="80" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.8"/>
+<text x="42" y="542" class="t" fill="#c0392b">3.3 V LDO</text>
+<text x="42" y="562" class="b">U11 AMS1117-3.3</text>
+<text x="42" y="580" class="b">-&gt; ESP32, expander, switch, probes</text>
+<rect x="30" y="640" width="320" height="80" rx="8" fill="#fdecea" stroke="#c0392b" stroke-width="1.8"/>
+<text x="42" y="662" class="t" fill="#c0392b">USB</text>
+<text x="42" y="682" class="b">J20 USB-C  /  J23 front-panel USB</text>
+<text x="42" y="700" class="b">VBUS -&gt; D12 SS14 -&gt; 5 V (bench power)</text>
+<rect x="400" y="390" width="240" height="130" rx="8" fill="#f1f1f1" stroke="#707070" stroke-width="1.8"/>
+<text x="412" y="412" class="t" fill="#707070">TEMPERATURE</text>
+<text x="412" y="432" class="b">J8 heater probe 1 -&gt; GPIO43</text>
+<text x="412" y="450" class="b">J9 heater probe 2 -&gt; GPIO1</text>
+<text x="412" y="468" class="b">J10 room probe -&gt; GPIO6</text>
+<text x="412" y="486" class="b">DS18B20, one 1-Wire bus each</text>
+<rect x="400" y="545" width="240" height="95" rx="8" fill="#f1f1f1" stroke="#707070" stroke-width="1.8"/>
+<text x="412" y="567" class="t" fill="#707070">FLOW</text>
+<text x="412" y="587" class="b">J14 hall sensor (5 V)</text>
+<text x="412" y="605" class="b">-&gt; divider -&gt; GPIO21</text>
+<text x="412" y="623" class="b">(pulse counter)</text>
+<rect x="400" y="80" width="240" height="110" rx="8" fill="#f1f1f1" stroke="#707070" stroke-width="1.8"/>
+<text x="412" y="102" class="t" fill="#707070">FLOATS (JST XH)</text>
+<text x="412" y="122" class="b">J16 ATO max (overfill)</text>
+<text x="412" y="140" class="b">J15 ATO min</text>
+<text x="412" y="158" class="b">J11 roller trigger</text>
+<text x="412" y="176" class="b">J22 skimmer overflow</text>
+<rect x="400" y="200" width="240" height="60" rx="8" fill="#f1f1f1" stroke="#707070" stroke-width="1.8"/>
+<text x="412" y="222" class="t" fill="#707070">BUTTONS  J12</text>
+<text x="412" y="242" class="b">up / down / enter</text>
+<rect x="700" y="80" width="260" height="150" rx="8" fill="#e8f1fb" stroke="#2c6fbb" stroke-width="1.8"/>
+<text x="712" y="102" class="t" fill="#2c6fbb">U9  TCA9555 EXPANDER</text>
+<text x="712" y="122" class="b">I2C 0x20, 16 inputs</text>
+<text x="712" y="140" class="b">floats and buttons</text>
+<text x="712" y="158" class="b">drive faults (P00-P02)</text>
+<text x="712" y="176" class="b">any change pulls INT low</text>
+<rect x="1080" y="80" width="260" height="150" rx="8" fill="#e8f1fb" stroke="#2c6fbb" stroke-width="1.8"/>
+<text x="1092" y="102" class="t" fill="#2c6fbb">U103  TCA9546A SWITCH</text>
+<text x="1092" y="122" class="b">I2C 0x70, reset on GPIO3</text>
+<text x="1092" y="140" class="b">ch0 Gyre A,  ch1 Gyre B</text>
+<text x="1092" y="158" class="b">ch2 return pump</text>
+<text x="1092" y="176" class="b">ch3 spare header J21</text>
+<rect x="1400" y="80" width="180" height="130" rx="8" fill="#e8f1fb" stroke="#2c6fbb" stroke-width="1.8"/>
+<text x="1412" y="102" class="t" fill="#2c6fbb">J21  SPARE</text>
+<text x="1412" y="122" class="b">3V3, 5V, GND</text>
+<text x="1412" y="140" class="b">SDA_X / SCL_X (ch3)</text>
+<text x="1412" y="158" class="b">GPIO38 45 46 47 48</text>
+<text x="1412" y="176" class="b">(spare pins)</text>
+<rect x="1620" y="80" width="160" height="130" rx="8" fill="#e8f1fb" stroke="#2c6fbb" stroke-width="1.8"/>
+<text x="1632" y="102" class="t" fill="#2c6fbb">1602 LCD</text>
+<text x="1632" y="122" class="b">front panel</text>
+<text x="1632" y="140" class="b">PCF8574 backpack</text>
+<text x="1632" y="158" class="b">0x27, on ch3</text>
+<rect x="700" y="380" width="300" height="280" rx="8" fill="#e6f5ec" stroke="#1e8449" stroke-width="1.8"/>
+<text x="712" y="402" class="t" fill="#1e8449">U1  ESP32-S3-WROOM-1U</text>
+<text x="712" y="422" class="b">N16R8: 16 MB flash, 8 MB PSRAM</text>
+<text x="712" y="440" class="b">U.FL antenna -&gt; Wi-Fi (ReefNet)</text>
+<text x="712" y="458" class="b">native USB (flash + serial)</text>
+<text x="712" y="476" class="b">SW1 reset,  SW2 boot</text>
+<text x="712" y="494" class="b">LED1 WS2812 status (GPIO17)</text>
+<text x="712" y="512" class="b">spare GPIO -&gt; J21</text>
+<text x="712" y="530" class="b"></text>
+<rect x="1080" y="340" width="360" height="120" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
+<text x="1092" y="362" class="t" fill="#b9770e">FILTER ROLLER</text>
+<text x="1092" y="382" class="b">U7 DRV8871 H-bridge -&gt; J4 motor</text>
+<text x="1092" y="400" class="b">GPIO15 PWM,  GPIO16 direction</text>
+<text x="1092" y="418" class="b">J13 encoder 600 p/r -&gt; GPIO4 / 5</text>
+<text x="1092" y="436" class="b">(quadrature pulse counter)</text>
+<rect x="1080" y="470" width="360" height="110" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
+<text x="1092" y="492" class="t" fill="#b9770e">ATO PUMP</text>
+<text x="1092" y="512" class="b">U8 DRV8871 -&gt; J5 12 V pump (forward)</text>
+<text x="1092" y="530" class="b">GPIO18 on / off</text>
+<text x="1092" y="548" class="b">Q6 cuts it in hardware on ATO max</text>
+<rect x="1080" y="590" width="360" height="120" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
+<text x="1092" y="612" class="t" fill="#b9770e">MAINS LINK</text>
+<text x="1092" y="632" class="b">J17 10-way ribbon (3.3 V logic):</text>
+<text x="1092" y="650" class="b">GPIO2 outlet,  GPIO39 skimmer</text>
+<text x="1092" y="668" class="b">GPIO40 heater master, GPIO42 / 41 SSRs</text>
+<text x="1092" y="686" class="b">J18: 12 V pair for coils and SSRs</text>
+<rect x="1520" y="560" width="260" height="160" rx="8" fill="#ffffff" stroke="#7d3c98" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1532" y="582" class="t" fill="#7d3c98">MAINS BOARD (separate)</text>
+<text x="1532" y="602" class="b">ULN2803 low-side drivers:</text>
+<text x="1532" y="620" class="b">general-purpose outlet relay</text>
+<text x="1532" y="638" class="b">skimmer SSR</text>
+<text x="1532" y="656" class="b">heater master relay</text>
+<text x="1532" y="674" class="b">heater 1 SSR,  heater 2 SSR</text>
+<rect x="420" y="800" width="380" height="200" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
+<text x="432" y="822" class="t" fill="#b9770e">GYRE A DRIVE</text>
+<text x="432" y="842" class="b">F102 4 A fuse -&gt; RS101 5 mOhm shunt -&gt; VM</text>
+<text x="432" y="860" class="b">U101 MCF8315C sensorless FOC (3.5 A pk)</text>
+<text x="432" y="878" class="b">U111 INA226 current + supply V (ch0)</text>
+<text x="432" y="896" class="b">SPEED &lt;- GPIO9,  FG -&gt; GPIO44</text>
+<text x="432" y="914" class="b">nFAULT -&gt; U9 P00 + red LED101</text>
+<text x="432" y="932" class="b">-&gt; J103 motor U / V / W  (24 V, 5-52 W)</text>
+<text x="432" y="950" class="b">MCF8315C tuning in its EEPROM (I2C)</text>
+<rect x="840" y="800" width="380" height="200" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
+<text x="852" y="822" class="t" fill="#b9770e">GYRE B DRIVE</text>
+<text x="852" y="842" class="b">F103 4 A fuse -&gt; RS102 5 mOhm shunt -&gt; VM</text>
+<text x="852" y="860" class="b">U102 MCF8315C sensorless FOC (3.5 A pk)</text>
+<text x="852" y="878" class="b">U112 INA226 current + supply V (ch1)</text>
+<text x="852" y="896" class="b">SPEED &lt;- GPIO11,  FG -&gt; GPIO8</text>
+<text x="852" y="914" class="b">nFAULT -&gt; U9 P01 + red LED102</text>
+<text x="852" y="932" class="b">-&gt; J104 motor U / V / W  (24 V, 5-52 W)</text>
+<text x="852" y="950" class="b">MCF8315C tuning in its EEPROM (I2C)</text>
+<rect x="1260" y="800" width="380" height="200" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
+<text x="1272" y="822" class="t" fill="#b9770e">RETURN PUMP DRIVE</text>
+<text x="1272" y="842" class="b">F104 4 A fuse -&gt; RS103 5 mOhm shunt -&gt; VM</text>
+<text x="1272" y="860" class="b">U104 MCF8315C sensorless FOC (3.5 A pk)</text>
+<text x="1272" y="878" class="b">U113 INA226 current + supply V (ch2)</text>
+<text x="1272" y="896" class="b">SPEED &lt;- GPIO10,  FG -&gt; GPIO12</text>
+<text x="1272" y="914" class="b">nFAULT -&gt; U9 P02 + red LED103</text>
+<text x="1272" y="932" class="b">-&gt; J105 motor U / V / W  (24 V, 5-52 W)</text>
+<text x="1272" y="950" class="b">MCF8315C tuning in its EEPROM (I2C)</text>
+<rect x="30" y="780" width="320" height="220" rx="8" fill="#fafafa" stroke="#ccc"/>
+<text x="42" y="804" class="t" fill="#333">KEY</text>
+<path d="M44,830 L104,830" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="116" y="835" class="b">+24 V power</text>
+<path d="M44,856 L104,856" fill="none" stroke="#e67e22" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="116" y="861" class="b">12 V / 5 V / 3.3 V</text>
+<path d="M44,882 L104,882" fill="none" stroke="#2c6fbb" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="116" y="887" class="b">I2C</text>
+<path d="M44,908 L104,908" fill="none" stroke="#555555" stroke-width="2" stroke-linejoin="round"/>
+<text x="116" y="913" class="b">GPIO signals</text>
+<path d="M44,934 L104,934" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>
+<text x="116" y="939" class="b">interrupt</text>
+<path d="M44,960 L104,960" fill="none" stroke="#7d3c98" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="116" y="965" class="b">to the mains board</text>
+</svg>

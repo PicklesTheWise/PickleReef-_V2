@@ -1,0 +1,323 @@
+#include "hal_esp32.h"
+
+#include <Preferences.h>
+#include <driver/pulse_cnt.h>
+
+#include "i2c_bus.h"
+#include "mcf8315_regs.h"
+#include "pins.h"
+
+using namespace reef;
+
+namespace {
+
+// tach (FG) counters: return pump, gyre A, gyre B (indexed by Motor). The encoder and flow use PCNT units.
+volatile uint32_t gTach[3] = {};
+void IRAM_ATTR countPulse(void* arg) {
+    volatile uint32_t* c = static_cast<volatile uint32_t*>(arg);
+    *c = *c + 1;
+}
+
+pcnt_unit_handle_t gEncoder = nullptr, gFlow = nullptr;
+
+// a PCNT unit that keeps counting past its limits (accum_count)
+pcnt_unit_handle_t pcntUnit() {
+    pcnt_unit_config_t cfg = {};
+    cfg.low_limit = -30000;
+    cfg.high_limit = 30000;
+    cfg.flags.accum_count = 1;
+    pcnt_unit_handle_t u = nullptr;
+    if (pcnt_new_unit(&cfg, &u) != ESP_OK) return nullptr;
+    pcnt_unit_add_watch_point(u, cfg.low_limit);
+    pcnt_unit_add_watch_point(u, cfg.high_limit);
+    pcnt_glitch_filter_config_t f = {};
+    f.max_glitch_ns = 1000;
+    pcnt_unit_set_glitch_filter(u, &f);
+    return u;
+}
+
+void pcntStart(pcnt_unit_handle_t u) {
+    pcnt_unit_enable(u);
+    pcnt_unit_clear_count(u);
+    pcnt_unit_start(u);
+}
+
+void setupEncoder() {   // x4 quadrature on ENC_A / ENC_B
+    gEncoder = pcntUnit();
+    if (!gEncoder) return;
+    pcnt_chan_config_t a = {}, b = {};
+    a.edge_gpio_num = pins::ENC_A;
+    a.level_gpio_num = pins::ENC_B;
+    b.edge_gpio_num = pins::ENC_B;
+    b.level_gpio_num = pins::ENC_A;
+    pcnt_channel_handle_t ca = nullptr, cb = nullptr;
+    pcnt_new_channel(gEncoder, &a, &ca);
+    pcnt_new_channel(gEncoder, &b, &cb);
+    pcnt_channel_set_edge_action(ca, PCNT_CHANNEL_EDGE_ACTION_DECREASE, PCNT_CHANNEL_EDGE_ACTION_INCREASE);
+    pcnt_channel_set_level_action(ca, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
+    pcnt_channel_set_edge_action(cb, PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_DECREASE);
+    pcnt_channel_set_level_action(cb, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
+    pcntStart(gEncoder);
+}
+
+void setupFlow() {   // falling edges on PUMP_FLOW
+    gFlow = pcntUnit();
+    if (!gFlow) return;
+    pcnt_chan_config_t c = {};
+    c.edge_gpio_num = pins::PUMP_FLOW;
+    c.level_gpio_num = -1;
+    pcnt_channel_handle_t ch = nullptr;
+    pcnt_new_channel(gFlow, &c, &ch);
+    pcnt_channel_set_edge_action(ch, PCNT_CHANNEL_EDGE_ACTION_HOLD, PCNT_CHANNEL_EDGE_ACTION_INCREASE);
+    pcntStart(gFlow);
+}
+
+int pcntCount(pcnt_unit_handle_t u) {
+    int v = 0;
+    if (u) pcnt_unit_get_count(u, &v);
+    return v;
+}
+
+constexpr uint8_t kRelayPin[] = {pins::HEAT_MASTER, pins::HEAT_SSR1, pins::HEAT_SSR2,
+                                 pins::SKIMMER_CMD, pins::GP_CMD,    pins::ATO_ON};
+constexpr uint8_t kMotorPin[] = {pins::PUMP_PWM, pins::GYRE_A_PWM, pins::GYRE_B_PWM, pins::ROLLER_PWM};
+constexpr uint8_t kTachPin[] = {pins::PUMP_TACH, pins::GYRE_A_TACH, pins::GYRE_B_TACH};
+constexpr uint32_t kPwmHz = 20000;
+constexpr uint8_t kPwmBits = 10;
+constexpr float kDriveMinVolts = 18.0f;   // below this a drive block counts as unpowered
+
+Preferences prefs;
+
+}  // namespace
+
+void Esp32Hal::begin() {
+    for (uint8_t p : kRelayPin) {
+        digitalWrite(p, LOW);
+        pinMode(p, OUTPUT);
+    }
+    for (uint8_t p : kMotorPin) {
+        ledcAttach(p, kPwmHz, kPwmBits);
+        ledcWrite(p, 0);
+    }
+    digitalWrite(pins::ROLLER_DIR, LOW);   // one direction only; swap the motor leads if it winds backwards
+    pinMode(pins::ROLLER_DIR, OUTPUT);
+
+    pinMode(pins::EXP_INT, INPUT);
+    bus.begin();
+    readExpander();
+
+    for (int i = 0; i < 3; ++i) {
+        pinMode(kTachPin[i], INPUT);
+        attachInterruptArg(kTachPin[i], countPulse, (void*)&gTach[i], FALLING);
+    }
+    setupEncoder();
+    setupFlow();
+
+    const uint8_t owPins[3] = {pins::OW_HEATER1, pins::OW_HEATER2, pins::OW_AMBIENT};
+    for (int i = 0; i < 3; ++i) {
+        ow_[i].begin(owPins[i]);
+        ds_[i].setOneWire(&ow_[i]);
+        ds_[i].begin();
+        ds_[i].setWaitForConversion(false);   // poll() collects the result a second later
+        ds_[i].requestTemperatures();
+    }
+    lastTemps_ = ::millis();
+
+    for (int i = 0; i < 3; ++i) pollDrive(i, ::millis());   // find the drive chips before the first tick
+
+    if (bus.select(pins::MUX_CH_LCD)) lcd_.begin(bus.wire(), pins::ADDR_LCD);
+    lastLcdTry_ = ::millis();
+    statusLed(0, 0, 0);
+    link_.begin();   // ReefNet: Wi-Fi + hub WebSocket, in its own task
+}
+
+void Esp32Hal::poll() {
+    const uint32_t now = ::millis();
+    // the buttons have their own RC filter; poll every 10 ms, or at once when the expander flags a change
+    if (now - lastExpander_ >= 10 || !digitalRead(pins::EXP_INT)) {
+        lastExpander_ = now;
+        readExpander();
+    }
+    if (now - lastDrive_ >= 100) {   // one drive block every 100 ms
+        lastDrive_ = now;
+        pollDrive(nextDrive_, now);
+        nextDrive_ = (nextDrive_ + 1) % 3;
+    }
+    if (now - lastTemps_ >= 1000) {   // 12-bit conversion takes 750 ms
+        lastTemps_ = now;
+        for (int i = 0; i < 3; ++i) {
+            const float t = ds_[i].getTempCByIndex(0);
+            temps_[i] = (t == DEVICE_DISCONNECTED_C || t == 85.0f) ? NAN : t;   // 85 = power-on value, not a reading
+            ds_[i].requestTemperatures();
+        }
+    }
+    if (now - lastRates_ >= 1000) {
+        const float secs = (now - lastRates_) / 1000.0f;
+        lastRates_ = now;
+        const int flow = pcntCount(gFlow);
+        flowLpm_ = (flow - lastFlow_) / secs * 60.0f / pins::FLOW_PULSES_PER_LITRE;
+        lastFlow_ = flow;
+        for (int i = 0; i < 3; ++i) {
+            const uint32_t c = gTach[i];
+            rpm_[i] = static_cast<uint32_t>((c - lastTach_[i]) / secs * 60.0f / pins::FG_PULSES_PER_REV);
+            lastTach_[i] = c;
+        }
+    }
+    if (!lcd_.ok() && now - lastLcdTry_ >= 5000) {   // display unplugged at boot: keep trying
+        lastLcdTry_ = now;
+        if (bus.select(pins::MUX_CH_LCD) && lcd_.begin(bus.wire(), pins::ADDR_LCD)) {
+            for (uint8_t r = 0; r < 2; ++r)
+                if (rows_[r][0]) lcd_.print(r, rows_[r]);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- drive blocks
+
+void Esp32Hal::pollDrive(int i, uint32_t now) {
+    Drive& d = drives_[i];
+    DriveInfo& info = d.info;
+
+    if (!d.ina.present() && now - d.lastIna >= 5000) {
+        d.lastIna = now;
+        d.ina.begin();
+    }
+    float v = NAN, a = NAN;
+    info.monitor = d.ina.present() && d.ina.read(v, a);
+    info.volts = info.monitor ? v : NAN;
+    info.amps = info.monitor ? a : NAN;
+
+    const bool powered = !info.monitor || info.volts >= kDriveMinVolts;
+    if (!powered) {
+        d.mcf.lost();   // the chip resets without 24 V: find and configure it again when the supply returns
+        d.configured = false;
+    } else if (!d.mcf.present() && now - d.lastFind >= 5000) {
+        d.lastFind = now;
+        d.configured = false;
+        d.mcf.find();
+    }
+
+    info.present = d.mcf.present();
+    if (!info.present) {
+        info.gateFault = info.ctrlFault = 0;
+        info.state = 0;
+        return;
+    }
+    if (!d.mcf.read32(mcf::GATE_DRIVER_FAULT_STATUS, info.gateFault) ||
+        !d.mcf.read32(mcf::CONTROLLER_FAULT_STATUS, info.ctrlFault) || !d.mcf.read16(mcf::ALGORITHM_STATE, info.state)) {
+        d.mcf.lost();
+        info.present = false;
+        return;
+    }
+    // re-check the speed input setting every 10 s: a brown-out reloads the shadow registers from EEPROM
+    if (!d.configured || now - d.lastCheck >= 10000) {
+        d.lastCheck = now;
+        d.configured = driveConfigure(i);
+    }
+}
+
+bool Esp32Hal::driveConfigure(int i) {
+    Mcf8315& c = drives_[i].mcf;
+    uint32_t pin = 0;
+    if (!c.read32(mcf::PIN_CONFIG, pin)) return false;
+    if ((pin & mcf::SPEED_MODE_MASK) != mcf::SPEED_MODE_PWM &&
+        !c.write32(mcf::PIN_CONFIG, (pin & ~mcf::SPEED_MODE_MASK) | mcf::SPEED_MODE_PWM))
+        return false;
+    const uint8_t div = pins::DRIVE_FG_DIV[i];
+    if (div) {
+        uint32_t cl1 = 0;
+        if (!c.read32(mcf::CLOSED_LOOP1, cl1)) return false;
+        const uint32_t want = (cl1 & ~mcf::FG_DIV_MASK) | (static_cast<uint32_t>(div) << mcf::FG_DIV_SHIFT);
+        if (want != cl1 && !c.write32(mcf::CLOSED_LOOP1, want)) return false;
+    }
+    return true;
+}
+
+DriveInfo Esp32Hal::drive(Motor m) {
+    const int i = static_cast<int>(m);
+    return i < 3 ? drives_[i].info : DriveInfo{};
+}
+
+void Esp32Hal::clearDriveFaults() {
+    for (Drive& d : drives_)
+        if (d.mcf.present()) d.mcf.write32(mcf::ALGO_CTRL1, mcf::CMD_CLEAR_FAULTS);
+}
+
+// ---------------------------------------------------------------- the rest
+
+bool Esp32Hal::readExpander() {
+    TwoWire& w = bus.wire();
+    w.beginTransmission(pins::ADDR_EXPANDER);
+    w.write(0x00);   // input port 0, then port 1; reading clears INT
+    bool ok = w.endTransmission(false) == 0 && w.requestFrom(pins::ADDR_EXPANDER, static_cast<uint8_t>(2)) == 2;
+    if (ok) {
+        const uint8_t lo = static_cast<uint8_t>(w.read()), hi = static_cast<uint8_t>(w.read());
+        ports_ = static_cast<uint16_t>(lo | (hi << 8));
+    }
+    bus.result(ok);
+    return ok;
+}
+
+void Esp32Hal::relay(Relay r, bool on) { digitalWrite(kRelayPin[static_cast<int>(r)], on ? HIGH : LOW); }
+
+void Esp32Hal::motor(Motor m, float speed) {
+    if (speed < 0) speed = 0;
+    if (speed > 1) speed = 1;
+    const int i = static_cast<int>(m);
+    if (i < 3) drives_[i].speed = speed;
+    ledcWrite(kMotorPin[i], static_cast<uint32_t>(speed * ((1u << kPwmBits) - 1) + 0.5f));
+}
+
+bool Esp32Hal::sensor(Sensor s) {
+    switch (s) {
+        case Sensor::AtoMin: return port(pins::EXP_ATO_MIN) == pins::ATO_MIN_WET_LEVEL;
+        case Sensor::AtoMax: return port(pins::EXP_ATO_MAX);
+        case Sensor::RollerFloat: return port(pins::EXP_FLOAT_ROLLER) == pins::ROLLER_HIGH_LEVEL;
+        case Sensor::SkimmerFloat: return port(pins::EXP_FLOAT_SKIMMER) == pins::SKIMMER_HIGH_LEVEL;
+        case Sensor::FaultA: return !port(pins::EXP_FLT_A);
+        case Sensor::FaultB: return !port(pins::EXP_FLT_B);
+        case Sensor::FaultP: return !port(pins::EXP_FLT_P);
+        default: return false;
+    }
+}
+
+bool Esp32Hal::button(Button b) {
+    switch (b) {
+        case Button::Up: return !port(pins::EXP_BTN_UP);
+        case Button::Down: return !port(pins::EXP_BTN_DOWN);
+        case Button::Enter: return !port(pins::EXP_BTN_ENTER);
+        default: return false;
+    }
+}
+
+uint32_t Esp32Hal::rpm(Motor m) { return m == Motor::Roller ? 0 : rpm_[static_cast<int>(m)]; }
+
+int32_t Esp32Hal::rollerCount() { return pcntCount(gEncoder); }
+
+void Esp32Hal::lcd(uint8_t row, const char* text) {
+    row &= 1;
+    memcpy(rows_[row], text, 16);
+    rows_[row][16] = 0;
+    if (lcd_.ok() && bus.select(pins::MUX_CH_LCD)) lcd_.print(row, rows_[row]);
+}
+
+void Esp32Hal::statusLed(uint8_t r, uint8_t g, uint8_t b) { rgbLedWrite(pins::STATUS_LED, r, g, b); }
+
+// NVS namespace "reef", opened once and left open. One key per setting / saved state value.
+static bool prefsOpen() {
+    static bool open = false;
+    if (!open) {
+        open = prefs.begin("reef", false);
+        if (open && prefs.isKey("settings")) prefs.remove("settings");   // the old single-block settings format
+    }
+    return open;
+}
+
+bool Esp32Hal::loadValue(const char* key, void* data, size_t n) {
+    if (!prefsOpen() || !prefs.isKey(key) || prefs.getBytesLength(key) != n) return false;
+    return prefs.getBytes(key, data, n) == n;
+}
+
+void Esp32Hal::saveValue(const char* key, const void* data, size_t n) {
+    if (prefsOpen()) prefs.putBytes(key, data, n);
+}

@@ -1,5 +1,7 @@
 # PickleReef V2 control board: power budget
 
+> **Out of date.** This page was written for the old module-based controller: a DevKitC, XL4015/Mini560 buck modules and 5×20 mm fuses. The current control board uses a bare ESP32-S3-WROOM-1U, LM2596 bucks (U2 12 V, U3 5 V) and mini blade fuses (F1 10 A, F3/F4 2 A, F102–F104 4 A). See `hardware/gen/boards.py` and `io-budget.md`. Its 12 V and 5 V loads are still a fair guide; its parts and fuse ratings are not.
+
 Values marked **MEASURE** are estimates. Replace them with clamp-meter or bench-supply readings before you fix the fuse and buck converter sizes.
 
 ## 24 V input (from the UPS, battery-backed)

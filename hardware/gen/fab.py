@@ -1,6 +1,10 @@
-"""JLCPCB fabrication + assembly outputs for the routed control board.
+"""JLCPCB fabrication (+ assembly) outputs for a routed board.
 
-    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/gen/fab.py
+    "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/gen/fab.py [picklereef-control | picklereef-mains]
+
+The control board (default) writes to hardware/out/jlc/ as below. The mains board (2 layers, through-hole only, hand
+soldered) writes only Gerbers + drill to hardware/out/jlc/mains/ (picklereef-mains-gerbers.zip). Order it with 2 oz
+copper; its bottom silk carries the 240 V warnings.
 
 Writes to hardware/out/jlc/: Gerbers + Excellon drill (zipped as picklereef-control-gerbers.zip) and the pick-and-place
 file picklereef-control-cpl.csv (Designator, Mid X, Mid Y, Layer, Rotation; SMD parts only). The BOM CSV comes from
@@ -11,15 +15,18 @@ import csv
 import pathlib
 import shutil
 import subprocess
+import sys
 import zipfile
 
 import pcbnew
 
 CLI = r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe"
 HW = pathlib.Path(__file__).resolve().parents[1]
-PCB = HW / "kicad" / "picklereef-control" / "picklereef-control.kicad_pcb"
-OUT = HW / "out" / "jlc"
-LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,F.Mask,B.Mask,Edge.Cuts"  # no bottom silk (user)
+NAME = sys.argv[1] if len(sys.argv) > 1 else "picklereef-control"
+PCB = HW / "kicad" / NAME / f"{NAME}.kicad_pcb"
+OUT = HW / "out" / "jlc" / ("mains" if NAME == "picklereef-mains" else "")
+LAYERS = {"picklereef-control": "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,F.Mask,B.Mask,Edge.Cuts",  # no bottom silk (user)
+          "picklereef-mains": "F.Cu,B.Cu,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"}[NAME]
 
 
 def run(*args):
@@ -32,6 +39,7 @@ def set_origin():
     bb = board.GetBoardEdgesBoundingBox()
     board.GetDesignSettings().SetAuxOrigin(pcbnew.VECTOR2I(bb.GetLeft(), bb.GetBottom()))
     board.Save(str(PCB))
+    PCB.write_bytes(PCB.read_bytes().replace(b"\r\n", b"\n"))  # pcbnew's Save writes CRLF on Windows; keep LF
 
 
 def main():
@@ -44,10 +52,13 @@ def main():
         "-o", str(g) + "/", str(PCB))
     run("pcb", "export", "drill", "--format", "excellon", "--excellon-separate-th", "--drill-origin", "plot",
         "--excellon-units", "mm", "-o", str(g) + "/", str(PCB))
-    z = OUT / "picklereef-control-gerbers.zip"
+    z = OUT / f"{NAME}-gerbers.zip"
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for f in sorted(g.iterdir()):
             zf.write(f, f.name)
+    if NAME != "picklereef-control":  # through-hole only, hand soldered: no CPL
+        print(f"gerbers: {len(list(g.iterdir()))} files -> {z}")
+        return
 
     raw = OUT / "pos-raw.csv"
     run("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both", "--smd-only",

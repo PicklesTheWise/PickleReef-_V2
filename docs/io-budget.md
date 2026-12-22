@@ -80,7 +80,7 @@ Every port powers up as an input with an internal 100 k pull-up. Leave them all 
 | P03 | `ATO_MAX` | 10 k to 3V3, plus 1 k / 100 nF | Overfill float (J16). Open means tripped. **Hardware cut-off:** the same node drives the gate of Q6 (2N7002), which clamps the ATO driver's IN1 to GND whenever the float reads full or is unplugged. The pump stops even if the firmware hangs with `ATO_ON` high. |
 | P04 | `ATO_MIN` | internal, plus 1 k / 100 nF | ATO low-level float (J15); starts a top-up |
 | P05 | `FLOAT_ROLLER` | internal, plus 1 k / 100 nF | Roller trigger float (J11) |
-| P06 | `FLOAT_SPARE` | internal, plus 1 k / 100 nF | Spare level float (J22) |
+| P06 | `FLOAT_SPARE` | internal, plus 1 k / 100 nF | Skimmer overflow float (J22), mounted at the level where the skimmer overflows. The firmware cuts the skimmer when it opens. |
 | P07 | `BTN_UP` | internal, plus 1 k / 100 nF | Menu button (J12) |
 | P10 | `BTN_DOWN` | internal, plus 1 k / 100 nF | Menu button (J12) |
 | P11 | `BTN_ENTER` | internal, plus 1 k / 100 nF | Menu button (J12) |

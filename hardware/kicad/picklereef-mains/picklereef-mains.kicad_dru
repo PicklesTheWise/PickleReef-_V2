@@ -1,34 +1,27 @@
 (version 1)
 
-# PickleReef V2 mains board (240 V AC switching). Single-sided, CNC isolation-milled.
+# PickleReef V2 mains board (240 V AC switching). Made by JLC/PCBWay: 2 layers, 2 oz copper, mask and silk.
 # Net classes come from the project file:
-#   MAINS     : every net named AC_* (L, N, PE, switched outputs, fuse nodes, SSR and relay contacts)
-#   MAINS_SIG : ACS_* (H11AA1 input pins, after the 47k resistors)
-#   POWER : +12V, GND   (SELV side: J1 header, SSR inputs, relay coils, opto output)
-# Later rules override earlier ones.
+#   MAINS     : every net named AC_* (L, N, switched outputs, fuse nodes, SSR and relay contacts)
+#   MAINS_SIG : ACS_* (none at present)
+#   Default   : the SELV side (+12V, GND, ribbon signals, ULN outputs, indicator LEDs)
+# Later rules override earlier ones. The 240 V tracks run on both layers (same path, joined at the THT pads).
 
-# ---- General CNC limits ----
-(rule "CNC min track"
-  (constraint track_width (min 0.5mm)))
+# ---- General fab limits (2 oz copper: keep SELV tracks and gaps generous) ----
+(rule "Min track"
+  (constraint track_width (min 0.25mm)))
 
-(rule "CNC min clearance"
-  (constraint clearance (min 0.4mm)))
+(rule "Min clearance"
+  (constraint clearance (min 0.25mm)))
 
-(rule "CNC min hole"
-  (constraint hole_size (min 0.8mm)))
+(rule "Min hole"
+  (constraint hole_size (min 0.3mm)))
 
-# 1.3 mm TO-220 holes at 2.54 mm pitch need 0.35 mm annular
-(rule "CNC annular ring"
-  (constraint annular_width (min 0.35mm)))
+(rule "Annular ring"
+  (constraint annular_width (min 0.2mm)))
 
-(rule "CNC edge clearance"
-  (constraint edge_clearance (min 1.0mm)))
-
-# Single-sided board: B.Cu is milled. F.Cu tracks are NOT copper - each F.Cu run is an insulated
-# wire link on the component side, ending in the via holes. Never pour copper on F.Cu.
-(rule "Top layer is wire links only"
-  (layer "F.Cu")
-  (constraint disallow zone))
+(rule "Edge clearance"
+  (constraint edge_clearance (min 0.5mm)))
 
 # ---- Mains ----
 (rule "Mains track width"

@@ -90,7 +90,7 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "MSOP-10_3x3mm_P0.5mm"
+	(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm"
 		(layer "F.Cu")
 		(uuid "01e90473-5e74-48a1-a879-4051fe984a2b")
 		(at 129.5 89.6)
@@ -152,7 +152,7 @@
 				)
 			)
 		)
-		(path "/3b42029b-0358-4e05-ac54-4f05dedd291e")
+		(path "/619460c3-acb5-52da-8891-055748522533/a5bad6e8-b986-58f0-aca4-ef07d4464a8a")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -462,7 +462,7 @@
 			)
 		)
 	)
-	(footprint "MountingHole_3.2mm_M3"
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "05eb33ac-691d-4b66-865f-dea17f30a292")
 		(at 24 24)
@@ -569,7 +569,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "07af7faa-0b78-4a0e-8292-c0d57a163f26")
 		(at 56.2 103.4 180)
@@ -631,7 +631,7 @@
 				)
 			)
 		)
-		(path "/5ba5fcfb-5a17-45c2-9c42-dfd69c539c00")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/36478b78-6ded-52d0-a7e3-bdf026df6de9")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -716,7 +716,7 @@
 			)
 		)
 	)
-	(footprint "TSSOP-16_4.4x5mm_P0.65mm"
+	(footprint "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 		(layer "F.Cu")
 		(uuid "081b3d16-e37d-4be9-86f5-53b59f1dfd22")
 		(at 128.199999 77.1)
@@ -779,7 +779,7 @@
 				)
 			)
 		)
-		(path "/60ed4628-cc1d-45cd-b81e-c99c9570d832")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/9cc17cb9-0053-5b9e-841f-24b760786fec")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1098,7 +1098,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "0848046c-4b57-4406-9f48-89a9c3c500fe")
 		(at 105.8 78.55)
@@ -1160,7 +1160,7 @@
 				)
 			)
 		)
-		(path "/e184c436-b1dd-48d3-b089-670c1d064194")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/e0876a6a-7cbd-535f-81f7-a0000576e183")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1245,7 +1245,7 @@
 			)
 		)
 	)
-	(footprint "USB_C_Receptacle_HRO_TYPE-C-31-M-12"
+	(footprint "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
 		(layer "F.Cu")
 		(uuid "0c885ddd-dc14-437a-b503-506166e03d91")
 		(at 47.4 23.65 180)
@@ -1300,7 +1300,7 @@
 				)
 			)
 		)
-		(path "/b94573fd-250c-41ce-8ed4-a7f724476298")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/d5b7794e-6572-509c-877a-161393d49230")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1637,7 +1637,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "0c95cdaf-f159-46b4-a5e6-8eb5799a31dd")
 		(at 66.099999 103.4)
@@ -1699,7 +1699,7 @@
 				)
 			)
 		)
-		(path "/ac753cf8-3e7a-47ff-abe5-6332d1d7c860")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/555046a9-d20f-57b1-9ae1-8aad55292fac")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1784,7 +1784,7 @@
 			)
 		)
 	)
-	(footprint "SOT-23-6"
+	(footprint "Package_TO_SOT_SMD:SOT-23-6"
 		(layer "F.Cu")
 		(uuid "11feadf0-78de-4d45-9bce-51f8ce024d15")
 		(at 42.075 33.9)
@@ -1846,7 +1846,7 @@
 				)
 			)
 		)
-		(path "/1c2e9c4e-8e84-4379-9973-01671f9222cd")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/ba409862-326a-554a-8add-b4cc2476db60")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2125,7 +2125,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "141e2550-8999-43aa-8991-f40b8039e459")
 		(at 38.42 103.025)
@@ -2187,7 +2187,7 @@
 				)
 			)
 		)
-		(path "/3c50d652-1bd9-4b02-95f6-0204b25b46ed")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/bf5290dd-8aa5-51ec-9068-7c50cbfd6bfd")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2272,7 +2272,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "17615c14-775b-4238-bc11-90c0859f9a54")
 		(at 117.6 106.9)
@@ -2334,7 +2334,7 @@
 				)
 			)
 		)
-		(path "/3572260f-5b66-43f2-9449-102331fda843")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/5294309a-2b54-5c1e-b2fa-49a3a2a98034")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2419,7 +2419,7 @@
 			)
 		)
 	)
-	(footprint "LED_0805_2012Metric"
+	(footprint "LED_SMD:LED_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "17665761-3dd1-467d-ac58-b96ae3405719")
 		(at 112.65 103.4)
@@ -2481,7 +2481,7 @@
 				)
 			)
 		)
-		(path "/7c1b3da7-3627-4459-a925-0bd97e0d5eca")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/414d1caa-bda6-502a-a2d3-f2b89ebcb107")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2615,7 +2615,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "17c85396-c34a-4606-9c61-6ca6bbabc250")
 		(at 128 93.5 180)
@@ -2677,7 +2677,7 @@
 				)
 			)
 		)
-		(path "/0fd9c8e7-24be-456d-8cd2-918de7d97a7b")
+		(path "/619460c3-acb5-52da-8891-055748522533/6852e195-cbc5-5694-8bce-73dc1d0e8e2c")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2762,7 +2762,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "19866288-ff4b-4201-98c6-0a4a01f26f98")
 		(at 99.325 52.5)
@@ -2824,7 +2824,7 @@
 				)
 			)
 		)
-		(path "/bb812b06-809c-480e-8d45-02f4354dfe2e")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/bb70b362-4cc1-5b2b-b99a-ce1848ae37b7")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2909,7 +2909,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "1ae798d3-2883-4033-81f1-2708f4934c7c")
 		(at 164.5 40.5)
@@ -2971,7 +2971,7 @@
 				)
 			)
 		)
-		(path "/3ef317e7-d75b-4629-8788-8cf0e19dce3a")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/8bc3514e-e914-5b46-afb3-2d7b6aa7c261")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3056,7 +3056,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "1af330f4-6ad2-4547-b4b8-680c3526bcc5")
 		(at 122.325 56.5)
@@ -3118,7 +3118,7 @@
 				)
 			)
 		)
-		(path "/977eb792-8917-4bf9-b01a-e2e4d51135c6")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/3b959cbf-ecb6-568c-896c-8119837f45b1")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3203,7 +3203,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "1ca39153-0531-4555-ba87-e058df5be73b")
 		(at 100.225 66.375)
@@ -3266,7 +3266,7 @@
 				)
 			)
 		)
-		(path "/d797c94b-70f7-4be7-8bb2-2fa26d32c5f0")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/917ebe83-dff3-55fc-86c1-2aefccf26f23")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -3479,7 +3479,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "1cdbac07-e0a0-4b38-aadc-eb3e7b84ad96")
 		(at 90.275 66.375)
@@ -3542,7 +3542,7 @@
 				)
 			)
 		)
-		(path "/9ca85b59-17bb-46df-8eb9-b0603d3e6c5c")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/4b9c3c26-9c20-568d-a2b9-2af5fc4a3e8e")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -3755,7 +3755,7 @@
 			)
 		)
 	)
-	(footprint "C_1210_3225Metric"
+	(footprint "Capacitor_SMD:C_1210_3225Metric"
 		(layer "F.Cu")
 		(uuid "1d37e2cf-2853-44d4-8ce4-d1f678713a44")
 		(at 88.4 108.3)
@@ -3817,7 +3817,7 @@
 				)
 			)
 		)
-		(path "/a47600b9-93f3-4b36-b75d-bf8b9646a84b")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/d70280ab-c8ce-5f0f-8f73-462993d73797")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3902,7 +3902,7 @@
 			)
 		)
 	)
-	(footprint "L_12x12mm_H8mm"
+	(footprint "Inductor_SMD:L_12x12mm_H8mm"
 		(layer "F.Cu")
 		(uuid "1ec6c515-7f7c-4ec6-b9d1-8041d2a293a6")
 		(at 179.55 64.4 180)
@@ -3956,7 +3956,7 @@
 				)
 			)
 		)
-		(path "/eda84365-3704-4f24-89c3-8aa3a37c6945")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/3cb468ca-e52f-5606-8fb1-2b71e8922a23")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4721,7 +4721,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "1f50e780-db8c-4d23-a718-108d3e491670")
 		(at 85.525 52.5)
@@ -4783,7 +4783,7 @@
 				)
 			)
 		)
-		(path "/ad11562c-1a3d-4fe9-a70b-ca68f47449e0")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/909b6a15-5cde-55cf-9071-05cc9f510785")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -4868,7 +4868,7 @@
 			)
 		)
 	)
-	(footprint "MountingHole_3.2mm_M3"
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "2328f744-6262-4bd5-bc0d-bc785a6c244c")
 		(at 23.5 122)
@@ -4975,7 +4975,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "23c9c8b4-8385-40fd-9d18-326d16f75817")
 		(at 169.1 106.9)
@@ -5037,7 +5037,7 @@
 				)
 			)
 		)
-		(path "/b4cba491-6626-42df-a17b-8b3d52ed378c")
+		(path "/619460c3-acb5-52da-8891-055748522533/44cd8f95-9f32-5909-8f4f-b0ddd2dfc38e")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5122,7 +5122,7 @@
 			)
 		)
 	)
-	(footprint "MSOP-10_3x3mm_P0.5mm"
+	(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm"
 		(layer "F.Cu")
 		(uuid "2484439d-cc70-4c3d-b9ac-a704d849aff0")
 		(at 78 89.6)
@@ -5184,7 +5184,7 @@
 				)
 			)
 		)
-		(path "/c5a936de-ce81-4da6-87d1-f29dcd6dbef1")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/9b767aad-80dc-51f2-b923-1dca32cebd94")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5494,7 +5494,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "26690910-b9be-4e5b-8d35-f77a37d13a87")
 		(at 100.9 78.55)
@@ -5556,7 +5556,7 @@
 				)
 			)
 		)
-		(path "/b96ba3df-33b4-4ed6-b599-87f6e32eae6f")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/dd39b497-c1dc-582d-a2d4-35684e3dd015")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5641,7 +5641,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "26a72ba8-684d-4e10-9d8a-1fdcafa6068c")
 		(at 60.86 32.975)
@@ -5703,7 +5703,7 @@
 				)
 			)
 		)
-		(path "/dbbae127-af2a-4797-9b03-516bf274d145")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/59143ed6-3deb-59fe-ad73-6971ebf9f1d6")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5788,7 +5788,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "26d67f27-a8e9-4716-9d22-63d896ed50f1")
 		(at 100.675 45.705)
@@ -5850,7 +5850,7 @@
 				)
 			)
 		)
-		(path "/5b5f3802-4a9d-4d36-8de7-61fe7db7c177")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/406fb76a-9c27-5edf-87c4-2891f86ab00a")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5935,7 +5935,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "279ba3f9-9c30-4edb-bec3-bf98b47aa61c")
 		(at 122.325 52.5 180)
@@ -5997,7 +5997,7 @@
 				)
 			)
 		)
-		(path "/121da385-e3da-403b-957b-2e7ebfe09fcd")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/61c3a182-e7ff-5d6f-b8e1-d84838db39ee")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6082,7 +6082,7 @@
 			)
 		)
 	)
-	(footprint "Fuseholder_Blade_Mini_Keystone_3568"
+	(footprint "Fuse:Fuseholder_Blade_Mini_Keystone_3568"
 		(layer "F.Cu")
 		(uuid "27cb4e39-f379-4925-8207-ceb531893b25")
 		(at 116 91.3 180)
@@ -6137,7 +6137,7 @@
 				)
 			)
 		)
-		(path "/597db3f3-4578-4f51-9407-a3554fd3e2fe")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/e932a0db-fd50-543a-8cf6-3f3d01e5b66f")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6361,7 +6361,7 @@
 			)
 		)
 	)
-	(footprint "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "2cb29040-2347-43d7-9695-2f907f27c2d3")
 		(at 194.94 117.73)
@@ -6424,7 +6424,7 @@
 				)
 			)
 		)
-		(path "/b7294cb2-ec81-40d5-8e07-10003d2cd021")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/846d2df2-1662-5acc-bca3-07c4a7858bf9")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6715,7 +6715,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "2d1b4868-15cf-4268-8ec8-37856524b540")
 		(at 120.5 78.55)
@@ -6777,7 +6777,7 @@
 				)
 			)
 		)
-		(path "/9a1139f1-d392-497d-a04b-0f6b1e447f33")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/8bbfb611-4e50-5e66-9619-c7d1024eaee2")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6862,7 +6862,7 @@
 			)
 		)
 	)
-	(footprint "LED_0805_2012Metric"
+	(footprint "LED_SMD:LED_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "2d718835-3e25-45ae-b122-8c35608b9156")
 		(at 164.15 103.4)
@@ -6924,7 +6924,7 @@
 				)
 			)
 		)
-		(path "/2e961d99-1d8e-4dc3-abaa-2283c905bdb8")
+		(path "/619460c3-acb5-52da-8891-055748522533/ac8d5e67-47e1-5d4f-b72a-516cd0c089f8")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7058,7 +7058,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "2e38755d-ab94-4a3d-b5a7-557bb79ee3c0")
 		(at 141.42 103.025)
@@ -7120,7 +7120,7 @@
 				)
 			)
 		)
-		(path "/98165737-a18f-4114-99cf-dfabb93c68ca")
+		(path "/619460c3-acb5-52da-8891-055748522533/113853b4-b9f8-5a73-8a89-759662328586")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7205,7 +7205,7 @@
 			)
 		)
 	)
-	(footprint "L_Bourns_SRN6045TA"
+	(footprint "Inductor_SMD:L_Bourns_SRN6045TA"
 		(layer "F.Cu")
 		(uuid "2e59c2d3-93aa-49e8-b7a8-8a04f52d9df8")
 		(at 31.925 102.375 180)
@@ -7259,7 +7259,7 @@
 				)
 			)
 		)
-		(path "/a41e9056-4dbd-454a-99c1-3f468a4118ca")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/f8a2cefb-0353-510a-9dc8-fed59bce18ab")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7440,7 +7440,7 @@
 			)
 		)
 	)
-	(footprint "Fuseholder_Blade_Mini_Keystone_3568"
+	(footprint "Fuse:Fuseholder_Blade_Mini_Keystone_3568"
 		(layer "F.Cu")
 		(uuid "2e950bd0-cf84-40be-be0e-262a59ddf6f6")
 		(at 141.9 38.5)
@@ -7495,7 +7495,7 @@
 				)
 			)
 		)
-		(path "/5dcbea60-5607-4ff4-9da4-bd5235b13486")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/3adc4364-0c74-51e8-a4db-560c99382887")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7719,7 +7719,7 @@
 			)
 		)
 	)
-	(footprint "ESP32-S3-WROOM-1U"
+	(footprint "RF_Module:ESP32-S3-WROOM-1U"
 		(layer "F.Cu")
 		(uuid "31fd77ae-9cdd-45b0-81da-803a0300ba45")
 		(at 80 34)
@@ -7775,7 +7775,7 @@
 				)
 			)
 		)
-		(path "/a8502f6d-8f5d-482b-a9b5-ae4b9a383127")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/e4ed15eb-85e4-5a9c-9d5f-3423ae430f18")
 		(zone_connect 2)
 		(attr smd exclude_from_pos_files)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -8436,7 +8436,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "347f17af-e3e2-4768-8a51-38a78fe7a773")
 		(at 159.2 96.4)
@@ -8498,7 +8498,7 @@
 				)
 			)
 		)
-		(path "/e49bfbc7-a955-4f46-a4f4-704b71a8bff4")
+		(path "/619460c3-acb5-52da-8891-055748522533/181aa278-d200-55f4-98f4-de4b742d145e")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8583,7 +8583,7 @@
 			)
 		)
 	)
-	(footprint "D_SOD-123"
+	(footprint "Diode_SMD:D_SOD-123"
 		(layer "F.Cu")
 		(uuid "3688b167-efe3-42a8-8b07-c7d5cdb40605")
 		(at 159 40.5)
@@ -8637,7 +8637,7 @@
 				)
 			)
 		)
-		(path "/2347c4d1-52e8-4f64-9ba7-159b03ed9bb7")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/e91a25f8-97e1-5e08-93de-42ece5c49d3e")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8860,7 +8860,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "36c15715-94c9-4c90-aec7-e9897b42c29c")
 		(at 42.975 66.375)
@@ -8923,7 +8923,7 @@
 				)
 			)
 		)
-		(path "/b9affb4e-57bc-42b2-a255-02ed71f46482")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/1e01e58a-3973-572a-976d-41ecd7677086")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -9145,7 +9145,7 @@
 			)
 		)
 	)
-	(footprint "TO-220-3_Vertical"
+	(footprint "Package_TO_SOT_THT:TO-220-3_Vertical"
 		(layer "F.Cu")
 		(uuid "37f3b77d-f7d2-45f3-b1a6-7ee935f16c01")
 		(at 150 48 180)
@@ -9207,7 +9207,7 @@
 				)
 			)
 		)
-		(path "/01d9ffdb-3244-4e0d-bca2-45d0fbf6695f")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/760508e8-34b9-57bb-9eca-7ccc57aa9d31")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -9411,7 +9411,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "38deff42-ef5d-4019-9450-a595ab13c3bc")
 		(at 42.975 74.675)
@@ -9474,7 +9474,7 @@
 				)
 			)
 		)
-		(path "/c78039bc-c51d-424d-942c-10e6ee13d370")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/894ffca5-4664-53c8-a84f-8100dd01feb9")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -9696,7 +9696,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "3a9ddd9d-9c6b-435e-a2df-e89f2cca9e3f")
 		(at 55.425 66.375)
@@ -9759,7 +9759,7 @@
 				)
 			)
 		)
-		(path "/e86aa7c7-5c35-4da4-b382-6d0924e7a017")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/2e8f3532-e700-5a0c-9867-e0743c9ddde1")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -9981,7 +9981,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "3bad066e-162a-4ade-86a0-d27d3165a62c")
 		(at 213.65 34.4)
@@ -10043,7 +10043,7 @@
 				)
 			)
 		)
-		(path "/dc9a54ff-03ac-47f9-baf7-414893f3e546")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/ce00f7dd-4ad7-5859-a5c2-5dd471b7a3c3")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -11712,7 +11712,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "3d8c5462-b85d-4d2f-96af-1f56b99b5024")
 		(at 80.325 66.375)
@@ -11775,7 +11775,7 @@
 				)
 			)
 		)
-		(path "/2589497e-f6d3-4d6d-8706-759dac20e402")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/1c59e5e5-b2cc-5e7a-ad34-1f4889d58651")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -11988,7 +11988,7 @@
 			)
 		)
 	)
-	(footprint "NetTie-2_SMD_Pad2.0mm"
+	(footprint "NetTie:NetTie-2_SMD_Pad2.0mm"
 		(layer "F.Cu")
 		(uuid "3ddf02db-1219-49f3-9268-434dd2603522")
 		(at 34.9 116.2 90)
@@ -12044,7 +12044,7 @@
 				)
 			)
 		)
-		(path "/26b34542-b6ef-44e7-a8ec-c69fddbd220e")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/9bf63526-9b8b-5915-a376-50c744725d51")
 		(attr exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
 		(net_tie_pad_groups "1, 2")
 		(duplicate_pad_numbers_are_jumpers no)
@@ -12076,7 +12076,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "4103d4e0-3850-46ea-9191-cb7f8d57fded")
 		(at 108.525 52.5)
@@ -12138,7 +12138,7 @@
 				)
 			)
 		)
-		(path "/fa6eeb52-5139-47d1-a15e-b834eec91f5f")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/c3d63f7d-2a79-5bd5-a370-d9a9584a9f61")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12223,7 +12223,7 @@
 			)
 		)
 	)
-	(footprint "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "414b1a91-5f46-4758-a26c-f0a0bb3e1302")
 		(at 143.565 117.735)
@@ -12286,7 +12286,7 @@
 				)
 			)
 		)
-		(path "/45c4fd99-b2be-4a7d-a1bb-355065208f46")
+		(path "/619460c3-acb5-52da-8891-055748522533/741da687-17b7-5e3f-bf49-dd71dcd9647d")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12617,7 +12617,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "415ff1f9-fa9b-4834-9ec3-d661a7eb96cf")
 		(at 164.15 99.9)
@@ -12679,7 +12679,7 @@
 				)
 			)
 		)
-		(path "/4161c7c4-8091-461b-bbd0-bc01c78f10e2")
+		(path "/619460c3-acb5-52da-8891-055748522533/18d37928-4350-5f56-8720-d01468165512")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -12764,7 +12764,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "43175d36-027e-43b1-8e74-59b742105dc3")
 		(at 175.8 75.699999)
@@ -12826,7 +12826,7 @@
 				)
 			)
 		)
-		(path "/4ca3b336-2ac9-42a0-9d37-fd0c88b79903")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/9227132b-afd3-5736-a3fb-77c25e920a04")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14495,7 +14495,7 @@
 			)
 		)
 	)
-	(footprint "PinHeader_2x06_P2.54mm_Vertical"
+	(footprint "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "43b6f4bc-0d0c-46dd-841f-5c3615f88df3")
 		(at 44.97 48 90)
@@ -14558,7 +14558,7 @@
 				)
 			)
 		)
-		(path "/aecc1614-1fe8-4859-9295-813b7239c7b7")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/361c4385-8359-55d9-81db-3ca81cca2986")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -14835,7 +14835,7 @@
 			)
 		)
 	)
-	(footprint "Fuseholder_Blade_Mini_Keystone_3568"
+	(footprint "Fuse:Fuseholder_Blade_Mini_Keystone_3568"
 		(layer "F.Cu")
 		(uuid "43e9cafd-a218-4e33-a3f2-9f9e24aad0fa")
 		(at 167.5 91.3 180)
@@ -14890,7 +14890,7 @@
 				)
 			)
 		)
-		(path "/1224b1c5-b76e-4a3a-bdb5-3c8bbfe3c38c")
+		(path "/619460c3-acb5-52da-8891-055748522533/a0283252-ecdd-560c-b0a3-cbb6b62df89a")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15114,7 +15114,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "44db9111-a822-497b-a416-33300be1193f")
 		(at 91.2 93.5 180)
@@ -15176,7 +15176,7 @@
 				)
 			)
 		)
-		(path "/c16f0780-361e-46ad-a770-e4c7d248565e")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/a9b5c8e2-4f83-53a1-a942-e382e2aae122")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15261,7 +15261,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "451728c7-5813-4a95-9d16-009c8e5b4e11")
 		(at 152.5 103.7)
@@ -15323,7 +15323,7 @@
 				)
 			)
 		)
-		(path "/4a6e5354-0caf-45da-8719-38b0375a4adc")
+		(path "/619460c3-acb5-52da-8891-055748522533/026b7fbd-6fac-5b2f-b7e5-e46c88be57f6")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15408,7 +15408,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "4969fb51-56d6-42a7-a5cb-6aca9581744f")
 		(at 80.925 52.5)
@@ -15470,7 +15470,7 @@
 				)
 			)
 		)
-		(path "/8fff87cc-3779-4deb-91ae-0332b7f8e5dc")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/65552204-c3a6-5d32-a6c5-59b103c5d89a")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15555,7 +15555,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "4db97c83-7805-40d4-9afe-be8bec946ef2")
 		(at 55.425 74.675)
@@ -15618,7 +15618,7 @@
 				)
 			)
 		)
-		(path "/0aae0a2f-ef0a-47ce-9051-e80c77cb8f7a")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/07f28615-9709-5a19-be1d-54b7adf69863")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -15849,7 +15849,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "4f59ce63-5476-4a60-bca0-65b9e6e55e28")
 		(at 90.125 52.5)
@@ -15911,7 +15911,7 @@
 				)
 			)
 		)
-		(path "/da493b68-a649-4fb8-b5de-925487346a00")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/e17e4137-b9c0-567b-8096-b7b206b5f8c9")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15996,7 +15996,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "5116346c-23c4-4f2b-96ba-b4998ecdab3d")
 		(at 37.45 104.92)
@@ -16058,7 +16058,7 @@
 				)
 			)
 		)
-		(path "/c036e7d9-cf5d-42b6-b9ef-19a39de1409b")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/258ce626-b073-57e8-afd1-bf91464f9804")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16143,7 +16143,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "51a98f3c-3152-4f90-ab54-2d549fce1ede")
 		(at 208.9 106.12 -90)
@@ -16205,7 +16205,7 @@
 				)
 			)
 		)
-		(path "/f66b9c74-6daf-411c-8824-b7be75d1e7d3")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/5f7e7922-14d2-5fa9-afad-1e8832873fba")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16290,7 +16290,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "53370150-62fc-40ec-a8f6-e99a8ba411f0")
 		(at 61.15 106.9)
@@ -16352,7 +16352,7 @@
 				)
 			)
 		)
-		(path "/0870eaf7-dc41-43e1-ad96-8c23e9f14d33")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/c85e3eba-3d82-566d-80b9-5908b8009927")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16437,7 +16437,7 @@
 			)
 		)
 	)
-	(footprint "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "54e44ec4-fe64-4a45-b67f-7ed18a069388")
 		(at 40.565 117.735)
@@ -16500,7 +16500,7 @@
 				)
 			)
 		)
-		(path "/97acb22c-01a3-47e2-b12a-b9232c9f5fb5")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/eb5ae61f-78e5-52a2-b3a8-d85df16b04b8")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16831,7 +16831,7 @@
 			)
 		)
 	)
-	(footprint "HTSSOP-24-1EP_4.4x7.8mm_P0.65mm_EP3.4x7.8mm_Mask2.4x4.68mm_ThermalVias"
+	(footprint "Package_SO:HTSSOP-24-1EP_4.4x7.8mm_P0.65mm_EP3.4x7.8mm_Mask2.4x4.68mm_ThermalVias"
 		(layer "F.Cu")
 		(uuid "55ccc3de-4a1f-4d5d-96a4-c2f8c360e76a")
 		(at 146.5 102.7)
@@ -16893,7 +16893,7 @@
 				)
 			)
 		)
-		(path "/9ec36a23-1ba1-48f3-96ef-e9672ebdcc85")
+		(path "/619460c3-acb5-52da-8891-055748522533/912cba7f-301d-5ad7-ada5-d65bcc467d5a")
 		(zone_connect 2)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -17515,7 +17515,7 @@
 			)
 		)
 	)
-	(footprint "MSOP-10_3x3mm_P0.5mm"
+	(footprint "Package_SO:MSOP-10_3x3mm_P0.5mm"
 		(layer "F.Cu")
 		(uuid "58c1bd98-01bd-4106-8769-c80439422d6e")
 		(at 26.5 89.6)
@@ -17577,7 +17577,7 @@
 				)
 			)
 		)
-		(path "/a9260491-e784-45fe-a375-836a21d19a67")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/143bba89-18c1-5835-993c-3f46fe3a470d")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -17887,7 +17887,7 @@
 			)
 		)
 	)
-	(footprint "R_2512_6332Metric"
+	(footprint "Resistor_SMD:R_2512_6332Metric"
 		(layer "F.Cu")
 		(uuid "5ae99426-583e-4bbc-9598-d5946fbd4365")
 		(at 34.8 89.6 180)
@@ -17949,7 +17949,7 @@
 				)
 			)
 		)
-		(path "/e9f73e46-3704-40a0-b914-83b97ba20cd3")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/7a960eaa-eb60-5847-a732-6241520330c9")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18034,7 +18034,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "5c238709-5e04-4d7d-9d6b-c0c89e4ab6a8")
 		(at 117.725 56.5)
@@ -18096,7 +18096,7 @@
 				)
 			)
 		)
-		(path "/20e36c4f-6876-44bc-a93f-f925ac32a184")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/a79b6636-aeb8-5b7c-b27e-4d6fb2ac3098")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18181,7 +18181,7 @@
 			)
 		)
 	)
-	(footprint "MountingHole_3.2mm_M3"
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "5c56ee35-149e-4d07-8795-39050aa2d793")
 		(at 226 24)
@@ -18288,7 +18288,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "5de12f41-5d10-4d5f-ba52-f5ef6257e499")
 		(at 67.875 66.375)
@@ -18351,7 +18351,7 @@
 				)
 			)
 		)
-		(path "/fc2b5907-1fd2-4236-8af5-3da861c92697")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/259baeee-9850-5802-9157-241b81e68a3e")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -18573,7 +18573,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "5f00e8a3-20ba-4f9e-9e05-f20472b3f500")
 		(at 169.1 103.4)
@@ -18635,7 +18635,7 @@
 				)
 			)
 		)
-		(path "/01507b0b-bdb8-4c1b-9bc9-158bde6b25a5")
+		(path "/619460c3-acb5-52da-8891-055748522533/5619969e-af9d-56f5-94d5-191615f2877b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18720,7 +18720,7 @@
 			)
 		)
 	)
-	(footprint "Fuseholder_Blade_Mini_Keystone_3568"
+	(footprint "Fuse:Fuseholder_Blade_Mini_Keystone_3568"
 		(layer "F.Cu")
 		(uuid "5f97b494-5ac9-441f-a1fd-9bbd5289ee0b")
 		(at 196.8 42.7)
@@ -18775,7 +18775,7 @@
 				)
 			)
 		)
-		(path "/92a41f53-f755-4113-8dd2-73f603462b20")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/0118d621-7c6b-5c7d-95c1-cfab4f2b9a18")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -18999,7 +18999,7 @@
 			)
 		)
 	)
-	(footprint "C_1210_3225Metric"
+	(footprint "Capacitor_SMD:C_1210_3225Metric"
 		(layer "F.Cu")
 		(uuid "608cc4cf-b219-454c-acaa-d2e48df1b291")
 		(at 196.45 26.3 90)
@@ -19061,7 +19061,7 @@
 				)
 			)
 		)
-		(path "/3de47db5-ca24-49bc-9b98-3e8d82d7f2aa")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/90fe6a7a-da43-54dd-86dd-8f4a73a87c46")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19146,7 +19146,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "61be8769-e6af-4355-b623-8b920e2bc7e6")
 		(at 117.6 103.4)
@@ -19208,7 +19208,7 @@
 				)
 			)
 		)
-		(path "/ba03a7fd-aba2-4bce-81aa-3618a12b5a5e")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/48f31a79-0b3f-55c4-8963-e5cfb8466638")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19293,7 +19293,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "651dd92f-9993-4954-ab3b-976d6eca7782")
 		(at 56.2 96.4)
@@ -19355,7 +19355,7 @@
 				)
 			)
 		)
-		(path "/579eff1f-4dfc-4b26-8346-449cdf544859")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/ca22d0ca-4436-5f8d-bf2f-333b366beec9")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19440,7 +19440,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "6574d2c1-96da-4a3c-9705-0a55a01f69f1")
 		(at 29.9 93.5 180)
@@ -19502,7 +19502,7 @@
 				)
 			)
 		)
-		(path "/d6f82223-70c9-4b15-b374-e35efd9ba644")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/3d196254-51b1-52c2-84b1-27ace556222e")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -19587,7 +19587,7 @@
 			)
 		)
 	)
-	(footprint "TO-263-5_TabPin3"
+	(footprint "Package_TO_SOT_SMD:TO-263-5_TabPin3"
 		(layer "F.Cu")
 		(uuid "68be0708-dbaf-46a2-95a6-3b39d41b11bb")
 		(at 204.1 34.4)
@@ -19649,7 +19649,7 @@
 				)
 			)
 		)
-		(path "/fe32332c-ef18-4887-a98a-72f6d5a73b02")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/afb6fdc5-843a-556a-bfa2-a44036fbad03")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20007,7 +20007,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "698ea465-b4c3-458f-a2c4-3225b9081d86")
 		(at 91.1 75.05)
@@ -20069,7 +20069,7 @@
 				)
 			)
 		)
-		(path "/c9ac0c75-23de-4af5-b79f-89bd02dc8cea")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/504e668c-f49c-5dc7-be63-a794876068c8")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20154,7 +20154,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "6a3035d4-d979-4747-953e-224bd132bf3e")
 		(at 96 78.55)
@@ -20216,7 +20216,7 @@
 				)
 			)
 		)
-		(path "/288e1288-5e8f-40a6-89ff-9c7ef2ea38e0")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/f8cbf161-d332-5ac7-a632-785434b381ff")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20301,7 +20301,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "6aa6c351-2eef-48fc-8949-7b2d478ace57")
 		(at 107.7 103.4 180)
@@ -20363,7 +20363,7 @@
 				)
 			)
 		)
-		(path "/8962f61a-80cf-488d-a93d-917d3727b54b")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/029f42a5-90ff-5e5c-af49-61545f963155")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20448,7 +20448,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "6ad2335b-27b7-4c17-ac38-d35b6656ce1c")
 		(at 115.6 75.05)
@@ -20510,7 +20510,7 @@
 				)
 			)
 		)
-		(path "/dffd218a-9ad7-4be2-8cc6-18cf64298954")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/910bd1fa-fa54-54bb-b611-8bc809d2ff17")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20595,7 +20595,7 @@
 			)
 		)
 	)
-	(footprint "L_Bourns_SRN6045TA"
+	(footprint "Inductor_SMD:L_Bourns_SRN6045TA"
 		(layer "F.Cu")
 		(uuid "6aeb0745-5c50-4e37-857e-93c0f62dfdd1")
 		(at 134.925 102.375 180)
@@ -20649,7 +20649,7 @@
 				)
 			)
 		)
-		(path "/a81140b7-27a0-401d-832d-9da11d98394e")
+		(path "/619460c3-acb5-52da-8891-055748522533/39adb4ac-98f4-5b7e-8c6e-4e70dc8bba49")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20830,7 +20830,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "6b1aad24-6d71-4465-a507-21113d9952cb")
 		(at 159.2 103.4 180)
@@ -20892,7 +20892,7 @@
 				)
 			)
 		)
-		(path "/c0994978-80ab-4734-8399-c1141c256fa5")
+		(path "/619460c3-acb5-52da-8891-055748522533/7ea6a67d-dffb-54fc-bf77-3bd77204a09c")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -20977,7 +20977,7 @@
 			)
 		)
 	)
-	(footprint "MountingHole_3.2mm_M3"
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "6bc79f36-eb3d-4a4c-9987-b7612fab050d")
 		(at 122.8 122.5)
@@ -21084,7 +21084,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "6d0e3c31-d626-476a-88d6-55ba11e08a0f")
 		(at 39.7 93.5 180)
@@ -21146,7 +21146,7 @@
 				)
 			)
 		)
-		(path "/2cc9d959-c2dd-4977-8032-77f7fe780ab2")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/290a83f9-1419-5e87-aa41-e15bfc07ec39")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -21231,7 +21231,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D10.0mm_P5.00mm"
+	(footprint "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
 		(layer "F.Cu")
 		(uuid "6e035a61-1c2e-4042-ab15-eead580a4428")
 		(at 158.8 29)
@@ -21293,7 +21293,7 @@
 				)
 			)
 		)
-		(path "/e7f003f3-8691-4171-8cb8-991413695b85")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/da91acd5-554c-5541-b4a1-d05a4134a7eb")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23312,7 +23312,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "6fb18e46-d49c-4dce-8dc8-1d49b29da242")
 		(at 66.099999 99.9)
@@ -23374,7 +23374,7 @@
 				)
 			)
 		)
-		(path "/de8460e0-619f-4e4c-b67c-697f0366f4f3")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/823785ae-9751-522e-b2b6-cf91cb5b5555")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23459,7 +23459,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "70e636ca-0ab3-4cd9-ad2f-b499e4c48a50")
 		(at 110.7 75.05)
@@ -23521,7 +23521,7 @@
 				)
 			)
 		)
-		(path "/6f652432-88a2-4e7e-9b64-8b5b5926063d")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/4fc8d843-3423-5011-b530-fb71ebcce9cb")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23606,7 +23606,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "717b423f-ca66-4c20-b926-3b76e363f0eb")
 		(at 125.325 45.675)
@@ -23668,7 +23668,7 @@
 				)
 			)
 		)
-		(path "/b7af491f-7a6c-40f1-a2eb-460cacf42122")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/953e9256-f65d-50bf-9e1f-aacd83043671")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23753,7 +23753,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "72036f00-7e38-4176-9092-9e18ec32ed78")
 		(at 96 75.05)
@@ -23815,7 +23815,7 @@
 				)
 			)
 		)
-		(path "/09fe789e-adbe-494d-b8e5-bc5038cdaf27")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/4b8e2c16-6741-5b5b-a2c5-0e602fb6dad1")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -23900,7 +23900,7 @@
 			)
 		)
 	)
-	(footprint "TO-263-5_TabPin3"
+	(footprint "Package_TO_SOT_SMD:TO-263-5_TabPin3"
 		(layer "F.Cu")
 		(uuid "721f7ef2-987c-4c82-b04d-b58ce4af245a")
 		(at 204.05 65.4)
@@ -23962,7 +23962,7 @@
 				)
 			)
 		)
-		(path "/276aa2e8-62ae-4d89-a0bc-4eef307da914")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/bed89c24-e229-5fa0-96f4-0c9cc9cf88d1")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -24320,7 +24320,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7286bc3d-4c90-4386-8771-f48351c4ecb8")
 		(at 76.325 56.5)
@@ -24382,7 +24382,7 @@
 				)
 			)
 		)
-		(path "/ccf1eafb-e06b-49eb-84ef-eb8e389eaaed")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/654b0eb3-ce20-5fff-a280-5602864b2a6f")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -24467,7 +24467,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "72886dcd-3045-4d2a-ba63-109efd11006d")
 		(at 70.375 74.675)
@@ -24530,7 +24530,7 @@
 				)
 			)
 		)
-		(path "/3ccbb6b5-43ef-45ed-b387-31d59c71eb6c")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/f365c386-207f-5667-bc6a-857985cd56fc")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -24761,7 +24761,7 @@
 			)
 		)
 	)
-	(footprint "C_0603_1608Metric"
+	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "731e3b8a-f999-4acb-8e38-d1c902e5fbe9")
 		(at 141 101.3 180)
@@ -24823,7 +24823,7 @@
 				)
 			)
 		)
-		(path "/02741f07-2125-4ab7-a20b-70dbf4bc43e1")
+		(path "/619460c3-acb5-52da-8891-055748522533/a9f40e93-ec2d-5bf1-8d71-331ae88bbcac")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -24908,7 +24908,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "753e3c3b-c49f-45b5-a182-6ae5ed293a91")
 		(at 91.1 78.55)
@@ -24970,7 +24970,7 @@
 				)
 			)
 		)
-		(path "/986ecb9c-f95a-4efb-89c9-f874e33fdae1")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/3b349f3f-c12a-55dd-9702-a5c996a7b8a1")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -25055,7 +25055,7 @@
 			)
 		)
 	)
-	(footprint "C_1210_3225Metric"
+	(footprint "Capacitor_SMD:C_1210_3225Metric"
 		(layer "F.Cu")
 		(uuid "76845d23-2b87-457a-9f39-c28346945bc3")
 		(at 36.9 108.3)
@@ -25117,7 +25117,7 @@
 				)
 			)
 		)
-		(path "/5185f269-25fb-4dcc-9d58-135c590dc683")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/3de17a70-36b6-55b8-bdbf-386582f927ef")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -25202,7 +25202,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "76fd4575-62ce-4247-962d-8e22be148f77")
 		(at 131.525 52.5 180)
@@ -25264,7 +25264,7 @@
 				)
 			)
 		)
-		(path "/051bf4ed-8bd1-4145-9170-d4ce0b58a628")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/a371b4e4-a3f9-5893-a9f0-0ad9e5599824")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -25349,7 +25349,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "77c376c6-41b9-4886-8526-a99391fe28b6")
 		(at 96.719698 31.775)
@@ -25411,7 +25411,7 @@
 				)
 			)
 		)
-		(path "/72fa6f2c-ee06-4edf-81cc-fb97941cfa31")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/8c3fd0d2-3ce3-5f59-a909-b6e6f4c4543b")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27080,7 +27080,7 @@
 			)
 		)
 	)
-	(footprint "Fuseholder_Blade_Mini_Keystone_3568"
+	(footprint "Fuse:Fuseholder_Blade_Mini_Keystone_3568"
 		(layer "F.Cu")
 		(uuid "78b4ff13-514a-4352-a185-283d1099cd0e")
 		(at 64.5 91.3 180)
@@ -27135,7 +27135,7 @@
 				)
 			)
 		)
-		(path "/668eeb43-6806-43fb-a37a-8066ab33adc1")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/18f02389-8915-5e82-8900-82a73cdb89d6")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27359,7 +27359,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "79a1edaf-e1a8-4590-abf6-d21a5c24ed59")
 		(at 105.625 45.705)
@@ -27421,7 +27421,7 @@
 				)
 			)
 		)
-		(path "/36bd74f8-2ad2-4203-bed4-d5bc098dc09e")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/67d63b2d-fb6a-5741-a48c-d46fd9d4a4bd")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27506,7 +27506,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7c399495-e331-4e76-a66c-db091d2b677e")
 		(at 169.1 99.9)
@@ -27568,7 +27568,7 @@
 				)
 			)
 		)
-		(path "/89348ec3-c717-4ae7-a627-534379ca275f")
+		(path "/619460c3-acb5-52da-8891-055748522533/0a5457d2-6246-539c-b872-1a46a6b14f84")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27653,7 +27653,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7d5a4310-0933-42c5-8895-25d04b03fb3f")
 		(at 85.525 56.5)
@@ -27715,7 +27715,7 @@
 				)
 			)
 		)
-		(path "/d29861ad-189d-4876-aa7d-8de2d1cfadea")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/f6e73057-264d-5d88-855f-8e469de9afbd")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27800,7 +27800,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7d5c4e7d-354f-49a4-8e73-265c7ebe31db")
 		(at 112.65 99.9)
@@ -27862,7 +27862,7 @@
 				)
 			)
 		)
-		(path "/cd1f3d7c-f2c2-4e4c-8cd1-05e9d055a7fc")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/9c9eba97-c598-5a4b-9a59-71ab07b5bc38")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -27947,7 +27947,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7d66e925-d99b-42d8-a63c-69f65be5aded")
 		(at 95.725 45.705)
@@ -28009,7 +28009,7 @@
 				)
 			)
 		)
-		(path "/d417c1b3-bdc3-45e3-a96a-60357ad53d44")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/4bacd070-bcf8-5148-b744-f09ffd3151e1")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28094,7 +28094,7 @@
 			)
 		)
 	)
-	(footprint "LED_0805_2012Metric"
+	(footprint "LED_SMD:LED_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7d9320e4-aa5e-44f0-9d93-c7e17033f52a")
 		(at 61.15 103.4)
@@ -28156,7 +28156,7 @@
 				)
 			)
 		)
-		(path "/d6e1d10e-a62b-4d94-9097-8eb852791033")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/0c5edaf4-feb3-573b-878d-244d29fa1a37")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28290,7 +28290,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7e0775d3-324b-487d-aa3b-ea0106df3054")
 		(at 76.325 52.5)
@@ -28352,7 +28352,7 @@
 				)
 			)
 		)
-		(path "/9a7f5b6e-6f17-4899-a82a-080f408087ed")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/2e19699f-ffc3-5846-ba38-6c14229cb312")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28437,7 +28437,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7eef1e08-4644-4193-a5d3-dcc1f75d6e7f")
 		(at 41.705 38.1)
@@ -28499,7 +28499,7 @@
 				)
 			)
 		)
-		(path "/0f5ede73-ae7d-4ebb-a2b9-e644255d351a")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/de5857d3-5c49-5e74-8a7e-edc532b3f378")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28584,7 +28584,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7f27d973-eb7d-42d0-8e86-a373915db4f1")
 		(at 71.725 56.5)
@@ -28646,7 +28646,7 @@
 				)
 			)
 		)
-		(path "/79771c6d-d8b4-4fb2-b679-fbe9a60140b9")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/e438f9d4-d24d-5b57-a4a5-4d995120805b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28731,7 +28731,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "7f5b3aa2-3df2-48d9-91a1-d68b48986ab1")
 		(at 80.925 56.5 180)
@@ -28793,7 +28793,7 @@
 				)
 			)
 		)
-		(path "/f4a26d17-dce2-455e-a405-5c215cf48911")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/01ea4f05-3a09-59d3-9afa-782c8ca73788")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -28878,7 +28878,7 @@
 			)
 		)
 	)
-	(footprint "Fuseholder_Blade_Mini_Keystone_3568"
+	(footprint "Fuse:Fuseholder_Blade_Mini_Keystone_3568"
 		(layer "F.Cu")
 		(uuid "80cecd0b-f03f-49c2-98ed-2d2c41130fa9")
 		(at 196.8 73.7)
@@ -28933,7 +28933,7 @@
 				)
 			)
 		)
-		(path "/4bbdaa6f-1d29-4e77-adee-b6a7f5a110a8")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/6853708a-592f-54ee-afef-cdf69d6d6068")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -29157,7 +29157,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "81539b6d-bd30-4b4f-8940-a299e35e40bf")
 		(at 56.2 99.9)
@@ -29219,7 +29219,7 @@
 				)
 			)
 		)
-		(path "/c65e7411-fe68-49ba-a58d-3106cf6924b9")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/44ee2d9a-0423-5c8e-9bf1-217fe984d11a")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -29304,7 +29304,7 @@
 			)
 		)
 	)
-	(footprint "MountingHole_3.2mm_M3"
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "82a72d32-2c74-4fc0-a9e7-d971e773efa8")
 		(at 123 23.5)
@@ -29411,7 +29411,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "83c0c203-f95c-47c2-b9a6-e0d22460f911")
 		(at 86.3 93.5 180)
@@ -29473,7 +29473,7 @@
 				)
 			)
 		)
-		(path "/58046fd7-2cfd-4f0d-a62d-9c6f35c4863f")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/5955ef59-8308-54bf-8dc1-2f99fa7776a2")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -29558,7 +29558,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "847cf64c-b14b-489e-ace6-7df58366f249")
 		(at 164.15 96.4)
@@ -29620,7 +29620,7 @@
 				)
 			)
 		)
-		(path "/90820c47-4864-4f36-9ccf-83fdb5894575")
+		(path "/619460c3-acb5-52da-8891-055748522533/ff2fccd8-cb20-574f-8c8b-318ffa696d91")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -29705,7 +29705,7 @@
 			)
 		)
 	)
-	(footprint "SOT-223-3_TabPin2"
+	(footprint "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 		(layer "F.Cu")
 		(uuid "85cb1a86-4e4e-4da4-ad77-cdff9e20a467")
 		(at 118.914396 31.2)
@@ -29759,7 +29759,7 @@
 				)
 			)
 		)
-		(path "/ff3ee8f8-574c-4b6d-9787-91d537e6dd55")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/511ba97d-4910-5b4b-b265-ab6f1592f5e5")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -29960,7 +29960,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "8640e2b8-5b34-4ef8-8402-d6e809f4842e")
 		(at 137.8 93.5 180)
@@ -30022,7 +30022,7 @@
 				)
 			)
 		)
-		(path "/1f36f3cd-6bc1-4c71-9ca0-5b4c5d80c307")
+		(path "/619460c3-acb5-52da-8891-055748522533/bcb5a22a-cac3-52e7-8367-af0c18a4daa6")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -30107,7 +30107,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "864b9617-0993-469a-8b40-6c449c6ed7d3")
 		(at 213.599999 65.4)
@@ -30169,7 +30169,7 @@
 				)
 			)
 		)
-		(path "/5cba3eaf-9a55-43ae-a6a9-927e8f9df101")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/242910d2-8b38-55f0-b4d1-cb0a69a565fd")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -31838,7 +31838,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "871aa518-8ceb-45f5-8e7e-068c7c5f22c6")
 		(at 211 97.62 180)
@@ -31900,7 +31900,7 @@
 				)
 			)
 		)
-		(path "/d976a40c-528d-4379-a8fc-a1377e58d5b3")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/686eb118-3bce-5181-a06d-55d40f4550f2")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -31985,7 +31985,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "875b7ce2-f1f5-47ee-913e-91672a1a3491")
 		(at 192.9 106.12 -90)
@@ -32047,7 +32047,7 @@
 				)
 			)
 		)
-		(path "/d9687dcc-7771-40fb-8e96-850784ba01e9")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/ada54895-5a75-5c2e-89a9-4ef5c50a70c0")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -32132,7 +32132,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "88f5ac83-8aec-4dea-a0c5-cc0e5a3ac392")
 		(at 132.9 93.5 180)
@@ -32194,7 +32194,7 @@
 				)
 			)
 		)
-		(path "/d2999b3f-3231-40ad-879c-fe4d6a9a9982")
+		(path "/619460c3-acb5-52da-8891-055748522533/ff8a5244-3f46-520c-a014-061a6cdd987d")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -32279,7 +32279,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "89e32891-c11c-4557-a634-f690a97115e4")
 		(at 113.125 56.5)
@@ -32341,7 +32341,7 @@
 				)
 			)
 		)
-		(path "/3123c9a9-2317-4637-a82f-5e7be16a7904")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/cf7c8443-e02b-5b4e-90b2-2dfd1b158551")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -32426,7 +32426,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "8a50c2e6-ad21-4dd9-9089-637c435645a5")
 		(at 113.125 52.5)
@@ -32488,7 +32488,7 @@
 				)
 			)
 		)
-		(path "/2515f01f-719b-4e60-9e9e-4671008fec88")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/95ab23f9-28e2-5725-a80f-5b2dd2703bdb")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -32573,7 +32573,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "8acc74f4-ddb5-4956-8253-c3f69165908b")
 		(at 175.85 44.7)
@@ -32635,7 +32635,7 @@
 				)
 			)
 		)
-		(path "/63484079-396e-459e-af89-d89bc7a3e97b")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/1adeb865-3da8-598d-9212-0c332b7053bb")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -34304,7 +34304,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "8d55449e-29d9-4509-a785-cb063f152afa")
 		(at 120.5 75.05)
@@ -34366,7 +34366,7 @@
 				)
 			)
 		)
-		(path "/aad67706-0486-4c50-b84e-c11d363fdb94")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/1d6c97ed-0bbb-51ee-8318-a718e3ae40a5")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -34451,7 +34451,7 @@
 			)
 		)
 	)
-	(footprint "NetTie-2_SMD_Pad2.0mm"
+	(footprint "NetTie:NetTie-2_SMD_Pad2.0mm"
 		(layer "F.Cu")
 		(uuid "91c08c45-beda-45b6-91e2-6b3cfa3780e7")
 		(at 137.9 116.2 90)
@@ -34507,7 +34507,7 @@
 				)
 			)
 		)
-		(path "/e0b2b949-ca22-4d40-bba2-3b4425cf2b91")
+		(path "/619460c3-acb5-52da-8891-055748522533/df7fe3b7-3fb7-5250-b81e-3c0f13b54969")
 		(attr exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
 		(net_tie_pad_groups "1, 2")
 		(duplicate_pad_numbers_are_jumpers no)
@@ -34539,7 +34539,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "92d9d9d5-c0b5-4eb0-a064-1d75ca162f3f")
 		(at 169.1 96.4 180)
@@ -34601,7 +34601,7 @@
 				)
 			)
 		)
-		(path "/7d033f22-c327-43d1-863a-c50016eaae6d")
+		(path "/619460c3-acb5-52da-8891-055748522533/06f13a12-79bb-556f-8442-d24893d03400")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -34686,7 +34686,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "937e0c95-4005-4ca5-bf47-aa43ed753f26")
 		(at 117.725 52.5)
@@ -34748,7 +34748,7 @@
 				)
 			)
 		)
-		(path "/fecfa7c1-27d6-4cb7-b497-ee251203076e")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/2ca03b24-6a31-5fc1-8e18-10627a6aee47")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -34833,7 +34833,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "93ab5aaa-61b3-4d4e-ba91-6b2eced2f1dc")
 		(at 134.4 114.2)
@@ -34895,7 +34895,7 @@
 				)
 			)
 		)
-		(path "/b35ced38-54d4-4756-84e6-fc88c619d69a")
+		(path "/619460c3-acb5-52da-8891-055748522533/9fcf73f4-0218-50a7-ad1d-fa4407e7a695")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -36565,7 +36565,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "9448ff15-7a55-46d6-ab15-4143610e787d")
 		(at 107.7 96.4)
@@ -36627,7 +36627,7 @@
 				)
 			)
 		)
-		(path "/080c30e1-1606-474d-bcdb-8889f677b19b")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/d9e30d86-6e9c-525f-81ac-b52cea98c8d8")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -36712,7 +36712,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "94cd8370-b49b-441a-8a86-8bbb94e1c197")
 		(at 105.8 75.05)
@@ -36774,7 +36774,7 @@
 				)
 			)
 		)
-		(path "/b3fa3770-a32b-454c-81ae-335864c4316f")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/daa44d7e-b5fa-58d6-bd70-4e99ed11390e")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -36859,7 +36859,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "95c0949f-5bff-4b66-ad53-86bf15141e63")
 		(at 103.925 52.5)
@@ -36921,7 +36921,7 @@
 				)
 			)
 		)
-		(path "/408acc55-8215-4ed7-a171-ef25d74a0bd1")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/19e1771b-21b4-5e5c-a5fb-20a093881e0b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -37006,7 +37006,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "964df3cb-669d-4e28-8368-5bc57cd5761a")
 		(at 61.15 99.9)
@@ -37068,7 +37068,7 @@
 				)
 			)
 		)
-		(path "/33a460c0-795a-4117-a6d8-716f952034df")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/df6ed9d2-bc2f-5cb2-8918-a0df2c82f709")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -37153,7 +37153,7 @@
 			)
 		)
 	)
-	(footprint "L_12x12mm_H8mm"
+	(footprint "Inductor_SMD:L_12x12mm_H8mm"
 		(layer "F.Cu")
 		(uuid "97570232-3da2-468c-8887-a2fc29c4429a")
 		(at 179.6 33.4 180)
@@ -37207,7 +37207,7 @@
 				)
 			)
 		)
-		(path "/90ef72b7-df27-44a7-9eca-3f008ca7ecc0")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/3871c2c3-eca7-5ac4-a9a3-0cf73c8c624d")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -37972,7 +37972,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "9805f25c-52e9-4c61-a85a-e07a0893bdd7")
 		(at 94.725 52.5)
@@ -38034,7 +38034,7 @@
 				)
 			)
 		)
-		(path "/6b2f1fa4-2150-440c-b0e2-84e7caee3c30")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/f6c0b858-ddd7-57e6-b2fa-1c38e22d794c")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38119,7 +38119,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "9a3c0972-4dcc-4b94-b06e-c040d2231e81")
 		(at 115.6 78.55)
@@ -38181,7 +38181,7 @@
 				)
 			)
 		)
-		(path "/92819d7b-924f-474a-a702-ae036a984854")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/2f039aa8-8d8d-5664-9522-47dbb31ff030")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38266,7 +38266,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "9a6592b9-8266-453f-8e33-c3e1f8ef278d")
 		(at 89.92 100.1 180)
@@ -38328,7 +38328,7 @@
 				)
 			)
 		)
-		(path "/fb7c7742-73d6-498e-a390-9b0f1288efce")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/ef2b5faf-705c-5efa-8530-d31206c475db")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38413,7 +38413,7 @@
 			)
 		)
 	)
-	(footprint "LED_D5.0mm-4_RGB_Wide_Pins"
+	(footprint "LED_THT:LED_D5.0mm-4_RGB_Wide_Pins"
 		(layer "F.Cu")
 		(uuid "9a7235a1-06a5-4a86-ac63-b81acddf8517")
 		(at 125.944396 30.775)
@@ -38467,7 +38467,7 @@
 				)
 			)
 		)
-		(path "/8ac704e4-ab31-420b-8451-4e10d6ab3a1e")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/e280e122-f601-5b54-b192-68c7eaf1c457")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38665,7 +38665,7 @@
 			)
 		)
 	)
-	(footprint "C_1210_3225Metric"
+	(footprint "Capacitor_SMD:C_1210_3225Metric"
 		(layer "F.Cu")
 		(uuid "9be59c98-b9c1-480b-b7cb-216894df45c2")
 		(at 196.399999 57.3 90)
@@ -38727,7 +38727,7 @@
 				)
 			)
 		)
-		(path "/993ca872-204c-4120-8825-9a2c3175b1a2")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/13da8c3c-b923-51d5-ba1f-95add79c50eb")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38812,7 +38812,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "9c9cf596-9f93-4306-a5b1-dc36bfb4454f")
 		(at 66.099999 96.4 180)
@@ -38874,7 +38874,7 @@
 				)
 			)
 		)
-		(path "/4c0d798c-6929-4d9d-b08f-3329e161cea7")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/7a48b1ef-cded-59bc-9638-7fdad55d9f41")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -38959,7 +38959,7 @@
 			)
 		)
 	)
-	(footprint "MountingHole_3.2mm_M3"
+	(footprint "MountingHole:MountingHole_3.2mm_M3"
 		(layer "F.Cu")
 		(uuid "9d71c635-8c6a-4361-b2a3-c2d8896ef343")
 		(at 226 122)
@@ -39066,7 +39066,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "D_DO-15_P10.16mm_Horizontal"
+	(footprint "Diode_THT:D_DO-15_P10.16mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "9eca67a9-9e06-46f0-952b-4a3dfe7bad8c")
 		(at 155 48.5)
@@ -39128,7 +39128,7 @@
 				)
 			)
 		)
-		(path "/ef0b4269-2827-416e-9a7c-72d10b255f5b")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/f570af60-4c98-59b3-94d9-f2b2c5109da3")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -39358,7 +39358,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "9f3eee4a-fd7b-4c04-a8e3-a6775f398d6f")
 		(at 215.25 90.62 180)
@@ -39420,7 +39420,7 @@
 				)
 			)
 		)
-		(path "/4cbc61ad-7c8c-4a1f-8fd9-5c6d4bbbe103")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/f3bf8833-1006-509a-9c87-258c1a5e944e")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -41089,7 +41089,7 @@
 			)
 		)
 	)
-	(footprint "SW_Push_1P1T_XKB_TS-1187A"
+	(footprint "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 		(layer "F.Cu")
 		(uuid "9f5e9c38-6538-4b9c-bbdc-d61152c7ebae")
 		(at 97.775 40.375)
@@ -41144,7 +41144,7 @@
 				)
 			)
 		)
-		(path "/f1257a9c-419d-494b-9b15-72691de8ad21")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/e86a58f6-539d-5460-bd99-88c4f308e399")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -41566,7 +41566,7 @@
 			)
 		)
 	)
-	(footprint "TSSOP-24_4.4x7.8mm_P0.65mm"
+	(footprint "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
 		(layer "F.Cu")
 		(uuid "a119f007-f0cf-489d-9be4-d898f768dd2e")
 		(at 128.199999 68)
@@ -41629,7 +41629,7 @@
 				)
 			)
 		)
-		(path "/e4d6110f-31af-4b63-b2d0-659c3f3ec230")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/c00b0420-88a7-5c9b-aecc-979280b15e6f")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -42006,7 +42006,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "a1813478-c72c-4455-a0a3-6779623003c4")
 		(at 110.575 45.705)
@@ -42068,7 +42068,7 @@
 				)
 			)
 		)
-		(path "/f0026ee4-fa2b-4614-931d-269f13a255c9")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/4746730f-3423-56b2-9bb2-b54b26f0e54b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -42153,7 +42153,7 @@
 			)
 		)
 	)
-	(footprint "Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm"
+	(footprint "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm"
 		(layer "F.Cu")
 		(uuid "a388cf05-45bb-410e-865c-6151502402c9")
 		(at 213.5 104.12 -90)
@@ -42207,7 +42207,7 @@
 				)
 			)
 		)
-		(path "/f8e2da02-8627-404e-be6e-acadba337e28")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/e32db9f4-9d6b-5f5f-bcac-de9eab7891b5")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -42431,7 +42431,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "a474f468-02ed-4373-b88a-0d840c31eefc")
 		(at 131.525 56.5)
@@ -42493,7 +42493,7 @@
 				)
 			)
 		)
-		(path "/41c71191-512c-4906-9e9b-ead5a48e70bf")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/d3a47e0f-e97d-5ef6-bd2a-98ce2a2fb17b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -42578,7 +42578,7 @@
 			)
 		)
 	)
-	(footprint "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "a55ee933-13af-4e42-98be-4a1a38ed11ab")
 		(at 210.92 117.73)
@@ -42641,7 +42641,7 @@
 				)
 			)
 		)
-		(path "/606c950b-24ba-4dd2-93fa-7bef59d39dd8")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/e2eeea13-7280-5997-a39e-d9cc114cbe4c")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -42932,7 +42932,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "a7ffa9fd-79d6-45c7-97a9-2bc3025e8f12")
 		(at 31.4 114.2)
@@ -42994,7 +42994,7 @@
 				)
 			)
 		)
-		(path "/710c3e3a-43fd-41b6-a588-a41a8e250a42")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/0698b07b-894a-56d5-a11e-72cf3818a596")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -44664,7 +44664,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "a8f1b829-6ed6-43e7-a005-b643dac81bc3")
 		(at 38.9 105.4 -90)
@@ -44726,7 +44726,7 @@
 				)
 			)
 		)
-		(path "/6df85b9b-ab7f-44ea-bb3f-752885d0cbbd")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/1abb70cd-52a8-5520-9834-6c8f06d38285")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -44811,7 +44811,7 @@
 			)
 		)
 	)
-	(footprint "IDC-Header_2x05_P2.54mm_Vertical"
+	(footprint "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "a9b8d70c-9c92-43f2-be00-5b477a98cd2b")
 		(at 26.74 33.625)
@@ -44874,7 +44874,7 @@
 				)
 			)
 		)
-		(path "/387470c1-539e-415b-9228-8726f2647446")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/da8d923a-4616-5dbb-8ded-1225a39c9be3")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -45261,7 +45261,7 @@
 			)
 		)
 	)
-	(footprint "C_1210_3225Metric"
+	(footprint "Capacitor_SMD:C_1210_3225Metric"
 		(layer "F.Cu")
 		(uuid "ab46f21b-f757-4489-8f85-707a1fcf4c36")
 		(at 139.9 108.3)
@@ -45323,7 +45323,7 @@
 				)
 			)
 		)
-		(path "/61cca771-7ca9-4db1-bf4e-5995d932692d")
+		(path "/619460c3-acb5-52da-8891-055748522533/bfdf0413-8ae5-5158-a173-43d987273217")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -45408,7 +45408,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "abe950a1-ce65-4fce-9042-144c3b5f0435")
 		(at 100.9 75.05)
@@ -45470,7 +45470,7 @@
 				)
 			)
 		)
-		(path "/98fbc2da-ea52-45aa-bca4-b15866bd3a36")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/e4043366-f8df-5fea-b4da-3bd744964c9c")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -45555,7 +45555,7 @@
 			)
 		)
 	)
-	(footprint "JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+	(footprint "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
 		(layer "F.Cu")
 		(uuid "aca18e9b-266a-438e-acec-042831b6a670")
 		(at 110.175 66.375)
@@ -45618,7 +45618,7 @@
 				)
 			)
 		)
-		(path "/7851f338-ad56-4fb6-a6c5-8fda8fc4242b")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/2969fb42-8491-5122-bc5a-82ce7c137065")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -45831,7 +45831,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "ad8da94f-8dca-433d-95df-0a949f04b4fb")
 		(at 125.07 38.555)
@@ -45893,7 +45893,7 @@
 				)
 			)
 		)
-		(path "/2035beb9-3183-4ce8-852c-942b7d1d5b69")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/7d73cd54-b5c3-5600-82d2-3e00f246e174")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -45978,7 +45978,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "adb31e39-ad5a-4704-9579-368b1c778c05")
 		(at 112.65 96.4)
@@ -46040,7 +46040,7 @@
 				)
 			)
 		)
-		(path "/d4846051-783e-4fee-b9a2-d5569200867f")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/c52ca2b7-0ddc-5bba-9a8a-f47e1f7d4808")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -46125,7 +46125,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "adfee55b-64a2-4f66-9db3-ff741df52d07")
 		(at 81.4 93.5 180)
@@ -46187,7 +46187,7 @@
 				)
 			)
 		)
-		(path "/5a9dcf47-bf86-4602-a558-ea98d302f29c")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/d9eca086-ab9f-57d4-9eb2-e8ec61012316")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -46272,7 +46272,7 @@
 			)
 		)
 	)
-	(footprint "D_SOD-123"
+	(footprint "Diode_SMD:D_SOD-123"
 		(layer "F.Cu")
 		(uuid "af900e5e-992a-457c-b23f-4ec3a5b4fef5")
 		(at 114.52 38.725)
@@ -46326,7 +46326,7 @@
 				)
 			)
 		)
-		(path "/d3d0981e-081e-4703-8cae-10bb58c15753")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/18bdf73a-5f08-5691-b688-3e10368dab90")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -46549,7 +46549,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "b0523d11-aee1-47b3-a03e-2385f48c11e8")
 		(at 25 93.5 180)
@@ -46611,7 +46611,7 @@
 				)
 			)
 		)
-		(path "/9c19c3b1-9777-4c8a-af9e-e7ba8fe50455")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/8f697858-736b-571f-b2aa-65a12090ae0b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -46696,7 +46696,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "b1d26e41-07ae-4728-be36-bef776f4f0d5")
 		(at 71.725 52.5)
@@ -46758,7 +46758,7 @@
 				)
 			)
 		)
-		(path "/1df6c021-11e0-4650-94eb-06f9d51e1c6f")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/8d4c2477-2f97-5a00-85c0-fdd897613e72")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -46843,7 +46843,7 @@
 			)
 		)
 	)
-	(footprint "D_SMC"
+	(footprint "Diode_SMD:D_SMC"
 		(layer "F.Cu")
 		(uuid "b3624fee-2820-4923-be0f-26b0e3b49563")
 		(at 190.2 66.3 -90)
@@ -46897,7 +46897,7 @@
 				)
 			)
 		)
-		(path "/beb27eb6-c14a-423a-86d3-9ec4fcabe647")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/b14fbd64-729a-55ab-b32c-a9a306aec7ce")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -47110,7 +47110,7 @@
 			)
 		)
 	)
-	(footprint "C_0603_1608Metric"
+	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "b37c0945-6c4b-4114-8f16-fa7101289072")
 		(at 89.5 101.3 180)
@@ -47172,7 +47172,7 @@
 				)
 			)
 		)
-		(path "/fb93a390-6604-4d34-aed2-3e5d76fdc92c")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/84338a45-0c87-57d7-8375-91db3c9d3c8b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -47257,7 +47257,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "b4d3e41b-c84f-4b24-8eda-8c1b5fd94372")
 		(at 140.45 104.92)
@@ -47319,7 +47319,7 @@
 				)
 			)
 		)
-		(path "/03f5b40f-77aa-494c-a967-14eecaaf03d9")
+		(path "/619460c3-acb5-52da-8891-055748522533/5e0ed318-d86a-5d6a-891d-6205cccd9562")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -47404,7 +47404,7 @@
 			)
 		)
 	)
-	(footprint "Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm"
+	(footprint "Package_SO:Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm"
 		(layer "F.Cu")
 		(uuid "b518a774-388d-4d2e-ba8a-69eccc357d40")
 		(at 197.5 104.12 -90)
@@ -47458,7 +47458,7 @@
 				)
 			)
 		)
-		(path "/10a5408c-ba7e-46db-992d-1bc87c4b331c")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/b723c6e4-9e7e-5913-9634-5a1503b6b548")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -47682,7 +47682,7 @@
 			)
 		)
 	)
-	(footprint "HTSSOP-24-1EP_4.4x7.8mm_P0.65mm_EP3.4x7.8mm_Mask2.4x4.68mm_ThermalVias"
+	(footprint "Package_SO:HTSSOP-24-1EP_4.4x7.8mm_P0.65mm_EP3.4x7.8mm_Mask2.4x4.68mm_ThermalVias"
 		(layer "F.Cu")
 		(uuid "b5ddf3a9-f1d1-4d87-93f2-14ef19ac75ce")
 		(at 95 102.7)
@@ -47744,7 +47744,7 @@
 				)
 			)
 		)
-		(path "/fd56d38d-22c3-4123-b8dc-14446ce1e8f1")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/c3055524-7c5a-5f8a-abaf-ea9d3fd35e52")
 		(zone_connect 2)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -48366,7 +48366,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "b76338dc-c3c6-4758-9c37-5cf023b9d9bc")
 		(at 66.099999 106.9)
@@ -48428,7 +48428,7 @@
 				)
 			)
 		)
-		(path "/25805a6c-caf8-420b-9d2d-bd901103fd12")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/9023a871-9d6a-5bf0-b91a-7b92562e21a8")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -48513,7 +48513,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "bad3f6ec-41b3-41f1-8fa5-328f5ad44e06")
 		(at 159.2 99.9)
@@ -48575,7 +48575,7 @@
 				)
 			)
 		)
-		(path "/a1557129-523f-4046-8a61-c9cd76f8cb6e")
+		(path "/619460c3-acb5-52da-8891-055748522533/714f0bb3-4a52-5a11-bdbe-c1e80632cba8")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -48660,7 +48660,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "bb9cb441-e91f-4d8e-a1ec-16286b91eaca")
 		(at 56.2 106.9)
@@ -48722,7 +48722,7 @@
 				)
 			)
 		)
-		(path "/8cb43dea-12a0-4986-b1c6-2bcb409d33c2")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/fb55c0ae-f9d0-5532-ab3c-8231c0a9e411")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -48807,7 +48807,7 @@
 			)
 		)
 	)
-	(footprint "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "bcd6bbef-134c-4643-b870-cab726d3ef32")
 		(at 27.39 53.975 -90)
@@ -48870,7 +48870,7 @@
 				)
 			)
 		)
-		(path "/dd0f8034-86c0-4af8-9770-2872bf6a29db")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/96708603-cb75-53b3-bc70-131b6d70f4a9")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -49161,7 +49161,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "bea047eb-ace1-4886-8ac5-18a56c9142c0")
 		(at 199.25 90.62 180)
@@ -49223,7 +49223,7 @@
 				)
 			)
 		)
-		(path "/f077d314-ddfe-4198-a29e-a7e877b85bfc")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/f9233b6b-5266-5224-8974-b3e9d25845e9")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -50892,7 +50892,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "bf1f6014-90a1-45b5-9cee-1c872027170f")
 		(at 108.525 56.5)
@@ -50954,7 +50954,7 @@
 				)
 			)
 		)
-		(path "/ecc81cbb-106c-4feb-a7e1-ea81c99b80c3")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/73dc3b7d-7a6c-5119-94ea-7780f40086bb")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -51039,7 +51039,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "c0a7da68-6861-4e09-8431-98431fe9eb93")
 		(at 61.15 96.4)
@@ -51101,7 +51101,7 @@
 				)
 			)
 		)
-		(path "/0fc1cc6f-0b8d-41c1-ab47-efd75f10d2fb")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/604a7956-a9b3-59af-9487-06ab90cb3181")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -51186,7 +51186,7 @@
 			)
 		)
 	)
-	(footprint "D_SMA"
+	(footprint "Diode_SMD:D_SMA"
 		(layer "F.Cu")
 		(uuid "c3b47819-b0ad-4400-b6ea-8e32d2222562")
 		(at 49.22 33.775)
@@ -51240,7 +51240,7 @@
 				)
 			)
 		)
-		(path "/b902f6f2-71b3-4a3a-b899-5737f4fccadc")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/c060758f-a499-5bf3-8476-5bd4c59618cb")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -51453,7 +51453,7 @@
 			)
 		)
 	)
-	(footprint "D_SMC"
+	(footprint "Diode_SMD:D_SMC"
 		(layer "F.Cu")
 		(uuid "c58165b7-c991-4e54-bff6-fb91be8c1414")
 		(at 190.25 35.3 -90)
@@ -51507,7 +51507,7 @@
 				)
 			)
 		)
-		(path "/9445c2de-f54b-4928-a27f-85a53306bdd6")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/fd9c14b0-7401-567f-82a1-376fce30e1a3")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -51720,7 +51720,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "c623b317-affa-4a56-8f74-929f22330552")
 		(at 117.6 96.4 180)
@@ -51782,7 +51782,7 @@
 				)
 			)
 		)
-		(path "/115a9aec-740c-403a-81fd-0dddf8bea491")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/6d1ab691-4d90-5edf-aa62-5195a49f8cef")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -51867,7 +51867,7 @@
 			)
 		)
 	)
-	(footprint "HTSSOP-24-1EP_4.4x7.8mm_P0.65mm_EP3.4x7.8mm_Mask2.4x4.68mm_ThermalVias"
+	(footprint "Package_SO:HTSSOP-24-1EP_4.4x7.8mm_P0.65mm_EP3.4x7.8mm_Mask2.4x4.68mm_ThermalVias"
 		(layer "F.Cu")
 		(uuid "c6f68dad-5e41-4fb7-99fc-dd592383e7fe")
 		(at 43.5 102.7)
@@ -51929,7 +51929,7 @@
 				)
 			)
 		)
-		(path "/7d0ecbc8-415f-4eab-9765-fb1772e113d9")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/9c2a2bfc-2fa2-5bfe-91ce-4cc413c48597")
 		(zone_connect 2)
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -52551,7 +52551,7 @@
 			)
 		)
 	)
-	(footprint "TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
+	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "c82322d6-cb43-4ec5-806c-e583ef97b092")
 		(at 92.065 117.735)
@@ -52614,7 +52614,7 @@
 				)
 			)
 		)
-		(path "/4b7ffb75-f508-4099-83e8-515c36edff94")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/446fed36-ec82-5fbd-8b25-baf20643fcad")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -52945,7 +52945,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "c85e19a2-9b96-4192-92a5-b38eab57c379")
 		(at 164.15 106.9)
@@ -53007,7 +53007,7 @@
 				)
 			)
 		)
-		(path "/0e5b776d-a7b3-48f0-a6e4-a06ecfce5ba0")
+		(path "/619460c3-acb5-52da-8891-055748522533/9fc819a7-471f-5be6-be6a-70400371b42b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -53092,7 +53092,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "c8fc4355-c26d-4dc5-88b1-67f8c164dc52")
 		(at 130.02 38.555)
@@ -53154,7 +53154,7 @@
 				)
 			)
 		)
-		(path "/1045a50a-573f-40e2-a66e-51a72d1c9721")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/da791637-a172-556a-9f67-424cde759428")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -53239,7 +53239,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "c9d01e3f-e0ac-464d-9f7c-165ee21145f5")
 		(at 117.6 99.9)
@@ -53301,7 +53301,7 @@
 				)
 			)
 		)
-		(path "/870d0bcf-612f-498f-80c6-8cea1b7e17df")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/f02367db-64d8-5444-b94f-c35425807007")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -53386,7 +53386,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "cf99601b-5a89-4463-aa7a-691671fda762")
 		(at 112.65 106.9)
@@ -53448,7 +53448,7 @@
 				)
 			)
 		)
-		(path "/32c388a1-8e00-434e-b9fd-2c1ff0995f33")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/ce69cb96-e01e-53dd-a71c-8d31b772d685")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -53533,7 +53533,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "cff4601d-cc5e-4941-9ed5-94d86984c392")
 		(at 90.4 105.4 -90)
@@ -53595,7 +53595,7 @@
 				)
 			)
 		)
-		(path "/7ec7cb5f-d22c-42c1-b37c-15c681356fef")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/719fcd51-5f2f-5d2a-b842-559af5915470")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -53680,7 +53680,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "d71521da-8aae-4e7f-862f-5101e0d54dd8")
 		(at 126.925 52.5)
@@ -53742,7 +53742,7 @@
 				)
 			)
 		)
-		(path "/32fc0353-1bae-4655-bf5d-1ea45886f3c3")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/091038de-6c94-5578-bfa0-e7dc17efe8c3")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -53827,7 +53827,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "d75d9ceb-7164-4c01-aeed-803ab522d0c0")
 		(at 192.9 102.12 -90)
@@ -53889,7 +53889,7 @@
 				)
 			)
 		)
-		(path "/d0144f36-7a56-45bb-8089-2542c8b67aa1")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/6c5f7eba-f3b7-5c02-8e0a-be66d1207643")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -53974,7 +53974,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "d7921f3e-2040-4ac5-9d96-2fe29d1d7c49")
 		(at 103.925 56.5)
@@ -54036,7 +54036,7 @@
 				)
 			)
 		)
-		(path "/c9ed6dd0-1230-4d15-b6e2-8e5557b22760")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/564b49c8-558f-5ba4-ae0a-0319d010979e")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -54121,7 +54121,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "d7b73e8f-f080-47ec-a0ef-29576aa3c710")
 		(at 142.7 93.5 180)
@@ -54183,7 +54183,7 @@
 				)
 			)
 		)
-		(path "/dd8e74c1-5ebe-4996-9e0f-fd613b1db34e")
+		(path "/619460c3-acb5-52da-8891-055748522533/a493f728-e94d-5da9-8b6b-ab5f2dd742af")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -54268,7 +54268,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "da236449-5a03-45d8-b91d-de2aa924440b")
 		(at 88.95 104.92)
@@ -54330,7 +54330,7 @@
 				)
 			)
 		)
-		(path "/57fa4c55-30c0-408e-9d48-2a0d5eddbb3b")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/dcefd3ca-b868-5f8d-9435-6ea86d011b10")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -54415,7 +54415,7 @@
 			)
 		)
 	)
-	(footprint "R_2512_6332Metric"
+	(footprint "Resistor_SMD:R_2512_6332Metric"
 		(layer "F.Cu")
 		(uuid "da52210c-1807-4fc0-a565-43fa6a56a535")
 		(at 137.8 89.6 180)
@@ -54477,7 +54477,7 @@
 				)
 			)
 		)
-		(path "/6282461e-676c-4eb8-b2b0-8b5c61908608")
+		(path "/619460c3-acb5-52da-8891-055748522533/8e67cfc9-a4cd-565c-a31c-5bec3ab6a8f8")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -54562,7 +54562,7 @@
 			)
 		)
 	)
-	(footprint "PinHeader_1x04_P2.54mm_Vertical"
+	(footprint "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical"
 		(layer "F.Cu")
 		(uuid "dac7bb7e-e303-4322-9d0b-29c0c7d43d28")
 		(at 54.6 26.3 90)
@@ -54625,7 +54625,7 @@
 				)
 			)
 		)
-		(path "/17177f21-e4b8-4a94-8c4b-9ffb57d3877c")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/6e4093f6-4cf0-5d20-85f2-09eef1636395")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -54809,7 +54809,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "dbaeaf1b-6535-4611-bafa-f225ae2dae46")
 		(at 55.949999 32.975)
@@ -54871,7 +54871,7 @@
 				)
 			)
 		)
-		(path "/77787540-bc1f-4151-9817-ec92d4d4e805")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/da0eec50-0bb4-59c1-bc83-a0665c9bfa85")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -54956,7 +54956,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "dc2f8d70-4457-4ffd-bcb9-fb16f8aaf7e9")
 		(at 94.725 56.5)
@@ -55018,7 +55018,7 @@
 				)
 			)
 		)
-		(path "/665eecd1-ce66-4af3-9928-438159dc5bba")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/9e712341-5c43-5899-8d90-1eb38be3c30f")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -55103,7 +55103,7 @@
 			)
 		)
 	)
-	(footprint "SW_Push_1P1T_XKB_TS-1187A"
+	(footprint "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"
 		(layer "F.Cu")
 		(uuid "dcfcf38c-62c7-4805-9c49-42f1b94b2404")
 		(at 106.824999 40.375)
@@ -55158,7 +55158,7 @@
 				)
 			)
 		)
-		(path "/468ce5f7-5f7f-4542-a407-fd096530a962")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/b05e2aff-812e-5520-b914-42fd1b52a118")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -55580,7 +55580,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "dd05294b-0fe3-415c-a07b-56e7a74da90f")
 		(at 90.125 56.5)
@@ -55642,7 +55642,7 @@
 				)
 			)
 		)
-		(path "/595828ef-8c8c-41bb-bb13-5a45091b485b")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/ec899168-448c-551b-bbd1-16f7728f9213")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -55727,7 +55727,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "e0951897-8d95-4857-997e-887286e7bd2e")
 		(at 106.964396 31.775)
@@ -55789,7 +55789,7 @@
 				)
 			)
 		)
-		(path "/9f248e15-df7f-42ed-a78c-e56e8196333a")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/1ad84bd7-46ae-5e14-99fc-b888fa8a9d83")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -57458,7 +57458,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "e0fcfc05-70a5-4002-8e36-2430e11bc6ef")
 		(at 159.2 106.9)
@@ -57520,7 +57520,7 @@
 				)
 			)
 		)
-		(path "/7019e540-cabb-4966-8563-43e78e3aa628")
+		(path "/619460c3-acb5-52da-8891-055748522533/9038dca3-9b70-572b-8bf8-56a73d8e3e41")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -57605,7 +57605,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "e16987bb-e5fd-4c1d-af99-e65a269cf910")
 		(at 141.9 105.4 -90)
@@ -57667,7 +57667,7 @@
 				)
 			)
 		)
-		(path "/5938d4e2-ce95-440b-88c4-a304d309ae70")
+		(path "/619460c3-acb5-52da-8891-055748522533/5b7317b5-22bd-548c-9462-4bd5d38c86ac")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -57752,7 +57752,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "e2f23522-655b-44ab-8e24-5919c8c34d1e")
 		(at 101 103.7)
@@ -57814,7 +57814,7 @@
 				)
 			)
 		)
-		(path "/e3fd8537-19bb-457f-a2a8-b100f9d0bb4d")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/b5181c4a-0300-5b1b-aa25-e32649e0ee4a")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -57899,7 +57899,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "e3e2c076-0af8-41cc-a385-4c36df1d4cf7")
 		(at 99.325 56.5)
@@ -57961,7 +57961,7 @@
 				)
 			)
 		)
-		(path "/f44da250-5106-4a81-863e-d6bb5f503191")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/c5203542-e7e2-5fae-b51a-514fb10fab57")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -58046,7 +58046,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "e68ea6e6-5f55-48af-a52c-0111a5cb7977")
 		(at 107.7 106.9)
@@ -58108,7 +58108,7 @@
 				)
 			)
 		)
-		(path "/2f9f13eb-1b70-45c9-b194-5da8f8a7387d")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/3592e26d-0aee-5ced-8602-dd3f63277ec3")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -58193,7 +58193,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "e6a80f06-b338-4e24-bf1f-58be6eb0d4a6")
 		(at 208.9 102.12 -90)
@@ -58255,7 +58255,7 @@
 				)
 			)
 		)
-		(path "/62693622-6731-4646-a5e1-9e40b3c8a80b")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/9ed98716-9e21-578e-bb7d-3946e422804f")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -58340,7 +58340,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "e8118f09-1a42-45e7-8394-ce7ac075ed88")
 		(at 38.42 100.1 180)
@@ -58402,7 +58402,7 @@
 				)
 			)
 		)
-		(path "/eca5786a-9d1a-4dff-95cf-22154db0b219")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/f8e19822-f7d2-52ef-a660-28a30af821ac")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -58487,7 +58487,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "e9d76998-87bb-4ad4-a6ee-59062271f6ce")
 		(at 115.505 45.675)
@@ -58549,7 +58549,7 @@
 				)
 			)
 		)
-		(path "/947d76eb-a05e-4722-aa74-183ed461ec91")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/edd0f358-5c9c-5725-91b1-7425e37c8b50")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -58634,7 +58634,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "eaa65cfa-9af5-4c87-afaa-cde648ce5ee8")
 		(at 107.7 99.9)
@@ -58696,7 +58696,7 @@
 				)
 			)
 		)
-		(path "/a8ff9cb8-0dfc-4a1a-9195-698bb1869f30")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/1476cad3-a129-5737-8e84-0b9b8e0d2cf7")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -58781,7 +58781,7 @@
 			)
 		)
 	)
-	(footprint "NetTie-2_SMD_Pad2.0mm"
+	(footprint "NetTie:NetTie-2_SMD_Pad2.0mm"
 		(layer "F.Cu")
 		(uuid "eba5c8fd-7e56-4b78-beb5-c96e8cf718cc")
 		(at 86.4 116.2 90)
@@ -58837,7 +58837,7 @@
 				)
 			)
 		)
-		(path "/2d85e512-b082-4bda-8a13-91c7a43a69d7")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/ee25fce5-082f-561f-88b9-bc9a4ecf5117")
 		(attr exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
 		(net_tie_pad_groups "1, 2")
 		(duplicate_pad_numbers_are_jumpers no)
@@ -58869,7 +58869,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SOT-23"
+	(footprint "Package_TO_SOT_SMD:SOT-23"
 		(layer "F.Cu")
 		(uuid "ed046360-13c0-49b2-aa45-f7905e2240c8")
 		(at 215.5 97.62 180)
@@ -58931,7 +58931,7 @@
 				)
 			)
 		)
-		(path "/dee5a03c-e62b-422a-a788-83d05cf6fb9e")
+		(path "/169eaae8-6e8e-56e8-98b2-6baab21f594a/5c422f08-e1c6-555e-8448-627066576fdf")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -59236,7 +59236,7 @@
 			)
 		)
 	)
-	(footprint "CP_Radial_D8.0mm_P3.50mm"
+	(footprint "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
 		(layer "F.Cu")
 		(uuid "f062cdb6-c09d-4353-a392-dc9848769c3e")
 		(at 82.9 114.2)
@@ -59298,7 +59298,7 @@
 				)
 			)
 		)
-		(path "/258f249d-1c07-49ac-bfd4-f07e37eba0e0")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/e75f8f4e-d833-5f06-a526-0c9ef3b89ba0")
 		(zone_connect 2)
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
@@ -60968,7 +60968,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "f0f754d3-d866-4ca1-bd8e-8873b02587ed")
 		(at 76.5 93.5 180)
@@ -61030,7 +61030,7 @@
 				)
 			)
 		)
-		(path "/2926576e-3b94-450c-a28e-bf6cf4aaecf4")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/d50e995d-2350-532e-8728-1f6e2b577933")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -61115,7 +61115,7 @@
 			)
 		)
 	)
-	(footprint "C_0603_1608Metric"
+	(footprint "Capacitor_SMD:C_0603_1608Metric"
 		(layer "F.Cu")
 		(uuid "f1d8f88f-349d-45f9-a569-b05dc1bcb732")
 		(at 38 101.3 180)
@@ -61177,7 +61177,7 @@
 				)
 			)
 		)
-		(path "/d551a958-8355-4242-a982-e7a62f7ed8b4")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/a51bbf11-e326-5a18-a791-ad9ac4341f53")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -61262,7 +61262,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "f2518fb8-f5b7-4293-bd34-d4edf0b1fd89")
 		(at 120.415 45.675)
@@ -61324,7 +61324,7 @@
 				)
 			)
 		)
-		(path "/44de23f1-63e9-4d76-bd41-7feb1af8bd75")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/88b5b23b-ceff-5298-9e54-fd9a807fd014")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -61409,7 +61409,7 @@
 			)
 		)
 	)
-	(footprint "R_2512_6332Metric"
+	(footprint "Resistor_SMD:R_2512_6332Metric"
 		(layer "F.Cu")
 		(uuid "f4d776c7-22ea-4391-bc5e-1daa86242961")
 		(at 86.3 89.6 180)
@@ -61471,7 +61471,7 @@
 				)
 			)
 		)
-		(path "/75a0b0b5-4c0b-4fca-9620-e62db878991c")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/55d50ab9-5a29-5198-a059-e0f5f0594211")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -61556,7 +61556,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "f5345699-9cd2-4e74-b18d-fd9eec6d194e")
 		(at 141.42 100.1 180)
@@ -61618,7 +61618,7 @@
 				)
 			)
 		)
-		(path "/32b677da-e8b9-4a12-9ef9-e2e5e4b4e801")
+		(path "/619460c3-acb5-52da-8891-055748522533/86035643-1af0-5d5c-8415-c5458b305833")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -61703,7 +61703,7 @@
 			)
 		)
 	)
-	(footprint "C_0402_1005Metric"
+	(footprint "Capacitor_SMD:C_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "f649d364-7461-4dd7-bc5d-b0eddedbe4db")
 		(at 89.92 103.025)
@@ -61765,7 +61765,7 @@
 				)
 			)
 		)
-		(path "/297b9df6-49f1-4654-bf7e-b7f99322c86c")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/86241786-8630-5341-acce-f3e8c71d854e")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -61850,7 +61850,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "f6af1023-2482-4b4e-96eb-365f340e6a02")
 		(at 120.12 38.555)
@@ -61912,7 +61912,7 @@
 				)
 			)
 		)
-		(path "/8daed8cf-05ac-44f4-8c37-32aa2b4e1a27")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/973a85f0-ac44-5294-9d4b-9a5e720ca43b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -61997,7 +61997,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "fadd701f-1c73-4c30-a97b-8a7fe058e825")
 		(at 46.614999 38.1)
@@ -62059,7 +62059,7 @@
 				)
 			)
 		)
-		(path "/9c5137a1-8571-4755-83c1-6a7666a78d77")
+		(path "/a2cf6bfa-6493-54b9-a15c-696dbbb22a32/c602d0a8-4c11-5eb8-b025-e989510d73e5")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -62144,7 +62144,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "fbbbab1a-2d22-4ffc-ab2c-eb6ff800ecc6")
 		(at 34.8 93.5 180)
@@ -62206,7 +62206,7 @@
 				)
 			)
 		)
-		(path "/a2136c16-0864-42b1-ab63-ab015ce04e2a")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/7c16ac86-c980-53fc-899f-a01f72ab3d0b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -62291,7 +62291,7 @@
 			)
 		)
 	)
-	(footprint "C_0805_2012Metric"
+	(footprint "Capacitor_SMD:C_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "fcb01715-a1ac-4e6e-8b6e-cdc5bdd1889f")
 		(at 49.5 103.7)
@@ -62353,7 +62353,7 @@
 				)
 			)
 		)
-		(path "/06189a56-9d4e-41d3-b25b-ba730508dc3d")
+		(path "/a5d99418-521f-5eec-bdb3-7c628189ccb9/7c561a1c-8b1d-597b-ab1f-e8c0414bfb21")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -62438,7 +62438,7 @@
 			)
 		)
 	)
-	(footprint "TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
+	(footprint "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"
 		(layer "F.Cu")
 		(uuid "fd36692a-1eb9-4e6e-ba2f-6632aaeff2c5")
 		(at 151.82 25.39 180)
@@ -62501,7 +62501,7 @@
 				)
 			)
 		)
-		(path "/8b7a72ad-0b34-4cfa-928e-7fbc15134dc5")
+		(path "/41107c51-2961-5ba3-b4a1-b63746fb2782/11851a46-2540-5339-8dec-935ee311f322")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -62792,7 +62792,7 @@
 			)
 		)
 	)
-	(footprint "L_Bourns_SRN6045TA"
+	(footprint "Inductor_SMD:L_Bourns_SRN6045TA"
 		(layer "F.Cu")
 		(uuid "fe2b36ce-d4d6-4c1f-9338-e37c657e4935")
 		(at 83.425 102.375 180)
@@ -62846,7 +62846,7 @@
 				)
 			)
 		)
-		(path "/135cd835-71db-4ad7-bc83-79463ba0c363")
+		(path "/714bd66c-8530-50ee-b93b-76da063e8fea/15237773-9ef2-5135-b639-34800477f9db")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -63027,7 +63027,7 @@
 			)
 		)
 	)
-	(footprint "R_0805_2012Metric"
+	(footprint "Resistor_SMD:R_0805_2012Metric"
 		(layer "F.Cu")
 		(uuid "ffcdb354-f566-4224-9efa-f0e5191aa17e")
 		(at 110.7 78.55)
@@ -63089,7 +63089,7 @@
 				)
 			)
 		)
-		(path "/373c4d61-549f-4113-8e85-fe4fcca0adb0")
+		(path "/35394994-20f1-5267-89f3-47c7e8ebb4a5/fb246bfd-7df3-540b-bc4a-bcc637bdf33d")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line

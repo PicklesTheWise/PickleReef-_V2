@@ -11,6 +11,7 @@ Pin maps come from docs/io-budget.md. Change that file and this one together.
 R1206 = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"  # 1/4 W through-hole
 C1206 = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"  # ceramic disc
 LED1206 = "LED_THT:LED_D3.0mm"
+R0204 = "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"  # mini 1/4 W
 R1W = "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal"
 SHUNT = "Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P20.32mm_Horizontal"
 CP10 = "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm"
@@ -39,9 +40,6 @@ MOV = "Varistor:RV_Disc_D12mm_W4.2mm_P7.5mm"
 X2CAP = "Capacitor_THT:C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4"
 RELAY = "Relay_THT:Relay_SPDT_Finder_40.31"
 MOUNT = "MountingHole:MountingHole_3.2mm_M3"
-DEVKIT = "picklereef:ESP32-S3-DevKitC-1"
-BUCK = "picklereef:Module_Buck_Mini560"
-HBRIDGE = "picklereef:Module_HBridge_DRV8871"
 SSR = "picklereef:SSR_Omron_G3MB-202P"
 
 
@@ -445,13 +443,17 @@ def mains():
     uln = [(i + 1, f"I{i + 1}", uln_in[i]) for i in range(8)] + [(9, "GND", "GND"), (10, "COM", "+12V")]
     uln += [(18 - i, f"O{i + 1}", uln_out[i]) for i in range(8)]
     P += [
-        conn("J1", "FROM CONTROLLER", IDC10, MAINS_RIBBON, "fixed", at=(4.5, 38), rot=0),
+        # J1 sits on the edge next to the case's divider wall (board y = 0), running front to back like the control
+        # board's J17 (rot 90: pin 1 at the front, pins counting rearwards, odd row away from the wall), so a plain
+        # straight ribbon (both sockets on the same face) arches over the wall without a twist.
+        # x = 5.6 puts it level with J17 in the case (the mains board's front edge sits 8 mm behind the control board's).
+        conn("J1", "FROM CONTROLLER", IDC10, MAINS_RIBBON, "fixed", at=(5.6, 18.7), rot=90),
         # ULN2803: sinks the coils and SSR inputs; COM to +12 V gives the relay coils their flyback clamp.
         # Its inputs have internal pull-downs, so an unplugged ribbon leaves everything off.
         ic("U5", "ULN2803A", "ULN2803", DIP.format(n=18), uln, "fixed", at=(4.5, 55.5), rot=0),
-        # 12 V for the coils and SSR inputs, from drive board J18. On the left edge (rot 270: wires from the left),
-        # +12 V at the top, next to K2's coil; GND below, towards the ribbon's GND pins.
-        conn("J7", "12V IN", TB.format(n=2), ["+12V", "GND"], "fixed", at=(5, 16), rot=270),
+        # 12 V for the coils and SSR inputs, from control board J18. On the divider-wall edge, wires entering from the
+        # wall like J18's (rot 180), as far back as the slot allows (J18 itself is level with the slot).
+        conn("J7", "12V IN", TB.format(n=2), ["+12V", "GND"], "fixed", at=(24.0, 5.5), rot=180),
     ]
     # No mains sense: the UPS on the same distribution reports mains loss.
     # Planar mains flow (no copper crossings): every channel is one row, switch -> fuse -> output terminal.
@@ -515,21 +517,43 @@ def mains():
         out("J3", "HEATER 1", "AC_H1_OUT", YF[3]),
         out("J4", "HEATER 2", "AC_H2_OUT", YF[4]),
     ]
+    # Channel indicators on the SELV strip, below the ULN: each LED sits across its coil / SSR input (anode via
+    # 4k7 to +12 V, cathode on the ULN output), so it lights when the channel is commanded (about 2 mA).
+    # The last row is the 12 V power LED. Rows clear K1's body (x >= 16.8 at y 85-98) and U1/U2 (x >= 18).
+    # R pad 1 (LED anode) at x = 7, pad 2 (+12 V) at 14.62, past the +12 V riser at x = 12.12.
+    ind = [("GP", "GP_N"), ("SKM", "SKIMMER_N"), ("MST", "HEAT_MASTER_N"), ("HT1", "HEAT_SSR1_N"),
+           ("HT2", "HEAT_SSR2_N"), ("12V", "GND")]
+    labels = []
+    for i, (lab, k) in enumerate(ind):
+        y = 103 + 6 * i
+        a = f"LED{i + 1}_A"
+        P += [LED(f"D{i + 1}", "LED 3mm green" if k == "GND" else "LED 3mm red", k, a, "fixed", at=(2.0, y)),
+              R(f"R{i + 1}", "4k7", a, "+12V", "fixed", fp=R0204, rot=0, at=(7.0, y))]
+        labels.append((f"R{i + 1}", "2", lab, 2.4, 0.0, 0.9))
     H = TC[-1] + 16
+    stubs = bus(S, fx, T, rows, YF)
     return dict(
         name="picklereef-mains", title="PickleReef V2 mains board (240 VAC)",
         size=(T + 14, H), parts=P,
-        slot=(S - 0.8, 4.0, S + 0.8, H - 4.0),  # x1, y1, x2, y2: 1.6 mm wide (1.5 mm end mill), tabs top and bottom
+        # Made by JLC/PCBWay: 2 layers, 2 oz copper, mask and silk. The routed slot is 1.6 mm wide.
+        jlc=True, layers=2, mains_classes=True, signal_track=0.4, signal_clearance=0.3, via=(0.9, 0.45),
+        slot=(S - 0.8, 4.0, S + 0.8, H - 4.0),  # x1, y1, x2, y2: 1.6 mm wide, uncut top and bottom
         gap=3.5,
+        slot_label_y=26,  # SELV / DANGER labels below J7 and J1 (which sit on the top edge)
         # top-right hole pulled in past J2, so the neutral lane behind the terminals keeps its 4 mm
         mounts=[(4, 4), (T - 11, 4), (4, H - 4), (T + 10, H - 4)],
         regions={
             "fixed": (0, 0, 0, 0),
         },
         power_nets=[],
+        pad_labels=labels,
+        # The solder side carries the 240 V copper too: warnings in the open lanes between the fuse rows.
+        bottom_silk=[("DANGER 240VAC", fx + 11, y, 2.0) for y in (29.5, 61.5, 125.5)] + [("SELV 12V", 10, 85, 1.5)],
         # The live bus is laid by hand: the autorouter keeps a flat 4 mm everywhere and will not use the lane
         # beside the slot, where the DRC allows 2.5 mm (the slot breaks the creepage path).
-        stubs=bus(S, fx, T, rows, YF),
+        # Every 240 V track is laid on both layers (same path, joined at the THT pads at each end): with 2 oz
+        # copper that is four times the copper of the old 1 oz single-sided board, for the 10 A input.
+        stubs=stubs + [s + ("F",) for s in stubs if s[0].startswith("AC_")],
     )
 
 def bus(S, fx, T, rows, yf):
@@ -571,18 +595,9 @@ def bus(S, fx, T, rows, yf):
         # each fuse straight into its terminal's L pin
         + [seg(n, M, (fx + 22.5, y), (T, y))[0] for n, y in
            (("AC_GP_OUT", yf[1]), ("AC_SK_OUT", yf[2]), ("AC_H1_OUT", yf[3]), ("AC_H2_OUT", yf[4]))]
-        # +12 V: J7 (left edge) -> K2 coil -> down the slot side -> U3, K1 coil, U1, U2 -> under U2 -> ULN COM
-        + seg("+12V", V, (5, 16), (9, 12), (16, 12), (16, k2 - 4), a1(k2))
+        # +12 V: K2 coil -> down the slot side -> U3, K1 coil, U1, U2 -> under U2 -> ULN COM (J7 to K2 is routed)
         + seg("+12V", V, a1(k2), (S - 2.54, k2 + 5.46), vcc(u3), (S - 2.54, k1 - 5), a1(k1),
               (S - 2.54, k1 + 5.46), vcc(u1), vcc(u2), (S - 2.54, u2 + 4), (12.12, u2 + 4), (12.12, 75.82))
-        # GND: J7 straight down the left edge into the ribbon's GND pins (the router can't reach J1 pin 1 past pin 2)
-        + seg("GND", 0.5, (5, 21.08), (4.5, 22.5), (4.5, 38.0))
-        # ribbon J1 -> ULN inputs, fanned down between the ULN's pin rows (J1 at (4.5, 38), U5 pin 1 at (4.5, 55.5))
-        + seg("GP_CMD", 0.5, (4.5, 48.16), (4.5, 55.5))
-        + seg("SKIMMER_CMD", 0.5, (7.04, 48.16), (6.2, 50.0), (6.2, 58.04), (4.5, 58.04))
-        + seg("HEAT_MASTER", 0.5, (7.04, 45.62), (8.75, 47.2), (8.75, 50.0), (7.2, 51.4), (7.2, 60.58), (4.5, 60.58))
-        + seg("HEAT_SSR1", 0.5, (7.04, 43.08), (9.75, 44.6), (9.75, 50.5), (8.2, 51.9), (8.2, 63.12), (4.5, 63.12))
-        + seg("HEAT_SSR2", 0.5, (7.04, 40.54), (10.75, 42.0), (10.75, 51.0), (9.2, 52.4), (9.2, 65.66), (4.5, 65.66))
     )
 
 

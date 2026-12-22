@@ -12,3 +12,13 @@ hardware/out/*.step
 # large vendor originals (9-11 MB each); the case model embeds what it uses
 hardware/case/models/GX12-* Plug.step
 hardware/case/models/GX16-4P v2.STEP
+
+# Freerouting jar (66 MB): download from github.com/freerouting/freerouting/releases (v2.6.0)
+hardware/tools/*.jar
+# autorouter work files (route.py rewrites them every run; the routed .kicad_pcb is the result)
+hardware/kicad/*/autoroute/
+# PCBWay upload bundle (pcbway_quote.py rewrites it each run)
+hardware/out/pcbway/
+# SolidCraft lock and autosave backup
+hardware/case/.~*.lock
+hardware/case/*.sc.bak

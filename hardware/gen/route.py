@@ -2,7 +2,10 @@
 
     "C:/Program Files/KiCad/10.0/bin/python.exe" hardware/gen/route.py <board-name> <freerouting.jar> [passes]
 
-Single-sided boards (mains): B.Cu is the milled copper. F.Cu is allowed but made expensive, so the
+Fabbed boards (JLC): the control board (4 layers, GND plane and pours) and the mains board (2 layers, no pours:
+both layers are real copper, vias are fine).
+
+Single-sided milled boards (none at present): B.Cu is the milled copper. F.Cu is allowed but made expensive, so the
 router only uses it when the bottom is blocked: every F.Cu track run is an insulated WIRE LINK fitted
 on the component side, with its two ends in the via holes (hardware/out/<board>-links.csv).
 
@@ -32,6 +35,7 @@ DOUBLE_SIDED = set()  # all three boards are single-sided (F.Cu runs are wire li
 # (Isolation milling leaves the copper anyway, so the pour also saves milling time.)
 GND_POUR = set()   # milled 2-layer boards that get GND pours (none at present)
 JLC = {"picklereef-control"}  # fabbed by JLCPCB: 4 layers (In1 = GND plane), vias, GND pours on the rest
+FAB2 = {"picklereef-mains"}    # fabbed 2-layer, no pours (240 V: nothing floating, nothing poured near the mains)
 
 
 def drop_net(text, net):
@@ -114,7 +118,7 @@ TOP_SOLDERABLE_RE = r"^DIP-\d+_W7\.62mm$"
 def costs(name):
     """(F.Cu trace cost, via cost). Single-sided: F.Cu is a wire link, keep it rare.
     Double-sided: F.Cu is real copper; a via is a hand-soldered rivet, so still discourage it."""
-    if name in JLC:
+    if name in JLC or name in FAB2:
         return 1.0, int(os.environ.get("PICKLE_VIA_COST", 30))
     return (1.0, 400) if name in DOUBLE_SIDED else (float(os.environ.get("PICKLE_TOP_COST", 30)), 250)
 
@@ -285,7 +289,7 @@ def main():
            f"--router.automatic_neckdown={'true' if name in JLC else 'false'}",
            # the optimizer stage got killed before writing the session; the JLC board skips it
            *(["--router.optimizer.enabled=false"] if name in JLC else []),
-           "--router.hole_to_hole_um=500" if name in JLC else "--router.hole_to_hole_um=800",
+           "--router.hole_to_hole_um=500" if name in JLC or name in FAB2 else "--router.hole_to_hole_um=800",
            "--router.autorouter.fallback_strategies=direct-first,fanout-retry,short-escape,open-escape,no-fanout",
            f"--router.copper_to_edge_clearance_um={3000 if 'mains' in name else (400 if name in JLC else 1000)}"]
     print(" ".join(cmd), flush=True)
@@ -302,7 +306,7 @@ def main():
         add_gnd_pour(board)
         prune_gnd_links(board)
     pcbnew.SaveBoard(str(pcb), board)
-    if name in JLC or name in DOUBLE_SIDED:
+    if name in JLC or name in FAB2 or name in DOUBLE_SIDED:
         vias = sum(t.GetClass() == "PCB_VIA" for t in board.GetTracks())
         print(f"routed board saved: {pcb}\nvias (hand rivets): {vias}", flush=True)
     else:
