@@ -1,5 +1,6 @@
-// 1602 LCD user interface. Up/Down step through status pages; Enter opens the menu.
-// Menu: Up/Down move, Enter selects ("Gyres >" and "Heater >" open submenus). Editing a value: Up/Down change it (hold to repeat), Enter saves.
+// 1602 LCD user interface, driven by one push-button encoder knob. Turning steps through the status pages; a push
+// opens the menu. Menu: turn to move (clockwise = down the list), push to select ("Gyres >" and "Heater >" open
+// submenus). Editing a value: turn to change it (clockwise = more), push to save.
 #pragma once
 #include "controller.h"
 #include "hal.h"
@@ -15,11 +16,7 @@ public:
 
 private:
     enum class Mode : uint8_t { Status, Menu, Edit };
-    struct Key {
-        bool held = false;
-        uint32_t next = 0;
-    };
-    bool press(Button b, bool repeat, uint32_t now);
+    bool pushed(uint32_t now);   // the knob has just been pushed in
     void select();
     void adjust(int dir);
     void commit();
@@ -39,7 +36,7 @@ private:
     uint32_t lastKey_ = 0, lastDraw_ = 0;
     uint32_t seenAlarms_ = 0;
     bool dirty_ = true;
-    Key keys_[static_cast<int>(Button::Count)];
+    bool held_ = false;
     char shown_[2][17] = {};
 };
 

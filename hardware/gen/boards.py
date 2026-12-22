@@ -403,7 +403,7 @@ def control_base(with_pump=True, link=True):
         conn_labels={"J1": ("24V IN", 1.3, 0, -2.2), "J2": ("PUMP", 1.3, 0, 2.2), "J4": ("ROLLER", 1.3, 0, 2.2), "J5": ("ATO", 1.3, 0, 2.2),
                      "J18": ("12V OUT", 1.1), "J17": ("MAINS BUS", 1.1), "J21": ("SPARE", 1.0), "J20": ("USB", 1.0),
                      "J8": ("TEMP H1", 1.0), "J9": ("TEMP H2", 1.0), "J10": ("TEMP AMB", 1.0), "J11": ("ROLLER FLT", 1.0), "J15": ("ATO MIN", 1.0),
-                     "J12": ("BUTTONS", 1.0), "J13": ("ENCODER", 1.0), "J14": ("FLOW", 1.0), "J16": ("ATO MAX", 1.0)},
+                     "J12": ("MENU KNOB", 1.0), "J13": ("ROLLER ENC", 1.0), "J14": ("FLOW", 1.0), "J16": ("ATO MAX", 1.0)},
         # PickleReef logo (from the app's picklereeflogo.png, dark line art only) in the free space by the motor drivers;
         # nothing on the bottom silk
         logos=[dict(img="assets/picklereef-logo-silk.png", x=111.5, y=54.5, w=34)],
@@ -607,7 +607,8 @@ def bus(S, fx, T, rows, yf):
 TSSOP16 = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 TSSOP24 = "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
 # spare header J21 (2 x 6): odd pins along the bottom row, even pins along the top
-SPARE_HDR = ["+3V3", "GND", "+5V", "GND", "SDA_X", "SCL_X", "SP_IO38", "SP_IO47", "SP_IO48", "SP_IO46", "SP_IO45", "GND"]
+SPARE_HDR = ["+3V3", "GND", "+5V", "GND", "SDA_X", "SCL_X", "+3V3", "GND", "SP_IO48", "SP_IO46", "SP_IO45", "GND"]
+# (IO38 / IO47, once on pins 7 / 8, are the menu knob's S1 / S2 now; those two pins carry 3V3 / GND instead)
 LED0805 = "LED_SMD:LED_0805_2012Metric"
 
 
@@ -769,7 +770,7 @@ def control_board():
     # is burnt, and a pull-up there is harmless anyway.
     # Slow local inputs (floats, buttons) and the three drive fault lines go to a TCA9555 I2C expander (U9, 0x20)
     # whose open-drain INT reaches IO7: any change, a drive fault included, interrupts the ESP32 at once, and one read
-    # of the expander says which input changed. The pins this frees (IO38, IO46, IO47, IO48) go to the spare header.
+    # of the expander says which input changed. The pins this frees (IO38, IO46, IO47, IO48) go to the spare header (IO38 / IO47 later to the menu knob).
     # IO0 is now only the BOOT button.
     esp_remap = {"ATO_MAX": "EXP_INT", "ATO_MIN": "SP_IO47", "FLOAT_ROLLER": "SP_IO48", "BTN_TOPUP": "SP_IO38",
                  "BTN_FILTER": "BOOT"}
@@ -858,19 +859,27 @@ def control_board():
         Rs("R103", "10k", "EXP_INT", "+3V3", "gylogic"),
     ] + [Rs(f"R{170 + k}", "4k7", net, "+3V3", "gylogic")      # each channel needs its own pull-ups (datasheet)
          for k, net in enumerate(f"{d}_{c}" for c in "ABPX" for d in ("SDA", "SCL"))]
-    # front-panel menu buttons (UP / DOWN stacked beside the LCD rows, ENTER beside them): the two old function buttons
-    # become UP and DOWN; ENTER is new, on expander P11 with the same 1 k series / 100 n conditioning. J12 keeps its
-    # 4 pins: the three buttons share one GND.
-    btn = {"BTN_TOPUP": "BTN_UP", "BTN_TOPUP_EXT": "BTN_UP_EXT", "BTN_FILTER": "BTN_DOWN", "BTN_FILTER_EXT": "BTN_DOWN_EXT"}
+    # front-panel menu knob: one push-button rotary encoder module (round EC11 breakout, header GND / S1 / S2 / Key /
+    # "5V", with its own 10 k pull-ups to that "5V" pin and small caps on S1 / S2). J12 takes the module's pin order,
+    # so a straight 5-way lead fits, and feeds its "5V" pin from +3V3: the pull-ups then hold S1 / S2 / Key at 3.3 V,
+    # safe for the ESP32. S1 / S2 go to IO38 / IO47 (taken off the spare header) for the ESP32's pulse counter, through
+    # 1 k / 10 n (a 10 us filter: fast enough for a spun knob); the push switch goes to expander P07 with the 1 k /
+    # 100 n the old UP button had. Expander P10 / P11 (the old DOWN / ENTER) are free.
+    knob = {"BTN_TOPUP": "MENU_SW", "BTN_TOPUP_EXT": "MENU_SW_EXT", "BTN_FILTER": "MENU_A", "BTN_FILTER_EXT": "MENU_A_EXT"}
     for p in parts:
-        p.pins = [(n, nm, btn.get(net, net)) for n, nm, net in p.pins]
+        if p.ref == "U9":
+            p.pins = [(n, nm, None if nm == "P10" else net) for n, nm, net in p.pins]
+        elif p.ref == "U1":
+            p.pins = [(n, nm, {"SP_IO38": "MENU_A", "SP_IO47": "MENU_B"}.get(net, net)) for n, nm, net in p.pins]
+        p.pins = [(n, nm, knob.get(net, net)) for n, nm, net in p.pins]
         if p.ref == "J12":
-            p.value = "BUTTONS up/down/enter"
+            p.value = "MENU KNOB (GND S1 S2 KEY 3V3)"
+            p.footprint = XH.format(n=5)
             p.pins = [(str(i + 1), str(i + 1), net)
-                      for i, net in enumerate(["BTN_UP_EXT", "BTN_DOWN_EXT", "BTN_ENTER_EXT", "GND"])]
-        elif p.ref == "U9":
-            p.pins = [(n, nm, "BTN_ENTER" if nm == "P11" else net) for n, nm, net in p.pins]
-    parts += [Rs("R28", "1k", "BTN_ENTER_EXT", "BTN_ENTER", "gylogic"), Cs("C26", "100n", "BTN_ENTER", "GND", "gylogic")]
+                      for i, net in enumerate(["GND", "MENU_A_EXT", "MENU_B_EXT", "MENU_SW_EXT", "+3V3"])]
+        elif p.ref == "C9":
+            p.value = "10n/50V"
+    parts += [Rs("R28", "1k", "MENU_B_EXT", "MENU_B", "gylogic"), Cs("C26", "10n/50V", "MENU_B", "GND", "gylogic")]
     # input conditioning: 27 parts in two rows of 14 under the ESP32 (4.6 mm pitch, tighter than the packer's 4.95, so
     # they fit the module's width). Slots and pad direction chosen to minimise wiring to the ESP32 pins above and the
     # connectors / pull-up partners (half-perimeter wire length 1416 -> 1240 mm, swap / flip search)
@@ -991,7 +1000,7 @@ def control_board():
                                            for k, ch in enumerate("UVW")]
     # spare header pin names: even pins (top row) above, odd pins (bottom row) below
     pad_labels += [("J21", str(i + 1), nm, 0, -1.9 if i % 2 else 1.9, 0.65)
-                   for i, nm in enumerate(["3V3", "GND", "5V", "GND", "SDA", "SCL", "IO38", "IO47", "IO48", "IO46",
+                   for i, nm in enumerate(["3V3", "GND", "5V", "GND", "SDA", "SCL", "3V3", "GND", "IO48", "IO46",
                                            "IO45", "GND"])]
     # J1 now on the top edge, J4 / J5 on the bottom edge: their names and +/- marks go on the board side
     # (J1's either side of its name, on the name's row: "- 24V IN +")

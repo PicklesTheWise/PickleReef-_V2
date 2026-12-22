@@ -12,7 +12,7 @@ The source of truth is `hardware/gen/boards.py` (`control_board()` for the contr
 - **3.3 V:** from an AMS1117-3.3 LDO, fed by the 5 V buck.
 - **USB power:** USB VBUS also feeds the 5 V rail through an SS14 diode (D12), so the module can be flashed with no 24 V present.
 
-**IO expander:** the slow local inputs (floats, buttons) and the three drive fault lines are on a TCA9555 16-bit I2C expander (U9, address 0x20). Its open-drain INT goes to GPIO7 (10 k pull-up), so any change, a drive fault included, interrupts the ESP32 at once. Everything fast or safety-related (PWM, tachs, encoder, flow, 1-Wire, the mains and motor outputs) stays on native GPIOs. The five ESP32 pins this frees are on the spare header J21.
+**IO expander:** the slow local inputs (floats, buttons) and the three drive fault lines are on a TCA9555 16-bit I2C expander (U9, address 0x20). Its open-drain INT goes to GPIO7 (10 k pull-up), so any change, a drive fault included, interrupts the ESP32 at once. Everything fast or safety-related (PWM, tachs, encoder, flow, 1-Wire, the mains and motor outputs) stays on native GPIOs. Of the five ESP32 pins this frees, IO38 and IO47 now read the menu knob; IO45, IO46 and IO48 are on the spare header J21.
 
 **I2C:** GPIO13/14 go to the expander U9 (0x20) and a TCA9546A 4-channel switch (U103, address 0x70), both on the upstream side with 4.7 k pull-ups. Each downstream channel has its own 4.7 k pull-ups. Firmware selects a channel before talking to the devices on it. U9 is on the upstream bus, so it answers whichever channel is selected: don't put another 0x20 device on the spare channel.
 
@@ -65,7 +65,8 @@ Each MCF8315C sits alone on its channel with its INA226, so all three keep their
 | 40 | `HEAT_MASTER` | out | **10 k pull-down** | Mains ribbon → ULN ch3, master relay |
 | 42 | `HEAT_SSR1` | out | **10 k pull-down** | Mains ribbon → ULN ch4 |
 | 41 | `HEAT_SSR2` | out | **10 k pull-down** | Mains ribbon → ULN ch5 |
-| 38, 47, 48 | `SP_IO38` / `SP_IO47` / `SP_IO48` | – | – | Spare, on J21 |
+| 38, 47 | `MENU_A` / `MENU_B` | in (quadrature) | module's 10 k to 3V3, then 1 k / 10 nF | Menu knob S1 / S2 (J12), PCNT x4. Both pins run at 3.3 V on the N16R8 (3.3 V VDD_SPI). |
+| 48 | `SP_IO48` | – | – | Spare, on J21 |
 | 46 | `SP_IO46` | – | – | Spare, on J21 (strap pin, not high while BOOT is held) |
 | 45 | `SP_IO45` | – | – | Spare, on J21 (strap pin, keep low at reset) |
 
@@ -81,10 +82,8 @@ Every port powers up as an input with an internal 100 k pull-up. Leave them all 
 | P04 | `ATO_MIN` | internal, plus 1 k / 100 nF | ATO low-level float (J15); starts a top-up |
 | P05 | `FLOAT_ROLLER` | internal, plus 1 k / 100 nF | Roller trigger float (J11) |
 | P06 | `FLOAT_SPARE` | internal, plus 1 k / 100 nF | Skimmer overflow float (J22), mounted at the level where the skimmer overflows. The firmware cuts the skimmer when it opens. |
-| P07 | `BTN_UP` | internal, plus 1 k / 100 nF | Menu button (J12) |
-| P10 | `BTN_DOWN` | internal, plus 1 k / 100 nF | Menu button (J12) |
-| P11 | `BTN_ENTER` | internal, plus 1 k / 100 nF | Menu button (J12) |
-| P12–P17 | – | internal | Unused |
+| P07 | `MENU_SW` | internal, plus 1 k / 100 nF | Menu knob push switch (J12) |
+| P10–P17 | – | internal | Unused |
 
 **Drive faults:** each nFAULT pull-up comes from its own chip's 3.3 V AVDD, so a drive with no 24 V (blown fuse, supply off) reads as faulted. On USB power alone, all three read faulted. Check the drive's INA226 bus voltage to tell a dead supply from a real fault, then read the chip's fault status registers over its mux channel for the cause.
 
@@ -98,7 +97,7 @@ Every pin is connected, and the pin names are on the silkscreen.
 | 1 | 3V3 | 2 | GND |
 | 3 | 5V | 4 | GND |
 | 5 | `SDA_X` (switch channel 3) | 6 | `SCL_X` (switch channel 3) |
-| 7 | GPIO38 | 8 | GPIO47 |
+| 7 | 3V3 | 8 | GND |
 | 9 | GPIO48 | 10 | GPIO46 (strap) |
 | 11 | GPIO45 (strap) | 12 | GND |
 
@@ -152,7 +151,7 @@ The ULN2803 sits on the mains board's SELV strip.
 | J15 | ATO min float ("ATO MIN") | ATO_MIN, GND |
 | J16 | ATO max float, overfill ("ATO MAX") | ATO_MAX, GND |
 | J22 | Spare level float ("SPARE LVL") | FLOAT_SPARE, GND |
-| J12 | Menu buttons (up, down, enter) | UP, DOWN, ENTER, GND |
+| J12 | Menu knob (push-button rotary encoder module), JST XH 5-way in the module's pin order | GND, S1 (`MENU_A`), S2 (`MENU_B`), KEY (`MENU_SW`), 3V3 (to the module's "5V" pin, so its pull-ups stay at 3.3 V) |
 | J13 | Roller encoder (600 p/r, NPN open collector, 5–24 V; run at 5 V) | 5V, GND, A, B |
 | J14 | Flow sensor | 5V, GND, SIG |
 

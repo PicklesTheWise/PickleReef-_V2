@@ -8,7 +8,6 @@
 namespace reef {
 
 namespace {
-constexpr uint32_t kRepeatDelay = 600, kRepeatEvery = 120;   // hold Up/Down to repeat
 constexpr uint32_t kMenuTimeout = 30000;                       // idle menu falls back to the status pages
 constexpr uint32_t kRefresh = 250;
 
@@ -64,20 +63,10 @@ int popcount(uint32_t v) {
 
 void Ui::begin() { lastKey_ = hal_.millis(); }
 
-bool Ui::press(Button b, bool repeat, uint32_t now) {
-    Key& k = keys_[static_cast<int>(b)];
-    const bool down = hal_.button(b);
-    bool fire = false;
-    if (down && !k.held) {
-        k.held = true;
-        k.next = now + kRepeatDelay;
-        fire = true;
-    } else if (down && repeat && static_cast<int32_t>(now - k.next) >= 0) {
-        k.next = now + kRepeatEvery;
-        fire = true;
-    } else if (!down) {
-        k.held = false;
-    }
+bool Ui::pushed(uint32_t now) {
+    const bool down = hal_.menuPressed();
+    const bool fire = down && !held_;
+    held_ = down;
     if (fire) {
         lastKey_ = now;
         dirty_ = true;
@@ -85,14 +74,21 @@ bool Ui::press(Button b, bool repeat, uint32_t now) {
     return fire;
 }
 
+namespace {
+int wrap(int v, int n) { return ((v % n) + n) % n; }
+}
+
 int Ui::itemId(int index) const { return kMenus[menu_].items[index]; }
 int Ui::menuLength() const { return kMenus[menu_].count; }
 
 void Ui::tick() {
     const uint32_t now = hal_.millis();
-    const bool up = press(Button::Up, true, now);
-    const bool dn = press(Button::Down, true, now);
-    const bool ent = press(Button::Enter, false, now);
+    const int turn = hal_.menuTurn();   // + = clockwise
+    if (turn) {
+        lastKey_ = now;
+        dirty_ = true;
+    }
+    const bool ent = pushed(now);
 
     const uint32_t al = ctl_.alarms();
     if (al & ~seenAlarms_) {   // a new alarm: show it
@@ -104,8 +100,7 @@ void Ui::tick() {
 
     switch (mode_) {
         case Mode::Status:
-            if (up) page_ = (page_ + P_COUNT - 1) % P_COUNT;
-            if (dn) page_ = (page_ + 1) % P_COUNT;
+            page_ = wrap(page_ + turn, P_COUNT);
             if (ent) {
                 mode_ = Mode::Menu;
                 menu_ = 0;
@@ -114,14 +109,13 @@ void Ui::tick() {
             break;
         case Mode::Menu: {
             const int n = menuLength();
-            if (up) item_ = (item_ + n - 1) % n;
-            if (dn) item_ = (item_ + 1) % n;
+            item_ = wrap(item_ + turn, n);
             if (ent) select();
             break;
         }
         case Mode::Edit:
-            if (up) adjust(+1);
-            if (dn) adjust(-1);
+            for (int i = turn; i > 0; --i) adjust(+1);   // one step per detent, so spinning moves faster
+            for (int i = turn; i < 0; ++i) adjust(-1);
             if (ent) commit();
             break;
     }

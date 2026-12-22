@@ -23,7 +23,6 @@ enum class Sensor : uint8_t {
     FaultP,       // return pump drive
     Count
 };
-enum class Button : uint8_t { Up, Down, Enter, Count };
 enum class Probe : uint8_t { Heater1, Heater2, Ambient, Count };
 
 // One brushless drive block: MCF8315C plus the INA226 on its supply
@@ -43,7 +42,8 @@ public:
     virtual void relay(Relay r, bool on) = 0;
     virtual void motor(Motor m, float speed) = 0;
     virtual bool sensor(Sensor s) = 0;               // logical state, polarity already applied
-    virtual bool button(Button b) = 0;               // true while held
+    virtual int menuTurn() = 0;                      // menu knob: detents turned since the last call (+ = clockwise)
+    virtual bool menuPressed() = 0;                  // menu knob pushed in: true while held
     virtual float temperature(Probe p) = 0;          // deg C, NAN when the probe is missing
     virtual float flowLpm() = 0;                     // return flow, L/min
     virtual uint32_t rpm(Motor m) = 0;               // from the drive's FG output; 0 for the roller

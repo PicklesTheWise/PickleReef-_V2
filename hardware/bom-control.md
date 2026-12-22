@@ -8,7 +8,8 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, LCSC numbe
 
 | Qty | Value | Footprint | References | Notes |
 |---|---|---|---|---|
-| 20 | 100n | C_0805_2012Metric | C4, C6, C7, C8, C9, C10, C19, C22, C24, C26, C31, C40, C102, C103, C119, C120, C139, C140, C159, C160 |  |
+| 18 | 100n | C_0805_2012Metric | C4, C6, C7, C8, C10, C19, C22, C24, C31, C40, C102, C103, C119, C120, C139, C140, C159, C160 |  |
+| 2 | 10n/50V | C_0805_2012Metric | C9, C26 |  |
 | 4 | 1n | C_0805_2012Metric | C13, C118, C138, C158 |  |
 | 2 | 10u 50V | C_1210_3225Metric | C17, C18 |  |
 | 3 | 10u | C_0805_2012Metric | C28, C29, C30 |  |
@@ -83,7 +84,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, LCSC numbe
 | 1 | DS18B20 HEATER2 | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J9 |  |
 | 1 | DS18B20 AMBIENT | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J10 |  |
 | 1 | FLOAT roller trigger | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J11 |  |
-| 1 | BUTTONS up/down/enter | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | J12 |  |
+| 1 | MENU KNOB (GND S1 S2 KEY 3V3) | JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical | J12 |  |
 | 1 | ENCODER 5V | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | J13 |  |
 | 1 | FLOW SENSOR | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J14 |  |
 | 1 | FLOAT ATO min | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J15 |  |

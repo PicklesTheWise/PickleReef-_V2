@@ -24,6 +24,8 @@ constexpr uint8_t ROLLER_DIR = 16;   // DRV8871 IN1
 constexpr uint8_t STATUS_LED = 17;   // WS2812
 constexpr uint8_t ATO_ON = 18;       // U8 IN1; Q6 forces it off when ATO_MAX trips
 constexpr uint8_t PUMP_FLOW = 21;    // flow sensor, J14
+constexpr uint8_t MENU_A = 38;       // menu encoder S1 (J12 pin 2)
+constexpr uint8_t MENU_B = 47;       // menu encoder S2 (J12 pin 3)
 constexpr uint8_t SKIMMER_CMD = 39;  // mains ULN2803 ch2
 constexpr uint8_t HEAT_MASTER = 40;  // mains ULN2803 ch3
 constexpr uint8_t HEAT_SSR2 = 41;    // mains ULN2803 ch5
@@ -45,9 +47,7 @@ constexpr uint8_t EXP_ATO_MAX = 3;        // high = tripped (float open)
 constexpr uint8_t EXP_ATO_MIN = 4;
 constexpr uint8_t EXP_FLOAT_ROLLER = 5;
 constexpr uint8_t EXP_FLOAT_SKIMMER = 6;   // J22 ("SPARE LVL"): skimmer overflow float
-constexpr uint8_t EXP_BTN_UP = 7;         // low = pressed
-constexpr uint8_t EXP_BTN_DOWN = 8;
-constexpr uint8_t EXP_BTN_ENTER = 9;
+constexpr uint8_t EXP_MENU_SW = 7;        // menu encoder push switch (J12 pin 4), low = pressed
 
 // ---- float wiring: the pin level that means "active" (see Sensor in hal.h). Check against the floats fitted.
 constexpr bool ATO_MIN_WET_LEVEL = false;     // float closes (pin low) when lifted by water
@@ -57,6 +57,9 @@ constexpr bool SKIMMER_HIGH_LEVEL = true;   // fail-safe, like ATO_MAX: float op
 
 // ---- sensor scaling (to be confirmed)
 constexpr float FLOW_PULSES_PER_LITRE = 450.0f;   // typical hall flow sensor (7.5 Hz per L/min)
+constexpr int MENU_COUNTS_PER_DETENT = 4;       // x4 counts per click: 4 for a 20-click / 20-pulse EC11 (2 if it
+                                                // moves two clicks per notch felt, 1 if it needs two notches per step)
+constexpr bool MENU_REVERSED = false;           // true if clockwise steps the wrong way
 constexpr float FG_PULSES_PER_REV = 1.0f;         // with FG_DIV = pole pairs the FG gives one pulse per revolution
 // MCF8315C FG_DIV per drive (indexed by Motor: return pump, gyre A, gyre B): the motor's pole pairs, or 0 to leave the
 // chip's own setting. Unknown until the motors are measured.

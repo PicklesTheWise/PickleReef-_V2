@@ -18,7 +18,8 @@ public:
     void relay(reef::Relay r, bool on) override;
     void motor(reef::Motor m, float speed) override;
     bool sensor(reef::Sensor s) override;
-    bool button(reef::Button b) override;
+    int menuTurn() override;
+    bool menuPressed() override;
     float temperature(reef::Probe p) override { return temps_[static_cast<int>(p)]; }
     float flowLpm() override { return flowLpm_; }
     uint32_t rpm(reef::Motor m) override;
@@ -58,6 +59,7 @@ private:
 
     float flowLpm_ = 0;
     uint32_t rpm_[3] = {};
+    int menuUsed_ = 0;   // menu encoder counts already turned into detents
     uint32_t lastTach_[3] = {};
     int lastFlow_ = 0;
 

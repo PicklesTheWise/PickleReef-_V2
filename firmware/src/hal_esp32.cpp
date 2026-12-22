@@ -11,14 +11,14 @@ using namespace reef;
 
 namespace {
 
-// tach (FG) counters: return pump, gyre A, gyre B (indexed by Motor). The encoder and flow use PCNT units.
+// tach (FG) counters: return pump, gyre A, gyre B (indexed by Motor). The two encoders and the flow use PCNT units.
 volatile uint32_t gTach[3] = {};
 void IRAM_ATTR countPulse(void* arg) {
     volatile uint32_t* c = static_cast<volatile uint32_t*>(arg);
     *c = *c + 1;
 }
 
-pcnt_unit_handle_t gEncoder = nullptr, gFlow = nullptr;
+pcnt_unit_handle_t gEncoder = nullptr, gMenu = nullptr, gFlow = nullptr;
 
 // a PCNT unit that keeps counting past its limits (accum_count)
 pcnt_unit_handle_t pcntUnit() {
@@ -42,22 +42,23 @@ void pcntStart(pcnt_unit_handle_t u) {
     pcnt_unit_start(u);
 }
 
-void setupEncoder() {   // x4 quadrature on ENC_A / ENC_B
-    gEncoder = pcntUnit();
-    if (!gEncoder) return;
+pcnt_unit_handle_t setupQuadrature(uint8_t pinA, uint8_t pinB) {   // x4 quadrature counter
+    pcnt_unit_handle_t u = pcntUnit();
+    if (!u) return nullptr;
     pcnt_chan_config_t a = {}, b = {};
-    a.edge_gpio_num = pins::ENC_A;
-    a.level_gpio_num = pins::ENC_B;
-    b.edge_gpio_num = pins::ENC_B;
-    b.level_gpio_num = pins::ENC_A;
+    a.edge_gpio_num = pinA;
+    a.level_gpio_num = pinB;
+    b.edge_gpio_num = pinB;
+    b.level_gpio_num = pinA;
     pcnt_channel_handle_t ca = nullptr, cb = nullptr;
-    pcnt_new_channel(gEncoder, &a, &ca);
-    pcnt_new_channel(gEncoder, &b, &cb);
+    pcnt_new_channel(u, &a, &ca);
+    pcnt_new_channel(u, &b, &cb);
     pcnt_channel_set_edge_action(ca, PCNT_CHANNEL_EDGE_ACTION_DECREASE, PCNT_CHANNEL_EDGE_ACTION_INCREASE);
     pcnt_channel_set_level_action(ca, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
     pcnt_channel_set_edge_action(cb, PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_DECREASE);
     pcnt_channel_set_level_action(cb, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
-    pcntStart(gEncoder);
+    pcntStart(u);
+    return u;
 }
 
 void setupFlow() {   // falling edges on PUMP_FLOW
@@ -110,7 +111,10 @@ void Esp32Hal::begin() {
         pinMode(kTachPin[i], INPUT);
         attachInterruptArg(kTachPin[i], countPulse, (void*)&gTach[i], FALLING);
     }
-    setupEncoder();
+    gEncoder = setupQuadrature(pins::ENC_A, pins::ENC_B);   // roller encoder: pulled up on the board (R12 / R13)
+    pinMode(pins::MENU_A, INPUT_PULLUP);   // the menu encoder module has its own 10 k pull-ups; these hold the pins
+    pinMode(pins::MENU_B, INPUT_PULLUP);   // when it is unplugged
+    gMenu = setupQuadrature(pins::MENU_A, pins::MENU_B);
     setupFlow();
 
     const uint8_t owPins[3] = {pins::OW_HEATER1, pins::OW_HEATER2, pins::OW_AMBIENT};
@@ -133,7 +137,7 @@ void Esp32Hal::begin() {
 
 void Esp32Hal::poll() {
     const uint32_t now = ::millis();
-    // the buttons have their own RC filter; poll every 10 ms, or at once when the expander flags a change
+    // the inputs have their own RC filter; poll every 10 ms, or at once when the expander flags a change
     if (now - lastExpander_ >= 10 || !digitalRead(pins::EXP_INT)) {
         lastExpander_ = now;
         readExpander();
@@ -281,13 +285,13 @@ bool Esp32Hal::sensor(Sensor s) {
     }
 }
 
-bool Esp32Hal::button(Button b) {
-    switch (b) {
-        case Button::Up: return !port(pins::EXP_BTN_UP);
-        case Button::Down: return !port(pins::EXP_BTN_DOWN);
-        case Button::Enter: return !port(pins::EXP_BTN_ENTER);
-        default: return false;
-    }
+bool Esp32Hal::menuPressed() { return !port(pins::EXP_MENU_SW); }
+
+int Esp32Hal::menuTurn() {   // whole detents since the last call; a part-turned detent waits for the rest
+    const int count = pcntCount(gMenu);
+    const int steps = (count - menuUsed_) / pins::MENU_COUNTS_PER_DETENT;
+    menuUsed_ += steps * pins::MENU_COUNTS_PER_DETENT;
+    return pins::MENU_REVERSED ? -steps : steps;
 }
 
 uint32_t Esp32Hal::rpm(Motor m) { return m == Motor::Roller ? 0 : rpm_[static_cast<int>(m)]; }

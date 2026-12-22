@@ -33,7 +33,7 @@ Every ESP32-S3 pin and every IO expander port, in one place, for writing the fir
 | 20 | 14 | `USB_DP` | USB D+ | USB | native USB | J20, or J23 to the panel USB-C | 22 R, ESD (U12) |
 | 21 | 23 | `PUMP_FLOW` | Flow sensor | in | PCNT unit 1 | J14 pin 3 | 2.2 k pull-up to 5 V (R40), then a 10 k / 20 k divider and 1 nF (R41, R42, C13) |
 | 35–37 | 28–30 | – | Not connected | – | – | – | Used inside the module by the octal PSRAM |
-| 38 | 31 | `SP_IO38` | Spare | – | – | J21 pin 7 | – |
+| 38 | 31 | `MENU_A` | Menu knob S1 | in | PCNT (x4 quadrature) | J12 pin 2 | module's 10 k pull-up to 3V3, internal pull-up; 1 k / 10 nF (R24, C9) |
 | 39 | 32 | `SKIMMER_CMD` | Skimmer SSR | out | GPIO | J17 pin 10 → mains ULN2803 ch2 | ULN input pull-down (mains board) |
 | 40 | 33 | `HEAT_MASTER` | Heater master relay | out | GPIO | J17 pin 8 → mains ULN2803 ch3 | 10 k pull-down (R6) |
 | 41 | 34 | `HEAT_SSR2` | Heater 2 SSR | out | GPIO | J17 pin 4 → mains ULN2803 ch5 | 10 k pull-down (R5) |
@@ -42,7 +42,7 @@ Every ESP32-S3 pin and every IO expander port, in one place, for writing the fir
 | 44 | 36 | `SP_IO44` | Gyre A tach (FG) | in | MCPWM capture or PCNT | U101 FG | 1 k / 1 nF (R116, C118), 4.7 k pull-up |
 | 45 | 26 | `SP_IO45` | Spare | – | – | J21 pin 11 | **Strap:** must be low at reset (VDD_SPI) |
 | 46 | 16 | `SP_IO46` | Spare | – | – | J21 pin 10 | **Strap:** must not be high while BOOT is held |
-| 47 | 24 | `SP_IO47` | Spare | – | – | J21 pin 8 | – |
+| 47 | 24 | `MENU_B` | Menu knob S2 | in | PCNT (x4 quadrature) | J12 pin 3 | module's 10 k pull-up to 3V3, internal pull-up; 1 k / 10 nF (R28, C26) |
 | 48 | 25 | `SP_IO48` | Spare | – | – | J21 pin 9 | – |
 | EN | 3 | `EN` | Reset | in | – | SW1 | 10 k pull-up, 1 µF (R49, C32) |
 
@@ -61,10 +61,8 @@ Leave every port as an input. That's the power-on default, with an internal 100 
 | P04 | 8 | `ATO_MIN` | ATO low-level float | per float wiring | J15 pin 1 | 1 k / 100 nF (R22, C7) |
 | P05 | 9 | `FLOAT_ROLLER` | Roller trigger float | per float wiring | J11 pin 1 | 1 k / 100 nF (R21, C6) |
 | P06 | 10 | `FLOAT_SPARE` | Skimmer overflow float: cuts the skimmer (firmware) | high = tripped (float open, fail-safe) | J22 pin 1 | 1 k / 100 nF (R27, C19) |
-| P07 | 11 | `BTN_UP` | Menu UP button | low | J12 pin 1 | 1 k / 100 nF (R25, C10) |
-| P10 | 13 | `BTN_DOWN` | Menu DOWN button | low | J12 pin 2 | 1 k / 100 nF (R24, C9) |
-| P11 | 14 | `BTN_ENTER` | Menu ENTER button | low | J12 pin 3 | 1 k / 100 nF (R28, C26) |
-| P12–P17 | 15–20 | – | Unused | – | – | Internal pull-up only |
+| P07 | 11 | `MENU_SW` | Menu knob push switch | low | J12 pin 4 | 1 k / 100 nF (R25, C10) |
+| P10–P17 | 13–20 | – | Unused | – | – | Internal pull-up only |
 
 **Drive faults:** a drive with no 24 V reads as faulted, because its fault pull-up runs from the chip's own supply. On USB power alone, all three read faulted. Check that drive's INA226 bus voltage before treating a fault as real.
 

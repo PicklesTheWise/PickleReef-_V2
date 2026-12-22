@@ -26,6 +26,9 @@ using namespace reef;
 
 namespace {
 
+// the menu knob, as the keyboard and the self-test drive it: one detent clockwise or anticlockwise, or a push
+enum class Knob : uint8_t { Cw, Ccw, Push };
+
 constexpr uint32_t kTickMs = 20;   // app tick, virtual time
 const char* kSettingsFile = "reefsim-settings.txt";
 
@@ -50,7 +53,8 @@ public:
     double rpm_[3] = {};               // return pump, gyre A, gyre B
 
     // ---- things the user can break
-    int btn_[3] = {};   // app ticks left to hold each button
+    int turn_ = 0;      // knob detents not yet read by the UI (+ = clockwise)
+    int push_ = 0;      // app ticks left to hold the knob in
     bool minStuckDry = false, maxStuckTripped = false, skimHigh = false, rollEmpty = false, blocked = false;
     bool rodiEmpty = false;   // ATO reservoir empty: the pump runs but adds nothing
     bool jammed = false;      // roller motor stalled: the encoder doesn't move
@@ -77,7 +81,12 @@ public:
             default: return false;
         }
     }
-    bool button(Button b) override { return btn_[static_cast<int>(b)] > 0; }
+    int menuTurn() override {
+        const int t = turn_;
+        turn_ = 0;
+        return t;
+    }
+    bool menuPressed() override { return push_ > 0; }
     float temperature(Probe p) override {
         if (unplug_[static_cast<int>(p)]) return NAN;
         switch (p) {
@@ -195,7 +204,10 @@ public:
         return "";
     }
 
-    void press(Button b) { btn_[static_cast<int>(b)] = 5; }   // 100 ms
+    void press(Knob k) {   // one detent, or a 100 ms push
+        if (k == Knob::Push) push_ = 5;
+        else turn_ += k == Knob::Cw ? 1 : -1;
+    }
 
     // advance the tank by dt seconds
     void physics(double dt) {
@@ -235,8 +247,7 @@ public:
         ms += kTickMs;
         app.tick();
         physics(kTickMs / 1000.0);
-        for (int& b : btn_)
-            if (b > 0) --b;
+        if (push_ > 0) --push_;
     }
 };
 
@@ -263,9 +274,9 @@ void draw(SimHal& h, App& app, int speed) {
     at(6, 4);
     printf("\x1b[38;5;22m+------------------+\x1b[0m");
     at(4, 28);
-    printf("Up / Down    arrow keys");
+    printf("Turn knob    arrows (left/up anticlockwise)");
     at(5, 28);
-    printf("Enter        Enter or space");
+    printf("Push knob    Enter or space");
     at(6, 28);
     printf("Status LED   \x1b[38;2;%d;%d;%dm\xe2\x97\x8f\x1b[0m  ", h.led_[0] ? 255 : 40, h.led_[1] ? 255 : 40,
            h.led_[2] ? 255 : 40);
@@ -361,7 +372,7 @@ void draw(SimHal& h, App& app, int speed) {
     printf("ReefNet: %-8u frames sent   Home Assistant room heat: %s   ", h.framesSent,
            app.ctl.readings().roomHeatNeeded ? "\x1b[93mREQUESTED\x1b[0m" : "\x1b[90mnot needed\x1b[0m");
     at(row + 3, 2);
-    printf("\x1b[90mSpeed + / -   Quit q   (a menu button drops the speed back to x1)   settings: %s\x1b[0m",
+    printf("\x1b[90mSpeed + / -   Quit q   (arrows turn the knob, Enter / space pushes it; either drops the speed back to x1)   settings: %s\x1b[0m",
            kSettingsFile);
     fflush(stdout);
 }
@@ -385,12 +396,12 @@ int interactive() {
             int c = _getch();
             if (c == 0 || c == 224) {
                 c = _getch();
-                if (c == 72) h.press(Button::Up), si = 0;
-                if (c == 80) h.press(Button::Down), si = 0;
+                if (c == 72 || c == 75) h.press(Knob::Ccw), si = 0;   // up / left arrow
+                if (c == 80 || c == 77) h.press(Knob::Cw), si = 0;    // down / right arrow
                 continue;
             }
             switch (c) {
-                case 13: case ' ': h.press(Button::Enter); si = 0; break;
+                case 13: case ' ': h.press(Knob::Push); si = 0; break;
                 case 'q': case 'Q': case 27: run = false; break;
                 case '+': case '=': si = std::min(si + 1, 3); break;
                 case '-': case '_': si = std::max(si - 1, 0); break;
@@ -433,7 +444,7 @@ void check(bool ok, const char* what) {
 void runFor(SimHal& h, App& app, double seconds) {
     for (uint32_t end = h.ms + static_cast<uint32_t>(seconds * 1000); static_cast<int32_t>(h.ms - end) < 0;) h.step(app);
 }
-void tap(SimHal& h, App& app, Button b) {
+void tap(SimHal& h, App& app, Knob b) {
     h.press(b);
     runFor(h, app, 0.3);
 }
@@ -491,13 +502,13 @@ int selfTest() {
     printf("Status pages\n");
     for (int i = 0; i < 9; ++i) {
         lcd(h, "page");
-        tap(h, app, Button::Down);
+        tap(h, app, Knob::Cw);
     }
 
     printf("Feed mode from the menu\n");
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
     lcd(h, "menu");
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
     runFor(h, app, 5);
     lcd(h, "feeding");
     check(app.ctl.feeding() && h.motor_[0] == 0 && !h.relay_[idx(Relay::Skimmer)], "pumps and skimmer stop");
@@ -508,15 +519,15 @@ int selfTest() {
     check(h.relay_[idx(Relay::Skimmer)], "skimmer back on after 2 min");
 
     printf("Gyre modes\n");
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 3; ++i) tap(h, app, Button::Down);
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 3; ++i) tap(h, app, Knob::Cw);
     lcd(h, "menu");
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
     lcd(h, "gyre submenu");
-    tap(h, app, Button::Enter);
-    tap(h, app, Button::Up);
+    tap(h, app, Knob::Push);
+    tap(h, app, Knob::Cw);
     lcd(h, "editing");
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
     check(app.settings.gyreMode == static_cast<uint8_t>(GyreMode::Alternate), "Alternate chosen in the Gyres submenu");
     runFor(h, app, 31);   // menu times out
     {
@@ -576,20 +587,20 @@ int selfTest() {
     check(h.motor_[1] == 0.5f && h.motor_[2] == 0.5f, "constant: both at their own %");
 
     printf("Change the setpoint to 26.0 (Heater submenu)\n");
-    tap(h, app, Button::Enter);
-    tap(h, app, Button::Down);
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
+    tap(h, app, Knob::Cw);
+    tap(h, app, Knob::Push);
     lcd(h, "heater submenu");
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 5; ++i) tap(h, app, Button::Up);
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 5; ++i) tap(h, app, Knob::Cw);
     lcd(h, "editing");
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
     check(std::fabs(app.settings.setpoint - 26.0f) < 0.01f, "setpoint saved as 26.0");
-    for (int i = 0; i < 5; ++i) tap(h, app, Button::Down);
+    for (int i = 0; i < 5; ++i) tap(h, app, Knob::Cw);
     lcd(h, "menu");
-    tap(h, app, Button::Enter);
-    tap(h, app, Button::Up);
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
+    tap(h, app, Knob::Cw);
+    tap(h, app, Knob::Push);
     check(!app.settings.oneProbeStart, "1-probe start (on by default) switched off in the menu");
     app.settings.oneProbeStart = true;
     runFor(h, app, 31);
@@ -718,7 +729,7 @@ int selfTest() {
             clicks += h.relay_[idx(Relay::HeatMaster)] != was;
             was = h.relay_[idx(Relay::HeatMaster)];
         }
-        tap(h, app, Button::Down);
+        tap(h, app, Knob::Cw);
         lcd(h, "heat page");
         printf("  relay mode, 2nd hour %.2f..%.2f C, master relay switched %d times in 2 h\n", lo, hi, clicks);
         check(lo > 25.8 && hi < 26.2 && !(app.ctl.alarms() & ALM_HEAT_STOP), "relay mode holds the band, heat never stops");
@@ -751,29 +762,29 @@ int selfTest() {
     runFor(h, app, 2);
     check(!(app.ctl.alarms() & (ALM_HEAT_STALL | ALM_HEAT_STOP)), "heater alarms cleared");
 
-    tap(h, app, Button::Enter);
-    tap(h, app, Button::Down);
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 6; ++i) tap(h, app, Button::Down);
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
+    tap(h, app, Knob::Cw);
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 6; ++i) tap(h, app, Knob::Cw);
+    tap(h, app, Knob::Push);
     check(app.settings.heatIntegral == 0 && app.ctl.readings().heatIntegralPct > -1e9f, "Reset integral from the menu");
     runFor(h, app, 31);
 
     printf("ATO max run from the menu\n");
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 4; ++i) tap(h, app, Button::Down);
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 6; ++i) tap(h, app, Button::Up);   // 120 s in 30 s steps
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 4; ++i) tap(h, app, Knob::Cw);
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 6; ++i) tap(h, app, Knob::Cw);   // 120 s in 30 s steps
     lcd(h, "editing");
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
     check(app.settings.atoMaxRunS == 300, "ATO max run set to 300 s");
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 40; ++i) tap(h, app, Button::Down);
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 40; ++i) tap(h, app, Knob::Ccw);
+    tap(h, app, Knob::Push);
     check(app.settings.atoMaxRunS == 10, "it stops at 10 s");
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 12; ++i) tap(h, app, Button::Up);   // 10 -> 60 in 5 s steps, then 90, 120
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 12; ++i) tap(h, app, Knob::Cw);   // 10 -> 60 in 5 s steps, then 90, 120
+    tap(h, app, Knob::Push);
     check(app.settings.atoMaxRunS == 120, "and back to 120 s");
     runFor(h, app, 31);
 
@@ -895,13 +906,13 @@ int selfTest() {
 
     printf("Skimmer float switched off (J22 free)\n");
     app.ctl.clearAlarms();
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 6; ++i) tap(h, app, Button::Down);
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 6; ++i) tap(h, app, Knob::Cw);
     lcd(h, "menu");
-    tap(h, app, Button::Enter);
-    tap(h, app, Button::Up);
+    tap(h, app, Knob::Push);
+    tap(h, app, Knob::Cw);
     lcd(h, "editing");
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
     h.skimHigh = true;
     runFor(h, app, 5);
     check(!app.settings.skimmerFloat && h.relay_[idx(Relay::Skimmer)] && !(app.ctl.alarms() & ALM_SKIM_HIGH),
@@ -914,10 +925,10 @@ int selfTest() {
     app.settings.rollUsedMm = 29500;
     runFor(h, app, 1);
     check(app.ctl.alarms() & ALM_ROLL_LOW, "under 1 m left: roll low alarm");
-    tap(h, app, Button::Enter);
-    for (int i = 0; i < 7; ++i) tap(h, app, Button::Down);
+    tap(h, app, Knob::Push);
+    for (int i = 0; i < 7; ++i) tap(h, app, Knob::Cw);
     lcd(h, "menu");
-    tap(h, app, Button::Enter);
+    tap(h, app, Knob::Push);
     lcd(h, "after New roll");
     check(app.settings.rollUsedMm == 0, "New roll from the menu resets it");
 

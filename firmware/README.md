@@ -36,11 +36,12 @@ The simulated tank holds 150 L. It has:
 - a fleece that clogs in about 20 minutes;
 - pumps that spin up with a lag.
 
-Time runs at x1 to x600; pressing a menu button drops it back to x1. Settings and latched alarms are saved to `reefsim-settings.txt` (one `key hex-bytes` line each), in the folder you run it from.
+Time runs at x1 to x600; turning or pushing the menu knob drops it back to x1. Settings and latched alarms are saved to `reefsim-settings.txt` (one `key hex-bytes` line each), in the folder you run it from.
 
 | Key | Does |
 |---|---|
-| ↑ ↓ Enter (or space) | The three front-panel buttons |
+| ← ↑ / → ↓ | Turn the menu knob one click anticlockwise / clockwise |
+| Enter (or space) | Push the menu knob |
 | `+` `-` | Simulation speed |
 | `1` / `2` | Stick the ATO low float dry / the max float tripped |
 | `r` / `R` | Clog the fleece now / roll used up |
@@ -60,9 +61,9 @@ Time runs at x1 to x600; pressing a menu button drops it back to x1. Settings an
 
 ## Front panel
 
-- **Status pages:** Up and Down step through temperatures, return pump, gyres, ATO and roller, skimmer and outlet, and alarms.
-- **Menu:** Enter opens it. The items are feed mode, temperature setpoint, return pump %, Gyres > (mode, gyre A %, gyre B %, ramp, hold, pause, overlap, low %), ATO max run, outlet, skimmer float (on/off), new roll, clear alarms and back.
-- **Editing:** Up and Down change the value, and holding them repeats. Enter saves.
+- **Status pages:** turn the knob to step through temperatures, return pump, gyres, ATO and roller, skimmer and outlet, and alarms.
+- **Menu:** a push opens it; turn to move (clockwise goes down the list), push to select. The items are feed mode, temperature setpoint, return pump %, Gyres > (mode, gyre A %, gyre B %, ramp, hold, pause, overlap, low %), ATO max run, outlet, skimmer float (on/off), new roll, clear alarms and back.
+- **Editing:** turn to change the value (clockwise = more, one step per click, so spin it for big changes). A push saves.
 - **Timeout:** an idle menu returns to the status pages after 30 s.
 
 ## Behaviour

@@ -122,10 +122,10 @@ box(400, 545, 240, 95, "sen", "FLOW", ["J14 hall sensor (5 V)", "-> divider -> G
 
 # inputs and I2C
 box(400, 80, 240, 110, "sen", "FLOATS (JST XH)", ["J16 ATO max (overfill)", "J15 ATO min", "J11 roller trigger", "J22 skimmer overflow"])
-box(400, 200, 240, 60, "sen", "BUTTONS  J12", ["up / down / enter"])
+box(400, 200, 240, 60, "sen", "MENU KNOB  J12", ["encoder: S1 S2 to GPIO, push to IO exp."])
 box(700, 80, 260, 150, "i2c", "U9  TCA9555 EXPANDER", ["I2C 0x20, 16 inputs", "floats and buttons", "drive faults (P00-P02)", "any change pulls INT low", "GPIO7"][:4])
 box(1080, 80, 260, 150, "i2c", "U103  TCA9546A SWITCH", ["I2C 0x70, reset on GPIO3", "ch0 Gyre A,  ch1 Gyre B", "ch2 return pump", "ch3 spare header J21"])
-box(1400, 80, 180, 130, "i2c", "J21  SPARE", ["3V3, 5V, GND", "SDA_X / SCL_X (ch3)", "GPIO38 45 46 47 48", "(spare pins)"])
+box(1400, 80, 180, 130, "i2c", "J21  SPARE", ["3V3, 5V, GND", "SDA_X / SCL_X (ch3)", "GPIO45 46 48", "(spare pins)"])
 box(1620, 80, 160, 130, "i2c", "1602 LCD", ["front panel", "PCF8574 backpack", "0x27, on ch3"])
 
 # MCU
