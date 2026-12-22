@@ -59,7 +59,7 @@ JLC = {
     "SS54 flyback": ("SS54", "C22452"), "SS14 (USB power OR-in)": ("SS14", "C2480"),
     "USB-C (flash + serial)": ("TYPE-C-31-M-12", "C165948"), "47uH 1.15A": ("SRN6045TA-470M", "C5151734"),
     "2N7002 aux": ("2N7002", "C8545"), "2N7002 overfill cut-off": ("2N7002", "C8545"), "5mR 1% 2W 2512 shunt": ("HoJLR2512-3W-5mR-1%", "C2903482"),
-    "RESET": ("TS-1187A-B-A-B", "C318884"), "BOOT": ("TS-1187A-B-A-B", "C318884"),
+    "RESET": ("SKRTLAE010", "C110292"), "BOOT": ("SKRTLAE010", "C110292"),   # side push, on the front edge
     "DRV8871DDAR ROLLER": ("DRV8871DDAR", "C75864"), "DRV8871DDAR ATO": ("DRV8871DDAR", "C75864"),
     "BZT52C15 15V": ("BZT52C15", "C19077412"),
     "WS2812B status": ("XL-5050RGBC-WS2812B", "C2843785"),

@@ -44,8 +44,8 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, LCSC numbe
 | 1 | 100R | R_0805_2012Metric | R55 |  |
 | 6 | 10R | R_0805_2012Metric | R121, R122, R141, R142, R161, R162 |  |
 | 3 | 5mR 1% 2W 2512 shunt | R_2512_6332Metric | RS101, RS102, RS103 |  |
-| 1 | RESET | SW_Push_1P1T_XKB_TS-1187A | SW1 |  |
-| 1 | BOOT | SW_Push_1P1T_XKB_TS-1187A | SW2 |  |
+| 1 | RESET | SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010 | SW1 |  |
+| 1 | BOOT | SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010 | SW2 |  |
 | 1 | LM2596S-12 | TO-263-5_TabPin3 | U2 | 24 V to 12 V buck (motors, mains-board relay coils). |
 | 1 | LM2596S-5.0 | TO-263-5_TabPin3 | U3 | 24 V to 5 V buck (logic, 3.3 V LDO). |
 | 1 | DRV8871DDAR ROLLER | Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm | U7 | Roller / ATO H-bridge, current limit set by 22k on ILIM (about 2.9 A). |

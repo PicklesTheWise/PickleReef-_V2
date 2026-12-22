@@ -129,6 +129,7 @@ L_PWR = "Inductor_SMD:L_12x12mm_H8mm"
 ESP_MOD = "RF_Module:ESP32-S3-WROOM-1U"  # external antenna on the U.FL connector
 USBC = "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
 TACT = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"  # JLC basic C318884
+TACT_SIDE = "Button_Switch_SMD:SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010"  # side push, JLC C110292
 WS2812 = "LED_THT:LED_D5.0mm-4_RGB_Wide_Pins"  # WS2812D-F5 5 mm through-hole addressable LED
 
 
@@ -880,6 +881,14 @@ def control_board():
         elif p.ref == "C9":
             p.value = "10n/50V"
     parts += [Rs("R28", "1k", "MENU_B_EXT", "MENU_B", "gylogic"), Cs("C26", "10n/50V", "MENU_B", "GND", "gylogic")]
+    # ESP32 RESET (SW1) and BOOT (SW2): side-push tact switches on the front edge, plungers facing the front panel
+    # (turned 180 deg; plunger tips 0.2 mm in from the edge), between J23 and the top-middle mounting hole, clear of
+    # the module's antenna end. The case presses them through a 4 mm slot in the front panel: a TPU cover in the slot
+    # pushes two PETG pins that slide in a printed guide block behind the panel (the board edge is 22 mm back).
+    for p in parts:
+        if p.ref in ("SW1", "SW2"):
+            p.footprint = TACT_SIDE
+            p.at, p.rot = ({"SW1": 76.0, "SW2": 84.0}[p.ref], 2.1), 180
     # input conditioning: 27 parts in two rows of 14 under the ESP32 (4.6 mm pitch, tighter than the packer's 4.95, so
     # they fit the module's width). Slots and pad direction chosen to minimise wiring to the ESP32 pins above and the
     # connectors / pull-up partners (half-perimeter wire length 1416 -> 1240 mm, swap / flip search)
@@ -1017,7 +1026,8 @@ def control_board():
     labels["J23"] = ("USB PANEL", 0.8)
     ref_pos["J23"] = (38.41, 9.3, 0.8)
     pad_labels += [("J23", str(i + 1), nm, 0, -2.2, 0.65) for i, nm in enumerate(["V", "D-", "D+", "G"])]
-    labels.update({"SW1": ("RST", 1.0), "SW2": ("BOOT", 1.0)})   # ESP32 EN and IO0 buttons
+    labels.update({"SW1": ("RST", 0.8), "SW2": ("BOOT", 0.8)})   # ESP32 EN and IO0 buttons
+    ref_pos.update({"SW1": (71.3, 2.1, 0.8), "SW2": (89.1, 2.1, 0.8)})   # outside the pair, on the switches' row
     # fuse ratings on the silk: reference + rating, so the right blade goes back in
     labels.update({f: (f"{f} {a}", 0.9) for f, a in [("F1", "10A"), ("F3", "2A"), ("F4", "2A"), ("F102", "4A"),
                                                     ("F103", "4A"), ("F104", "4A")]})

@@ -255,6 +255,7 @@ MODEL_OVERRIDES = {
     "Fuseholder_Clip-5x20mm_Littelfuse_111_Inline_P20.00x5.00mm_D1.05mm_Horizontal": _OWN + "Fuseholder_Clip-5x20mm.step",
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": _OWN + "USB_C_HRO_TYPE-C-31-M-12.step",
     "SW_Push_1P1T_XKB_TS-1187A": _OWN + "SW_TS-1187A.step",
+    "SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010": _OWN + "SW_SKRTLAE010.step",   # stand-in, KiCad has none
     "TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal":
         _OWN + "TerminalBlock_MetzConnect_Type175_RT02702HBLC.step",
     "Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm":
