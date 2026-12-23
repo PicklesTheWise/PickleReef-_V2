@@ -27,6 +27,10 @@ FUSE_MAINS = "Fuse:Fuseholder_Cylinder-5x20mm_Schurter_0031_8201_Horizontal_Open
 TB = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-{n}-5.08_1x0{n}_P5.08mm_Horizontal"
 TB35_3 = "TerminalBlock_Phoenix:TerminalBlock_Phoenix_PT-1,5-3-3.5-H_1x03_P3.50mm_Horizontal"
 TB_MAINS = "TerminalBlock_MetzConnect:TerminalBlock_MetzConnect_Type175_RT02703HBLC_1x03_P7.50mm_Horizontal"
+# Front panel bond: 6.3 mm (250 series) vertical PCB quick-connect tab, TE 63849-1 (two solder legs, 5.08 mm). The lead
+# carries a crimped, fully insulated 6.3 mm receptacle, so the earth does not rely on solder alone.
+PANEL_PE = "picklereef:FASTON_250_PCB_Tab_Vertical"
+PE_PAD = (66.0, 29.75)  # mains board: halfway between the F1 and F5 holders (board mm)
 TB_MAINS2 = "TerminalBlock_MetzConnect:TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal"
 XH = "Connector_JST:JST_XH_B{n}B-XH-A_1x0{n}_P2.50mm_Vertical"
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical"
@@ -91,8 +95,9 @@ def ic(ref, value, symbol, fp, pinmap, group, **kw):
 
 
 # Control board J17 <-> mains board J1, straight 10-way ribbon. Logic level (3.3 V) into the mains board's ULN2803.
-# Left column (odd pins) is GND / unused except pin 9; the right column escapes towards the ULN inputs.
-MAINS_RIBBON = ["GND", None, "GND", "HEAT_SSR2", None, "HEAT_SSR1", None, "HEAT_MASTER", "GP_CMD", "SKIMMER_CMD"]
+# Left column (odd pins) is GND except pin 9; the right column escapes towards the ULN inputs. Every spare pin is a
+# ground (pins 1, 2, 3, 5, 7), so each signal wire in the ribbon has a ground return beside it.
+MAINS_RIBBON = ["GND", "GND", "GND", "HEAT_SSR2", "GND", "HEAT_SSR1", "GND", "HEAT_MASTER", "GP_CMD", "SKIMMER_CMD"]
 
 
 def placed(P, order, xmin):
@@ -319,7 +324,9 @@ def control_base(with_pump=True, link=True):
     # ---- motors: H-bridge modules (DRV8871 input pull-downs keep both motors coasting with the DevKit in reset)
     P += [
         # DRV8871DDA H-bridges (datasheet: 0.1 uF + bulk on VM; RILIM sets the current limit, ITRIP = 64 kV / RILIM,
-        # so 22k = about 2.9 A). Input pull-downs inside keep both motors coasting with the module in reset.
+        # so 22k = about 2.9 A for the roller; the ATO's 47k = about 1.4 A, as its 4.8 W pump draws 0.4 A and a lower
+        # limit keeps a stalled pump from loading the 3 A 12 V buck). Input pull-downs inside keep both motors
+        # coasting with the module in reset.
         ic("U7", "DRV8871DDAR ROLLER", "DRV8871", HSOP8,
            [(1, "GND", "GND"), (2, "IN2", "ROLLER_PWM"), (3, "IN1", "ROLLER_DIR"), (4, "ILIM", "ILIM_R"),
             (5, "VM", "+12V"), (6, "OUT1", "ROLLER_M1"), (7, "PGND", "GND"), (8, "OUT2", "ROLLER_M2"),
@@ -336,7 +343,7 @@ def control_base(with_pump=True, link=True):
         # reads full or is unplugged (ATO_MAX pulled high by R26), so the pump stops even if the firmware hangs with it on
         Rs("R56", "1k", "ATO_ON", "ATO_IN1", "motor_b"),
         ic("Q6", "2N7002 overfill cut-off", "NMOS", SOT23, [(1, "G", "ATO_MAX"), (2, "S", "GND"), (3, "D", "ATO_IN1")], "motor_b"),
-        Rs("R46", "22k", "ILIM_A", "GND", "motor_b"), Cs("C24", "100n", "+12V", "GND", "motor_b"),
+        Rs("R46", "47k", "ILIM_A", "GND", "motor_b"), Cs("C24", "100n", "+12V", "GND", "motor_b"),
         CP("C25", "220u 25V", "+12V", "GND", "motor_b", fp=CP8),
         conn("J4", "ROLLER MOTOR", TB.format(n=2), ["ROLLER_M2", "ROLLER_M1"], "out_motor", rot=180),
         conn("J5", "ATO PUMP (1 = +)", TB.format(n=2), ["ATO_M1", "ATO_M2"], "out_motor", rot=180),
@@ -461,8 +468,8 @@ def mains():
     #   J2 (top right) -> F1 -> live bus down beside the slot: K2 COM/NC -> U3 line pin -> K1 COM/NC;
     #   K1 NO = heater live -> U1, U2 line pins. K1 has no fuse of its own, so its fuse slot holds the input
     #   suppression (X2 cap C1 and MOV RV1, after F1), tapped off K1's COM, with neutral fed in from J3.
-    #   Neutral runs down the back (edge side) of the output terminals.
-    #   PE is not on the board: earth wires go to the case busbar.
+    #   Neutral runs down the back (edge side) of the output terminals on the top layer; PE runs the same lane on
+    #   the bottom layer, from every terminal's PE pin, and out to J8 (the front panel's bond lead).
     # Finder 40.31 at (x, y): A1 (x, y), A2 (x, y+7.5), COM (x+20, y), NC (x+16.5, y+7.5), NO (x+23.5, y+7.5).
     # NC is tied to COM's net (both are the live bus), so the bus can run through it.
     relay = lambda ref, val, coil_n, com, no, y: ic(ref, val, "Relay_SPDT", RELAY,
@@ -507,16 +514,24 @@ def mains():
         # Input suppression in K1's fuse slot: L pads on the left (from K1 COM), N pads on the right.
         two("C1", "100n X2 275VAC P10", "C", X2CAP, "AC_L", "AC_N", "fixed", at=(fx + 3, rows["K1"] + 1), rot=0),
         two("RV1", "S10K275", "Varistor", MOV, "AC_L", "AC_N", "fixed", at=(fx + 3, rows["K1"] + 9), rot=0),
+        # X2 bleed (EN 60335-1 cl. 22.5): 1 Mohm across C1 takes the inlet pins below 34 V in about 0.3 s (120 nF
+        # worst case), 53 mW. A VR25 is rated 1.6 kV, so one part carries the full mains; if it ever shorted, F1 blows.
+        # It sits in the gap between C1 and RV1, pad 1 on the L tap, pad 2 on the N branch.
+        R("R7", "1M VR25 1.6kV", "AC_L", "AC_N", "fixed", fp=R1206, rot=0, at=(fx + 3, rows["K1"] + 5.65)),
     ]
-    # All five terminals on the right (rear) edge, wires entering from the powerCONs (rot 90: pin 1 = L at the
-    # bottom, pin 2 = N above it). PE is not on the board: it goes to an earth block in the case.
-    out = lambda ref, val, l, ly: conn(ref, val, TB_MAINS2, [l, "AC_N"], "fixed", at=(T, ly), rot=90)
+    # All five terminals on the right (rear) edge, wires entering from the powerCONs (rot 90: pin 1 = PE at the
+    # bottom, pin 2 = L, pin 3 = N above it). L and N keep their rows; PE is one pitch further down.
+    out = lambda ref, val, l, ly: conn(ref, val, TB_MAINS, ["AC_PE", l, "AC_N"], "fixed", at=(T, ly + 7.5), rot=90)
     P += [
         out("J2", "MAINS IN", "AC_L_IN", YF[0]),
         out("J6", "GP OUTLET", "AC_GP_OUT", YF[1]),
         out("J5", "SKIMMER", "AC_SK_OUT", YF[2]),
         out("J3", "HEATER 1", "AC_H1_OUT", YF[3]),
         out("J4", "HEATER 2", "AC_H2_OUT", YF[4]),
+        # Front panel bond: a 1.5 mm2 green/yellow lead crimped onto this tab runs to the panel's M4 earth stud. It
+        # sits as far forward as PE gets without crossing the live bus (in the clear patch between F1 and F5, fed
+        # from J2's PE).
+        conn("J8", "PANEL EARTH TE 63849-1", PANEL_PE, ["AC_PE"], "fixed", at=PE_PAD, rot=90),
     ]
     # Channel indicators on the SELV strip, below the ULN: each LED sits across its coil / SSR input (anode via
     # 4k7 to +12 V, cathode on the ULN output), so it lights when the channel is commanded (about 2 mA).
@@ -540,21 +555,31 @@ def mains():
         jlc=True, layers=2, mains_classes=True, signal_track=0.4, signal_clearance=0.3, via=(0.9, 0.45),
         slot=(S - 0.8, 4.0, S + 0.8, H - 4.0),  # x1, y1, x2, y2: 1.6 mm wide, uncut top and bottom
         gap=3.5,
-        slot_label_y=26,  # SELV / DANGER labels below J7 and J1 (which sit on the top edge)
-        # top-right hole pulled in past J2, so the neutral lane behind the terminals keeps its 4 mm
-        mounts=[(4, 4), (T - 11, 4), (4, H - 4), (T + 10, H - 4)],
+        slot_label_y=30,  # SELV / DANGER labels below J7 and J1 (which sit on the top edge)
+        # rear holes pulled in past J2 and J4 (between the fuse and the terminal), clear of the N / PE lanes
+        mounts=[(4, 4), (T - 11, 4), (4, H - 4), (T - 9.5, H - 4)],
         regions={
             "fixed": (0, 0, 0, 0),
         },
         power_nets=[],
         pad_labels=labels,
+        # Fuse ratings beside each holder (EN 60335-1 cl. 7: marked at the holder), on the side away from its
+        # reference, and L / N / E at every terminal pin, in the gap between the fuse holders and the terminals.
+        top_silk=[("T10A H 250V", fx + 11.25, YF[0] - 6.3, 1.2)]
+        + [(r, fx + dx, y + 6.3, 1.2) for r, dx, y in
+           (("T5A 250V", 11.25, YF[1]), ("T2A 250V", 19.5, YF[2]),   # T2A shifted clear of C1's reference
+            ("T1A 250V", 11.25, rows["U1"]), ("T1A 250V", 11.25, rows["U2"]))]
+        # (J4's E sits left of the rear mounting hole)
+        + [(t, T - (12.9 if (t, y) == ("E", YF[4]) else 8.7), y + d, 1.5)
+           for y in YF for t, d in (("E", 7.5), ("L", 0.0), ("N", -7.5))],
         # The solder side carries the 240 V copper too: warnings in the open lanes between the fuse rows.
-        bottom_silk=[("DANGER 240VAC", fx + 11, y, 2.0) for y in (29.5, 61.5, 125.5)] + [("SELV 12V", 10, 85, 1.5)],
+        bottom_silk=[("DANGER 240VAC", fx + 11, y, 2.0) for y in (36.5, 61.5, 125.5)] + [("SELV 12V", 10, 85, 1.5)],
         # The live bus is laid by hand: the autorouter keeps a flat 4 mm everywhere and will not use the lane
         # beside the slot, where the DRC allows 2.5 mm (the slot breaks the creepage path).
         # Every 240 V track is laid on both layers (same path, joined at the THT pads at each end): with 2 oz
         # copper that is four times the copper of the old 1 oz single-sided board, for the 10 A input.
-        stubs=stubs + [s + ("F",) for s in stubs if s[0].startswith("AC_")],
+        # (stubs that name a layer -- N on top, PE on the bottom, so the two lanes share the rear strip -- stay put)
+        stubs=stubs + [s + ("F",) for s in stubs if len(s) == 4 and s[0].startswith("AC_")],
     )
 
 def bus(S, fx, T, rows, yf):
@@ -573,7 +598,9 @@ def bus(S, fx, T, rows, yf):
     mova = lambda y: (S + 12.66, y + 6.5)  # MOV pad 1, under the output pin
     cl, cn = (fx + 3, k1 + 1), (fx + 13, k1 + 1)                # C1 pads: L, N
     rl, rn = (fx + 3, k1 + 9), (fx + 10.5, k1 + 9 + 1.63)       # RV1 pads: L, N
+    bl, bn = (fx + 3, k1 + 5.65), (fx + 13.16, k1 + 5.65)       # R7 (X2 bleed) pads: L, N
     L, H, M, V = "AC_L", "AC_L_HEAT", 2.5, 0.8
+    LW, SW, LX = 6.0, 5.5, T + 7.6       # rear N / PE lanes: width, stub width, centre line
     seg = lambda net, w, *pts: [(net, pts[i], pts[i + 1], w) for i in range(len(pts) - 1)]
     return (
         # live bus: F1 -> K2 COM/NC -> U3 line -> K1 COM/NC
@@ -581,8 +608,8 @@ def bus(S, fx, T, rows, yf):
         # mains in: J2's L pin straight into F1
         + seg("AC_L_IN", M, (fx + 22.5, yf[0]), (T, yf[0]))
         # suppression tap: K1 COM -> C1 -> RV1; neutral from J3's N pin -> RV1 -> C1
-        + seg(L, M, com(k1), cl, rl)
-        + seg("AC_N", M, (T, u1 - 7.5), (rn[0] + 3, u1 - 7.5), rn, cn)
+        + seg(L, M, com(k1), cl, bl, rl)
+        + seg("AC_N", M, (T, u1 - 7.5), (rn[0] + 3, u1 - 7.5), rn, bn, cn)
         # heater live: K1 NO -> U1 line -> U2 line
         + seg(H, M, no(k1), (S + 15.5, k1 + 14.5), (S + 5.5, k1 + 14.5), line(u1), movb(u1), line(u2), movb(u2))
         # switched outputs to their fuses (and the SSR MOVs)
@@ -590,9 +617,19 @@ def bus(S, fx, T, rows, yf):
         + seg("AC_SK_SW", M, mova(u3), outp(u3), (fx, yf[2]))
         + seg("AC_H1_SW", M, mova(u1), outp(u1), (fx, u1))
         + seg("AC_H2_SW", M, mova(u2), outp(u2), (fx, u2))
-        # neutral lane behind the terminals (between their bodies and the rear edge), a stub to every N pin
-        + seg("AC_N", M, (T + 7, yf[0] - 7.5), (T + 7, yf[4] - 7.5))
-        + [seg("AC_N", M, (T, y - 7.5), (T + 7, y - 7.5))[0] for y in yf]
+        # Neutral lane behind the terminals (between their pins and the rear edge), top layer only, with PE under it
+        # on the bottom. Both are 6 mm (5.5 mm stubs): 2 oz, about 30 C rise at the 25 A earth-continuity test
+        # (IEC 60335-1 27.5) and at 10 A neutral it barely warms. x = T + 7.6 keeps 3 mm from the L / N / PE pads
+        # and 3 mm from the rear edge.
+        + [s + ("F",) for s in seg("AC_N", LW, (LX, yf[0] - 7.5), (LX, yf[4] - 7.5))]
+        + [seg("AC_N", SW, (T, y - 7.5), (LX, y - 7.5))[0] + ("F",) for y in yf]
+        # PE: lane and a stub to every PE pin. J4's PE sits 4.75 mm from the edge, so its last leg is a narrower
+        # 8 mm diagonal (short, between the wide lane and the pad: it stays cool at the test current).
+        + [s + ("B",) for s in seg("AC_PE", LW, (LX, yf[0] + 7.5), (LX, yf[4] + 4.25))]
+        + [seg("AC_PE", SW, (T, y + 7.5), (LX, y + 7.5))[0] + ("B",) for y in yf[:4]]
+        + [seg("AC_PE", 3.2, (LX, yf[4] + 4.25), (T, yf[4] + 7.5))[0] + ("B",)]
+        # J2's PE also feeds the front panel bond tab J8, full width
+        + [s + ("B",) for s in seg("AC_PE", LW, (T, yf[0] + 7.5), (T - 7, PE_PAD[1]), PE_PAD)]
         # each fuse straight into its terminal's L pin
         + [seg(n, M, (fx + 22.5, y), (T, y))[0] for n, y in
            (("AC_GP_OUT", yf[1]), ("AC_SK_OUT", yf[2]), ("AC_H1_OUT", yf[3]), ("AC_H2_OUT", yf[4]))]
@@ -1055,7 +1092,7 @@ def control_board():
         regions=regions, pad_labels=pad_labels, conn_labels=labels,
         stubs=gyre_phase_stubs(cxs, cy, H - 8.27) + gyre_escape_stubs(cxs, cy)[0] + trunk_24v(cxs, cy),
         stub_vias=gyre_escape_stubs(cxs, cy)[1],
-        solid_gnd=list(mb["solid_gnd"]) + ["J22", "U101", "U102", "U104", "C115", "C135", "C155"],
+        solid_gnd=list(mb["solid_gnd"]) + ["J20", "J22", "U101", "U102", "U104", "C115", "C135", "C155"],
         power_nets=list(mb["power_nets"]) + ["VM_?", "VF_?", "U_?", "V_?", "W_?", "SW_?", "PGND_?", "BUCK5_IN"],
         sections=[(t[0], t[1] + {"INPUTS": ["gylogic"], "USB": ["spare"]}.get(t[0], []))
                   for t in mb["sections"] if t[0] not in ("POWER 12V / 5V", "SPARE I/O")] + [("12V BUCK", ["power"]), ("5V BUCK", ["bucks"])]

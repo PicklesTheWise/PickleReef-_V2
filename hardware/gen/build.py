@@ -258,6 +258,8 @@ MODEL_OVERRIDES = {
     "SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010": _OWN + "SW_SKRTLAE010.step",   # stand-in, KiCad has none
     "TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal":
         _OWN + "TerminalBlock_MetzConnect_Type175_RT02702HBLC.step",
+    "TerminalBlock_MetzConnect_Type175_RT02703HBLC_1x03_P7.50mm_Horizontal":   # 2-way stand-in plus one pitch
+        _OWN + "TerminalBlock_MetzConnect_Type175_RT02703HBLC.step",
     "Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm":
         "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step",
 }
@@ -328,6 +330,29 @@ def cnc_pads(fp, mains_nets):
         nx, ny = max(sx, need), max(sy, need)
         if (nx, ny) != (sx, sy):
             pad.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(mm(nx), mm(ny)))
+
+
+def trim_skrtlae010(fp):
+    """KiCad's SKRTLAE010 land pattern puts the outer contact pads 0.10 mm and the mounting pads 0.15 mm from the
+    Ø0.9 locating-peg holes, under the 0.25 mm hole-to-copper rule. Trim the copper on the side facing each peg
+    (the inner edges stay put, so the leads and tabs still land on their pads): outer contacts 0.75 -> 0.57 mm wide,
+    mounting pads 0.9 -> 0.78 mm tall. Works on the footprint's own (unrotated) pad positions."""
+    if "SKRTLAE010" not in fp.GetFPID().GetLibItemName().wx_str():
+        return
+    for p in fp.Pads():
+        if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+            continue
+        pos = p.GetFPRelativePosition()
+        x, y = pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)
+        sz = p.GetSize(pcbnew.F_Cu)
+        sx, sy = pcbnew.ToMM(sz.x), pcbnew.ToMM(sz.y)
+        sgn = 1 if x > 0 else -1
+        if p.GetNumber() == "1" and abs(sx - 0.75) < 1e-3:  # outer contacts at x ±1.225, 0.75 wide
+            p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(mm(0.57), mm(sy)))
+            p.SetFPRelativePosition(pcbnew.VECTOR2I(mm(sgn * (abs(x) - 0.09)), mm(y)))
+        elif p.GetNumber() == "MP" and abs(sy - 0.9) < 1e-3:  # mounting tabs at y 1.05, 0.9 tall
+            p.SetSize(pcbnew.F_Cu, pcbnew.VECTOR2I(mm(sx), mm(0.78)))
+            p.SetFPRelativePosition(pcbnew.VECTOR2I(mm(x), mm(y + 0.06)))
 
 
 def add_rect(board, x1, y1, x2, y2, layer, width=0.1):
@@ -537,6 +562,8 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
     fps = {fp.GetReference(): fp for fp in board.GetFootprints()}
     for ref in bd.get("solid_gnd", []):  # exposed-pad thermal vias: solid to the pours, not thermal spokes
         fps[ref].SetLocalZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
+    for fp in fps.values():
+        trim_skrtlae010(fp)
     # SMD parts left off the JLC order and soldered by hand: no stencil paste (bare pads, so the module sits flat), kept
     # out of the CPL, and the exposed-pad vias opened up to 0.7 mm and left unmasked on the back so solder can be fed
     # through from underneath to reach the centre ground pad
@@ -750,6 +777,8 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         ly = bd.get("slot_label_y", 3)
         add_text(board, "SELV 12V", x1 - 14, ly, pcbnew.F_SilkS, 1.5)
         add_text(board, "DANGER 240VAC", x2 + 22, ly, pcbnew.F_SilkS, 1.5)
+    for txt, bx, by, bs in bd.get("top_silk", []):  # free text on the component side (ratings, pin letters)
+        add_text(board, txt, bx, by, pcbnew.F_SilkS, bs)
     for txt, bx, by, bs in bd.get("bottom_silk", []):  # warnings on the solder side (mirrored: read from below)
         add_text(board, txt, bx, by, pcbnew.B_SilkS, bs, mirror=True)
         # Rule area SLOT_MARGIN: the DRU relaxes copper-to-edge clearance next to the internal slot

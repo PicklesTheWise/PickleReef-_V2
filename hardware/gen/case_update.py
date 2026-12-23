@@ -13,8 +13,10 @@ Placements (matrix: KiCad's STEP origin to the case; both boards sit on the 3 mm
 - control: front box, not rotated; kx=0 edge at the divider side, ky=0 edge (the panel
   connectors) at the front. x 20..230, y -136..-30.
 - mains: rear box, rotated -90 deg about Z, so its ky=0 edge (J1/J7) faces the divider wall and
-  its kx=0 edge faces the front. x -161..-7, y -138..-38. J1 sits at y -58.9..-38.5, the same
-  as the control board's J17, so the ribbon runs straight over the wall.
+  its kx=0 edge faces the front. x -161..-7, y -127..-27: front edge just behind the
+  front pillars, leaving 45 mm behind the terminals for the powerCON leads. J1 sits at
+  y -47.9..-27.5, 11 mm forward of the control board's J17, so the ribbon takes a slight dog-leg
+  over the wall.
 """
 import json
 import pathlib
@@ -30,8 +32,8 @@ BOARDS = {
                     matrix=[[1, 0, 0, 0], [0, 1, 0, -10], [0, 0, 1, 3]],
                     bbox=([20, -136, 3], [230, -30, 4.5])),
     "mains": dict(name="Mains PCB", body="picklereef-mains_PCB",
-                  matrix=[[0, 1, 0, 13], [-1, 0, 0, -18], [0, 0, 1, 3]],
-                  bbox=([-161, -138, 3], [-7, -38, 4.5])),
+                  matrix=[[0, 1, 0, 13], [-1, 0, 0, -7], [0, 0, 1, 3]],
+                  bbox=([-161, -127, 3], [-7, -27, 4.5])),
 }
 
 

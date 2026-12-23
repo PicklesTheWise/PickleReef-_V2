@@ -128,15 +128,15 @@ The ULN2803 sits on the mains board's SELV strip.
 | 6–8 | – | Spare (internal pull-downs hold them off) | – |
 
 ## Link to the mains board
-- **J17 ↔ mains J1:** a 2×5 shrouded IDC header with a 10-way ribbon, logic only.
+- **J17 ↔ mains J1:** a 2×5 shrouded IDC header with a 10-way ribbon, logic only. Every pin that isn't a signal is a ground, so each signal wire has a ground return beside it.
 - **J18 ↔ mains J7:** a 2-pin 5.08 mm screw terminal carrying 12 V for the coils and SSR inputs, about 150 mA.
 
 | Pin | Signal | Pin | Signal |
 |---|---|---|---|
-| 1 | GND | 2 | – |
+| 1 | GND | 2 | GND |
 | 3 | GND | 4 | `HEAT_SSR2` |
-| 5 | – | 6 | `HEAT_SSR1` |
-| 7 | – | 8 | `HEAT_MASTER` |
+| 5 | GND | 6 | `HEAT_SSR1` |
+| 7 | GND | 8 | `HEAT_MASTER` |
 | 9 | `GP_CMD` | 10 | `SKIMMER_CMD` |
 
 **No mains sense:** the UPS reports power loss.
