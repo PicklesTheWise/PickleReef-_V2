@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1090" viewBox="0 0 1800 1090" font-family="Segoe UI, Helvetica, Arial, sans-serif">
 <defs>
-<marker id="ac0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+<marker id="a2c6fbb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c6fbb"/></marker>
 <marker id="ae67e22" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#e67e22"/></marker>
 <marker id="a7d3c98" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d3c98"/></marker>
-<marker id="a2c6fbb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2c6fbb"/></marker>
+<marker id="ac0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
 <marker id="a555555" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#555555"/></marker>
 <style>.t{font-size:15px;font-weight:700}.b{font-size:13px;fill:#222}</style>
 </defs>
@@ -169,30 +169,30 @@
 <rect x="420" y="800" width="380" height="200" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
 <text x="432" y="822" class="t" fill="#b9770e">GYRE A DRIVE</text>
 <text x="432" y="842" class="b">F102 4 A fuse -&gt; RS101 5 mOhm shunt -&gt; VM</text>
-<text x="432" y="860" class="b">U101 MCF8315C sensorless FOC (3.5 A pk)</text>
+<text x="432" y="860" class="b">U101 MCF8316D sensorless FOC (8 A pk, 80 W)</text>
 <text x="432" y="878" class="b">U111 INA226 current + supply V (ch0)</text>
 <text x="432" y="896" class="b">SPEED &lt;- GPIO9,  FG -&gt; GPIO44</text>
 <text x="432" y="914" class="b">nFAULT -&gt; U9 P00 + red LED101</text>
 <text x="432" y="932" class="b">-&gt; J103 motor U / V / W  (24 V, 5-52 W)</text>
-<text x="432" y="950" class="b">MCF8315C tuning in its EEPROM (I2C)</text>
+<text x="432" y="950" class="b">MCF8316D tuning in its EEPROM (I2C)</text>
 <rect x="840" y="800" width="380" height="200" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
 <text x="852" y="822" class="t" fill="#b9770e">GYRE B DRIVE</text>
 <text x="852" y="842" class="b">F103 4 A fuse -&gt; RS102 5 mOhm shunt -&gt; VM</text>
-<text x="852" y="860" class="b">U102 MCF8315C sensorless FOC (3.5 A pk)</text>
+<text x="852" y="860" class="b">U102 MCF8316D sensorless FOC (8 A pk, 80 W)</text>
 <text x="852" y="878" class="b">U112 INA226 current + supply V (ch1)</text>
 <text x="852" y="896" class="b">SPEED &lt;- GPIO11,  FG -&gt; GPIO8</text>
 <text x="852" y="914" class="b">nFAULT -&gt; U9 P01 + red LED102</text>
 <text x="852" y="932" class="b">-&gt; J104 motor U / V / W  (24 V, 5-52 W)</text>
-<text x="852" y="950" class="b">MCF8315C tuning in its EEPROM (I2C)</text>
+<text x="852" y="950" class="b">MCF8316D tuning in its EEPROM (I2C)</text>
 <rect x="1260" y="800" width="380" height="200" rx="8" fill="#fff4dc" stroke="#b9770e" stroke-width="1.8"/>
 <text x="1272" y="822" class="t" fill="#b9770e">RETURN PUMP DRIVE</text>
 <text x="1272" y="842" class="b">F104 4 A fuse -&gt; RS103 5 mOhm shunt -&gt; VM</text>
-<text x="1272" y="860" class="b">U104 MCF8315C sensorless FOC (3.5 A pk)</text>
+<text x="1272" y="860" class="b">U104 MCF8316D sensorless FOC (8 A pk, 80 W)</text>
 <text x="1272" y="878" class="b">U113 INA226 current + supply V (ch2)</text>
 <text x="1272" y="896" class="b">SPEED &lt;- GPIO10,  FG -&gt; GPIO12</text>
 <text x="1272" y="914" class="b">nFAULT -&gt; U9 P02 + red LED103</text>
 <text x="1272" y="932" class="b">-&gt; J105 motor U / V / W  (24 V, 5-52 W)</text>
-<text x="1272" y="950" class="b">MCF8315C tuning in its EEPROM (I2C)</text>
+<text x="1272" y="950" class="b">MCF8316D tuning in its EEPROM (I2C)</text>
 <rect x="30" y="780" width="320" height="220" rx="8" fill="#fafafa" stroke="#ccc"/>
 <text x="42" y="804" class="t" fill="#333">KEY</text>
 <path d="M44,830 L104,830" fill="none" stroke="#c0392b" stroke-width="3.5" stroke-linejoin="round"/>

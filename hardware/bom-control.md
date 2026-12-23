@@ -18,7 +18,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, with LCSC 
 | 3 | 1u/25V | C_0402_1005Metric | C111, C131, C151 |  |
 | 3 | 47n/50V | C_0402_1005Metric | C112, C132, C152 |  |
 | 3 | 1u/16V | C_0402_1005Metric | C113, C133, C153 |  |
-| 3 | 10u/50V | C_1210_3225Metric | C114, C134, C154 |  |
+| 6 | 10u/50V | C_1210_3225Metric | C114, C121, C134, C141, C154, C161 |  |
 | 3 | 1u/16V | C_0805_2012Metric | C116, C136, C156 |  |
 | 3 | 22u/10V | C_0603_1608Metric | C117, C137, C157 |  |
 | 2 | SS54C | D_SMC | D2, D3 |  |
@@ -27,14 +27,14 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, with LCSC 
 | 1 | USB-C (flash + serial) | USB_C_Receptacle_HRO_TYPE-C-31-M-12 | J20 |  |
 | 1 | 68uH 4A | L_12x12mm_H8mm | L1 |  |
 | 1 | 68uH 3A | L_12x12mm_H8mm | L2 |  |
-| 3 | 47uH | L_Bourns_SRN6045TA | L101, L102, L103 |  |
+| 3 | 47uH | L_Bourns_SRN6045TA | L101, L102, L103 | Bourns SRN6045TA-470M (or equal): saturation current 0.7 A or more (the drive buck current limit is 600 mA). |
 | 1 | FAULT A | LED_0805_2012Metric | LED101 |  |
 | 1 | FAULT B | LED_0805_2012Metric | LED102 |  |
 | 1 | FAULT P | LED_0805_2012Metric | LED103 |  |
 | 1 | 2N7002 overfill cut-off | SOT-23 | Q6 |  |
-| 4 | 100k | R_0805_2012Metric | R1, R118, R138, R158 |  |
+| 1 | 100k | R_0805_2012Metric | R1 |  |
 | 16 | 4k7 | R_0805_2012Metric | R2, R3, R15, R16, R17, R115, R135, R155, R170, R171, R172, R173, R174, R175, R176, R177 |  |
-| 23 | 10k | R_0805_2012Metric | R4, R5, R6, R12, R13, R26, R41, R49, R50, R102, R103, R110, R112, R113, R114, R130, R132, R133, R134, R150, R152, R153, R154 |  |
+| 11 | 10k | R_0805_2012Metric | R4, R5, R6, R12, R13, R26, R41, R49, R50, R102, R103 |  |
 | 17 | 1k | R_0805_2012Metric | R21, R22, R23, R24, R25, R27, R28, R56, R116, R117, R120, R136, R137, R140, R156, R157, R160 |  |
 | 1 | 2k2 | R_0805_2012Metric | R40 |  |
 | 1 | 20k | R_0805_2012Metric | R42 |  |
@@ -54,7 +54,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, with LCSC 
 | 1 | TCA9555PWR | TSSOP-24_4.4x7.8mm_P0.65mm | U9 | 16-bit I2C IO expander (0x20): floats, buttons and the three drive fault lines; INT to IO7. |
 | 1 | AMS1117-3.3 | SOT-223-3_TabPin2 | U11 |  |
 | 1 | USBLC6-2SC6 | SOT-23-6 | U12 | USB ESD protection. |
-| 3 | MCF8315C1VPWPR | HTSSOP-24-1EP_4.4x7.8mm_P0.65mm_EP3.4x7.8mm_Mask2.4x4.68mm_ThermalVias | U101, U102, U104 |  |
+| 3 | MCF8316DVRGFR | TI_VQFN-40-1EP_5x7mm_P0.5mm_EP3.7x5.7mm_ThermalVias | U101, U102, U104 | TI VQFN-40 RGF, 7 x 5 mm. 8 A peak, 80 W per channel. Same register map as the MCF8315C except the 3-bit lock modes (firmware handles it). |
 | 1 | TCA9546APWR | TSSOP-16_4.4x5mm_P0.65mm | U103 |  |
 | 3 | INA226AIDGSR | MSOP-10_3x3mm_P0.5mm | U111, U112, U113 | Pump current and voltage monitor, I2C address 0x40. |
 | 1 | BZT52C15 15V | D_SOD-123 | ZD1 |  |
@@ -63,7 +63,6 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, with LCSC 
 
 | Qty | Value | Footprint | References | Notes |
 |---|---|---|---|---|
-| 3 | PGND-GND tie | NetTie-2_SMD_Pad2.0mm | NT101, NT102, NT103 |  |
 | 1 | ESP32-S3-WROOM-1U-N16R8 | ESP32-S3-WROOM-1U | U1 | External antenna version (U.FL), needs a U.FL to SMA pigtail and a 2.4 GHz antenna. Buy separately (LCSC C3013946) and hand solder: JLC only places it under Standard PCBA. Pads are bare (no paste); feed solder into the ground pad through the 0.7 mm holes from the back. |
 
 ## Through-hole (hand solder)
@@ -73,11 +72,12 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, with LCSC 
 | 1 | 470u 35V | CP_Radial_D10.0mm_P5.00mm | C1 |  |
 | 4 | 220u 25V | CP_Radial_D8.0mm_P3.50mm | C2, C3, C23, C25 | Low-ESR, 105 C, 8 mm radial (for example Panasonic FR or Rubycon ZLH). C2/C3 are the buck output caps. |
 | 2 | 100u 10V | CP_Radial_D8.0mm_P3.50mm | C14, C41 |  |
-| 5 | 100u 50V | CP_Radial_D8.0mm_P3.50mm | C20, C21, C115, C135, C155 | Low-ESR, 105 C, 8 mm radial. C20/C21 are the buck input bulk caps, C115/C135/C155 the drive blocks' VM bulk. |
+| 2 | 100u 50V | CP_Radial_D8.0mm_P3.50mm | C20, C21 | Low-ESR, 105 C, 8 mm radial. C20/C21 are the buck input bulk caps, C115/C135/C155 the drive blocks' VM bulk. |
+| 3 | 220u 50V low-ESR | CP_Radial_D10.0mm_P5.00mm | C115, C135, C155 | Drive VM bulk: 10 mm radial, 105 C, ripple rating 1 A or more (for example Panasonic EEU-FR1H221). Hand-soldered. |
 | 1 | P6KE36A TVS | D_DO-15_P10.16mm_Horizontal | D1 | 600 W TVS, 30.8 V stand-off (clear of a 28.8 V lead-acid UPS charge), clamps about 50 V at 12 A, on the 24 V input. Band (cathode) to +24V. |
-| 1 | 10A mini blade | Fuseholder_Blade_Mini_Keystone_3568 | F1 |  |
+| 1 | 15A mini blade | Fuseholder_Blade_Mini_Keystone_3568 | F1 |  |
 | 2 | 2A mini blade | Fuseholder_Blade_Mini_Keystone_3568 | F3, F4 |  |
-| 3 | 4A mini blade | Fuseholder_Blade_Mini_Keystone_3568 | F102, F103, F104 |  |
+| 3 | 7.5A mini blade | Fuseholder_Blade_Mini_Keystone_3568 | F102, F103, F104 | Brown ATM mini blade, 32 V DC. 2.3 x the 3.3 A of an 80 W pump. |
 | 1 | 24V IN (UPS) | TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal | J1 |  |
 | 1 | ROLLER MOTOR | TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal | J4 |  |
 | 1 | ATO PUMP (1 = +) | TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal | J5 |  |

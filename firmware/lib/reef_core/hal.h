@@ -25,14 +25,14 @@ enum class Sensor : uint8_t {
 };
 enum class Probe : uint8_t { Heater1, Heater2, Ambient, Count };
 
-// One brushless drive block: MCF8315C plus the INA226 on its supply
+// One brushless drive block: MCF8316D plus the INA226 on its supply
 struct DriveInfo {
-    bool present = false;         // the MCF8315C answers on its mux channel
+    bool present = false;         // the MCF8316D answers on its mux channel
     bool monitor = false;         // the INA226 answers
     float volts = NAN, amps = NAN;
-    uint32_t gateFault = 0;       // MCF8315C GATE_DRIVER_FAULT_STATUS
-    uint32_t ctrlFault = 0;       // MCF8315C CONTROLLER_FAULT_STATUS
-    uint16_t state = 0;           // MCF8315C ALGORITHM_STATE
+    uint32_t gateFault = 0;       // MCF8316D GATE_DRIVER_FAULT_STATUS
+    uint32_t ctrlFault = 0;       // MCF8316D CONTROLLER_FAULT_STATUS
+    uint16_t state = 0;           // MCF8316D ALGORITHM_STATE
 };
 
 class Hal {
@@ -49,7 +49,10 @@ public:
     virtual uint32_t rpm(Motor m) = 0;               // from the drive's FG output; 0 for the roller
     virtual int32_t rollerCount() = 0;               // roller encoder, x4 quadrature counts (sign = direction)
     virtual DriveInfo drive(Motor m) = 0;            // ReturnPump, GyreA or GyreB
-    virtual void clearDriveFaults() = 0;
+    virtual void clearDriveFault(Motor m) = 0;       // CLR_FLT on one drive chip (harmless on a healthy one)
+    void clearDriveFaults() {
+        for (int i = 0; i < kDrives; ++i) clearDriveFault(static_cast<Motor>(i));
+    }
     virtual void lcd(uint8_t row, const char* text) = 0;   // row 0 or 1, exactly 16 characters
     virtual void statusLed(uint8_t r, uint8_t g, uint8_t b) = 0;
 

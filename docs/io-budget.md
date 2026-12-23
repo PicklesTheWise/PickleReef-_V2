@@ -18,12 +18,12 @@ The source of truth is `hardware/gen/boards.py` (`control_board()` for the contr
 
 | Channel | Devices |
 |---|---|
-| 0 | Gyre A: MCF8315C U101 and INA226 U111 (0x40) |
-| 1 | Gyre B: MCF8315C U102 and INA226 U112 (0x40) |
-| 2 | Return pump: MCF8315C U104 and INA226 U113 (0x40) |
+| 0 | Gyre A: MCF8316D U101 and INA226 U111 (0x40) |
+| 1 | Gyre B: MCF8316D U102 and INA226 U112 (0x40) |
+| 2 | Return pump: MCF8316D U104 and INA226 U113 (0x40) |
 | 3 | Spare header J21 (`SDA_X` / `SCL_X`) |
 
-Each MCF8315C sits alone on its channel with its INA226, so all three keep their default addresses and need no re-addressing.
+Each MCF8316D sits alone on its channel with its INA226, so all three keep their default addresses and need no re-addressing.
 
 ## Pins with special roles
 | GPIO | Role |
@@ -42,12 +42,12 @@ Each MCF8315C sits alone on its channel with its INA226, so all three keep their
 | 13 | `I2C_SDA` | I2C | 4.7 k to 3V3 | TCA9546A switch U103 (see above) |
 | 14 | `I2C_SCL` | I2C | 4.7 k to 3V3 | TCA9546A switch U103 |
 | 3 | `MUX_RST` | out | 10 k pull-up | TCA9546A RESET (active low) |
-| 9 | `SP_IO9` | PWM out | 100 k to GND at the chip | Gyre A MCF8315C SPEED (through 1 k) |
-| 11 | `SP_IO11` | PWM out | 100 k to GND at the chip | Gyre B MCF8315C SPEED |
-| 10 | `PUMP_PWM` | PWM out | 100 k to GND at the chip | Return pump MCF8315C SPEED |
-| 44 | `SP_IO44` | in (tach) | 4.7 k to 3V3, then 1 k / 1 nF | Gyre A MCF8315C FG |
-| 8 | `SP_IO8` | in (tach) | 4.7 k to 3V3, then 1 k / 1 nF | Gyre B MCF8315C FG |
-| 12 | `PUMP_TACH` | in (tach) | 4.7 k to 3V3, then 1 k / 1 nF | Return pump MCF8315C FG |
+| 9 | `SP_IO9` | PWM out | 1 M to GND inside the chip | Gyre A MCF8316D SPEED (through 1 k) |
+| 11 | `SP_IO11` | PWM out | 1 M to GND inside the chip | Gyre B MCF8316D SPEED |
+| 10 | `PUMP_PWM` | PWM out | 1 M to GND inside the chip | Return pump MCF8316D SPEED |
+| 44 | `SP_IO44` | in (tach) | 4.7 k to 3V3, then 1 k / 1 nF | Gyre A MCF8316D FG |
+| 8 | `SP_IO8` | in (tach) | 4.7 k to 3V3, then 1 k / 1 nF | Gyre B MCF8316D FG |
+| 12 | `PUMP_TACH` | in (tach) | 4.7 k to 3V3, then 1 k / 1 nF | Return pump MCF8316D FG |
 | 15 | `ROLLER_PWM` | PWM out | DRV8871 internal pull-down | Roller H-bridge U7 |
 | 16 | `ROLLER_DIR` | out | DRV8871 internal pull-down | Roller H-bridge U7 |
 | 18 | `ATO_ON` | out (on/off, no PWM) | **DRV8871 internal pull-down** | ATO driver U8 IN1. IN2 is tied to GND, so the pump can only run forward (J5 pin 1 = +). It's a 12 V 4.8 W brushless pump with its own controller, so no PWM and never reverse. It's off at boot, so it can't flood. It reaches IN1 through R56 (1 k); see `ATO_MAX` for the hardware cut-off. |
@@ -75,9 +75,9 @@ Every port powers up as an input with an internal 100 k pull-up. Leave them all 
 
 | Port | Net | Pull-up | Goes to |
 |---|---|---|---|
-| P00 | `FLT_A` | 5.1 k to the drive's own AVDD | Gyre A MCF8315C nFAULT (low = fault) |
-| P01 | `FLT_B` | 5.1 k to the drive's own AVDD | Gyre B MCF8315C nFAULT |
-| P02 | `FLT_P` | 5.1 k to the drive's own AVDD | Return pump MCF8315C nFAULT |
+| P00 | `FLT_A` | 5.1 k to the drive's own AVDD | Gyre A MCF8316D nFAULT (low = fault) |
+| P01 | `FLT_B` | 5.1 k to the drive's own AVDD | Gyre B MCF8316D nFAULT |
+| P02 | `FLT_P` | 5.1 k to the drive's own AVDD | Return pump MCF8316D nFAULT |
 | P03 | `ATO_MAX` | 10 k to 3V3, plus 1 k / 100 nF | Overfill float (J16). Open means tripped. **Hardware cut-off:** the same node drives the gate of Q6 (2N7002), which clamps the ATO driver's IN1 to GND whenever the float reads full or is unplugged. The pump stops even if the firmware hangs with `ATO_ON` high. |
 | P04 | `ATO_MIN` | internal, plus 1 k / 100 nF | ATO low-level float (J15); starts a top-up |
 | P05 | `FLOAT_ROLLER` | internal, plus 1 k / 100 nF | Roller trigger float (J11) |
@@ -104,13 +104,13 @@ Every pin is connected, and the pin names are on the silkscreen.
 GPIO45 must stay low at reset. GPIO46 must not be high while BOOT is held at reset. Select switch channel 3 before talking to anything on `SDA_X` / `SCL_X`.
 
 ## Brushless drive blocks (Gyre A, Gyre B, return pump)
-Three identical blocks along the bottom edge. Each one is a TI MCF8315C (HTSSOP-24, sensorless FOC, 3.5 A peak) driving its motor terminal (J103 / J104 / J105, U/V/W). The Gyres are 24 V, 5–52 W each (about 2.2 A).
+Three identical blocks along the bottom edge. Each one is a TI MCF8316D (VQFN-40, 7 × 5 mm, sensorless FOC, 8 A peak, 95 mΩ) driving its motor terminal (J103 / J104 / J105, U/V/W), sized for an 80 W pump at 24 V (3.3 A; fuse 7.5 A). The Gyres are 24 V, 5–52 W each (about 2.2 A); the return pump is a Jebao MDP-3500 (28 W) today.
 - **Supply:** +24 V → 4 A mini blade fuse (F102 / F103 / F104) → 5 mΩ 2512 shunt (RS101–RS103) → VM. The INA226 on each shunt has a 10 R / 100 nF filter. VBUS is tied to IN−, so it reads the motor supply voltage too.
-- **Speed and tach:** PWM on SPEED through 1 k; 100 k to GND holds SPEED low while the ESP32 is in reset. FG returns through a 4.7 k pull-up and a 1 k / 1 nF filter.
+- **Speed and tach:** the firmware writes the speed into the chip over I2C, so the motors keep running through an ESP32 reset. The same speed goes out as PWM on SPEED through 1 k: the chip's fallback after its own power-up (100 k to GND holds it low while the ESP32 is in reset). FG returns through a 4.7 k pull-up and a 1 k / 1 nF filter.
 - **Fault:** nFAULT lights the block's red LED (LED101–LED103) and goes to the IO expander (P00–P02), whose INT interrupts the ESP32 at once.
 - **Tie-offs:** BRAKE, DRVOFF, EXT_WD and EXT_CLK are pulled low through 10 k.
 - **Layout (datasheet 9.4.1):** the pin-pair caps sit on their pins. The motor current returns on its own power-ground net (`PGND_x`), which joins the board GND at one point through a net tie (NT101–NT103) at the bulk cap. Wide VM, PGND and phase copper is pre-laid.
-- **First power-up:** the motor parameters must be written to each chip's EEPROM over I2C, using TI's MCF8315C tuning guide. Test each motor on the bench before relying on it.
+- **First power-up:** the motor parameters must be written to each chip's EEPROM over I2C, using TI's MCF8316D tuning guide. Test each motor on the bench before relying on it.
 
 ## ULN2803A channel map (12 V low-side, on the mains board)
 The ULN2803 sits on the mains board's SELV strip.

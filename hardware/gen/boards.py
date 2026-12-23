@@ -640,10 +640,12 @@ def bus(S, fx, T, rows, yf):
 
 
 # ========================================================================= BRUSHLESS DRIVE BLOCKS (JLC)
-# One block per motor (Gyre A, Gyre B, return pump), placed on the control board by control_board(): MCF8315C sensorless-FOC
-# driver, INA226 on its supply, fuse, shunt and terminal. Gyres are 24 V, 5-52 W each (about 2.2 A).
+# One block per motor (Gyre A, Gyre B, return pump), placed on the control board by control_board(): MCF8316D sensorless-FOC
+# driver, INA226 on its supply, fuse, shunt and terminal. Every channel is sized for an 80 W pump at 24 V (3.3 A running,
+# 8 A peak): the Gyres take 5-52 W, the return pump (MDP-3500 today, 28 W) can grow to an MDP-10000 class 80 W pump.
 TSSOP16 = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 TSSOP24 = "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
+VQFN40 = "picklereef:TI_VQFN-40-1EP_5x7mm_P0.5mm_EP3.7x5.7mm_ThermalVias"   # MCF8316D RGF, see fp_rgf40.py
 # spare header J21 (2 x 6): odd pins along the bottom row, even pins along the top
 SPARE_HDR = ["+3V3", "GND", "+5V", "GND", "SDA_X", "SCL_X", "+3V3", "GND", "SP_IO48", "SP_IO46", "SP_IO45", "GND"]
 # (IO38 / IO47, once on pins 7 / 8, are the menu knob's S1 / S2 now; those two pins carry 3V3 / GND instead)
@@ -651,11 +653,13 @@ LED0805 = "LED_SMD:LED_0805_2012Metric"
 
 
 def gyre_channel_c(s, cx, cy):
-    """One motor channel of the drive board, identical for the pumps A, B and P (return pump): fuse -> shunt (INA226
-    current monitor) -> MCF8315C (24-pin HTSSOP, 0.65 mm pitch; TI SLLSFU1A) -> 3-way motor terminal. (cx, cy) = chip
-    centre. 3.5 A peak, 265 mohm H+L, no DIR pin, one VM / PGND / OUTx pin each; the motor outputs leave from the
-    bottom pins (OUTA bottom-left, OUTB / OUTC bottom-right). Parts keep the same refs per channel: A = U1 / C10.. /
-    R10.., B = U2 / C30.. / R30.., P = U4 / C50.. / R50.. (the INA226s are U11 / U12 / U13)."""
+    """One motor channel, identical for the pumps A, B and P (return pump): fuse -> shunt (INA226 current monitor) ->
+    MCF8316D (VQFN-40 RGF, 7 x 5 mm, 0.5 mm pitch; TI SLLSFX9A) -> 3-way motor terminal. (cx, cy) = chip centre.
+    8 A peak, 95 mohm H+L. Pins 1-12 down the left side (supplies, charge pump, VM 9-11, PGND 12), the outputs along
+    the bottom (OUTA 13/14, PGND 15, OUTB 16/17, PGND 18, OUTC 19/20), logic up the right side and along the top.
+    PGND is the board ground: the PGND pins tie straight into the exposed pad, whose 15 vias drop into the In1 plane
+    (one solid ground, datasheet 10.5.1). Parts keep the same refs per channel: A = U1 / C10.. / R10.., B = U2 /
+    C30.. / R30.., P = U4 / C50.. / R50.. (the INA226s are U11 / U12 / U13)."""
     n = lambda base: f"{base}_{s}"
     i = {"A": 1, "B": 2, "P": 3}[s]
     c0 = r0 = {"A": 10, "B": 30, "P": 50}[s]
@@ -663,43 +667,45 @@ def gyre_channel_c(s, cx, cy):
     ina = {"A": "U11", "B": "U12", "P": "U13"}[s]
     scl = {"A": "I2C_SCL", "B": "SCL_B", "P": "SCL_P"}[s]        # B and P sit behind enable buffers (same default address)
     a1, a0 = {"A": ("GND", "+3V3"), "B": ("+3V3", "GND"), "P": ("GND", "GND")}[s]   # INA226 0x41 / 0x44 / 0x40
-    pins = [(1, "nFAULT", n("FLT")), (2, "DVDD", n("DVDD")), (3, "DGND", "GND"), (4, "FB_BK", n("BK")),
-            (5, "GND_BK", "GND"), (6, "SW_BK", n("SW")), (7, "CPL", n("CPL")), (8, "CPH", n("CPH")), (9, "CP", n("CP")),
-            (10, "VM", n("VM")), (11, "PGND", n("PGND")), (12, "OUTA", n("U")),
-            (13, "OUTB", n("V")), (14, "OUTC", n("W")), (15, "DRVOFF", n("DRVOFF")), (16, "AGND", "GND"),
-            (17, "AVDD", n("AVDD")), (18, "SPEED", n("SPD")), (19, "FG", n("FG")), (20, "SDA", "I2C_SDA"),
-            (21, "SCL", scl), (22, "EXT_WD", n("WD")), (23, "EXT_CLK", n("CLK")), (24, "BRAKE", n("BRK")),
-            (25, "EP", "GND")]
+    pins = [(1, "DVDD", n("DVDD")), (2, "DGND", "GND"), (3, "FB_BK", n("BK")), (4, "GND_BK", "GND"),
+            (5, "SW_BK", n("SW")), (6, "CPL", n("CPL")), (7, "CPH", n("CPH")), (8, "CP", n("CP")),
+            (9, "VM", n("VM")), (10, "VM", n("VM")), (11, "VM", n("VM")), (12, "PGND", "GND"),
+            (13, "OUTA", n("U")), (14, "OUTA", n("U")), (15, "PGND", "GND"), (16, "OUTB", n("V")),
+            (17, "OUTB", n("V")), (18, "PGND", "GND"), (19, "OUTC", n("W")), (20, "OUTC", n("W")),
+            (21, "DRVOFF", "GND"), (22, "NC", "GND"), (23, "NC", "GND"), (24, "NC", "GND"), (25, "NC", "GND"),
+            (26, "AGND", "GND"), (27, "AVDD", n("AVDD")), (28, "SPEED", n("SPD")), (29, "FG", n("FG")),
+            (30, "SDA", "I2C_SDA"), (31, "SCL", scl), (32, "EXT_WD", "GND"), (33, "EXT_CLK", "GND"),
+            (34, "DIR", "GND"), (35, "BRAKE", "GND"), (36, "DACOUT1", None), (37, "DACOUT2", None),
+            (38, "SOX", None), (39, "ALARM", None), (40, "nFAULT", n("FLT")), (41, "EP", "GND")]
     g, gp, gw = f"gy{s}", f"gy{s}_pass", f"pwr{s}"
     P = [
-        ic(uref, "MCF8315C1VPWPR", "MCF8315C", HTSSOP24, pins, g, at=(cx, cy), rot=0),
-        # supply and charge pump caps (datasheet Table 9-1): small parts right at their pin pairs (DVDD 2/3, BK 4/5,
-        # CPL/CPH 7/8, CP/VM 9/10, VM/PGND 10/11), so every escape is a short straight run
-        Cs(f"C{c0 + 3}", "1u/16V", n("DVDD"), "GND", g, fp=C0402, at=(cx - 7.6, cy - 4.4)),
-        Cs(f"C{c0 + 7}", "22u/10V", n("BK"), "GND", g, fp=C0603, at=(cx - 7.6, cy - 2.2)),
-        Cs(f"C{c0 + 2}", "47n/50V", n("CPH"), n("CPL"), g, fp=C0402, at=(cx - 7.6, cy + 0.0)),
-        Cs(f"C{c0 + 1}", "1u/25V", n("CP"), n("VM"), g, fp=C0402, at=(cx - 7.6, cy + 2.2)),
-        # power ground (datasheet 9.4.1): PGND (pin 11) and the VM bypass / bulk caps' returns are their own net,
-        # joined to the analog ground (thermal pad, DGND, GND_BK, AGND, the In1 plane) at one point, the bulk cap
-        Cs(f"C{c0}", "100n/50V", n("VM"), n("PGND"), g, fp=C0402, at=(cx - 7.6, cy + 4.4)),
-        Cs(f"C{c0 + 4}", "10u/50V", n("VM"), n("PGND"), g, fp=C1210, at=(cx - 12.4, cy + 4.4)),
-        CP(f"C{c0 + 5}", "100u 50V", n("VM"), n("PGND"), g, fp=CP8, at=(cx - 15.0, cy + 11.5)),
-        two(f"NT{i}", "PGND-GND tie", "NetTie", NETTIE, "GND", n("PGND"), g, side="top", at=(cx - 8.6, cy + 13.5), rot=90),
+        ic(uref, "MCF8316DVRGFR", "MCF8316D", VQFN40, pins, g, at=(cx, cy), rot=0),
+        # supply and charge pump parts (pin functions table, SLLSFX9A section 5): placed by control_board()
+        Cs(f"C{c0 + 3}", "1u/16V", n("DVDD"), "GND", g, fp=C0402),
+        Cs(f"C{c0 + 7}", "22u/10V", n("BK"), "GND", g, fp=C0603),
+        Cs(f"C{c0 + 2}", "47n/50V", n("CPH"), n("CPL"), g, fp=C0402),      # rated >= 2 x VM
+        Cs(f"C{c0 + 1}", "1u/25V", n("CP"), n("VM"), g, fp=C0402),
+        # VM bypass: 100 n at the pins, two 10 u ceramics (they take the PWM ripple, ~1.7 A rms at 80 W) and a low-ESR
+        # bulk can, all on the VM copper zone (control_board) with their grounds dropped straight into the plane
+        Cs(f"C{c0}", "100n/50V", n("VM"), "GND", g, fp=C0402),
+        Cs(f"C{c0 + 4}", "10u/50V", n("VM"), "GND", g, fp=C1210),
+        Cs(f"C{c0 + 11}", "10u/50V", n("VM"), "GND", g, fp=C1210),
+        CP(f"C{c0 + 5}", "220u 50V low-ESR", n("VM"), "GND", g, fp=CP10),
         Cs(f"C{c0 + 6}", "1u/16V", n("AVDD"), "GND", g, at=(cx + 6.0, cy + 1.0)),
         # buck (inductor mode, output unused: the pin still needs its L and C): 47 uH / 22 uF
-        ic(f"L{i}", "47uH", "Inductor", L_SMALL, [(1, "1", n("SW")), (2, "2", n("BK"))], g, at=(cx - 15.5, cy - 4.5), rot=0),
-        # tie-offs: BRAKE low through 10 k, DRVOFF low, EXT_WD / EXT_CLK low (no DIR pin on the 24-pin package)
-        Rs(f"R{r0}", "10k", n("BRK"), "GND", gp),
-        Rs(f"R{r0 + 2}", "10k", n("DRVOFF"), "GND", gp), Rs(f"R{r0 + 3}", "10k", n("WD"), "GND", gp),
-        Rs(f"R{r0 + 4}", "10k", n("CLK"), "GND", gp),
+        ic(f"L{i}", "47uH", "Inductor", L_SMALL, [(1, "1", n("SW")), (2, "2", n("BK"))], g),
+        # unused inputs (DRVOFF, EXT_WD, EXT_CLK, DIR, BRAKE) tie straight into the exposed pad (pin functions table:
+        # "connect to AGND directly"); SPEED has its own 1 Mohm pull-down, so the motor stays off until commanded.
+        # Kept: the 1 k in the PWM line (no back-feed into an unpowered chip), external FG / nFAULT pull-ups (the
+        # internal ones need an EEPROM bit and a power cycle), the FG filter and the fault LED.
         Rs(f"R{r0 + 5}", "4k7", n("FG"), "+3V3", gp), Rs(f"R{r0 + 6}", "1k", n("FG"), f"FG_{s}_H", gp),
         Cs(f"C{c0 + 8}", "1n", f"FG_{s}_H", "GND", gp),
-        Rs(f"R{r0 + 7}", "1k", f"PWM_{s}_H", n("SPD"), gp), Rs(f"R{r0 + 8}", "100k", n("SPD"), "GND", gp),
+        Rs(f"R{r0 + 7}", "1k", f"PWM_{s}_H", n("SPD"), gp),
         Rs(f"R{r0 + 9}", "5k1", n("FLT"), n("AVDD"), gp), Rs(f"R{r0 + 10}", "1k", n("AVDD"), n("LEDA"), gp),
         ic(f"LED{i}", f"FAULT {s}", "LED", LED0805, [(1, "K", n("FLT")), (2, "A", n("LEDA"))], gp),
         # supply row straight above the chip, current flowing right to left: +24 V enters the fuse's right-hand pad,
-        # the fuse feeds the 5 mohm shunt, and the shunt's left pad (VM) drops straight down the cap column to pin 10.
-        # The INA226 sits at the left end next to the shunt, its four filter / decoupling parts in a row underneath.
+        # the fuse feeds the 5 mohm shunt (16 A full scale on the INA226), whose left pad (VM) drops through vias to a
+        # B.Cu feed down to the VM zone. The INA226 sits at the left end, its filter / decoupling parts underneath.
         F(f"F{i + 1}", "T3.15A", "+24V", n("VF"), gw, fp=FUSE_LV, at=(cx + 16.9, cy - 13.1), rot=180),
         two(f"RS{i}", "5mR 1% 2W 2512 shunt", "R", R2512, n("VF"), n("VM"), gw, at=(cx - 8.7, cy - 13.1), rot=180),
         ic(ina, "INA226AIDGSR", "INA226", MSOP10,
@@ -716,75 +722,111 @@ def gyre_channel_c(s, cx, cy):
     return P
 
 
+# Drive block layout, offsets from the chip centre (MCF8316D pads: left / right columns at x -/+2.4, pitch 0.5,
+# y -2.75 .. 2.75; bottom / top rows at y +/-3.4, x -1.75 .. 1.75; exposed pad 3.7 x 5.7).
+#   SW (pin 5) runs straight left, above the charge pump escapes, to the buck inductor up-left of the chip;
+#   CPL / CPH / CP (pins 6-8) escape left to C112 / C111 below it (router);
+#   VM pins 9-11 sit on an F.Cu VM zone that fills the area left of and below the chip and holds the 100 n, the two
+#   10 u and the bulk cap; the shunt feeds it from above on B.Cu (2 mm), with four vias at each end;
+#   the outputs leave the bottom row in pairs and fan out to the terminal (U left, V down, W right then down).
+GYRE_ZONE = [(-2.15, 1.0), (-2.15, 3.0), (-4.2, 3.0), (-4.2, 16.5), (-18.5, 16.5), (-18.5, 1.0)]
+
+
 def gyre_phase_stubs(cxs, cy, ty):
-    """Hand-laid motor phase copper (datasheet 9.4.1: wide traces on the high-current outputs). Per channel at chip
-    centre (cx, cy), terminal pads at y = ty. Each phase is 0.4 mm (the pad width) only while it is beside a
-    neighbouring pin, then 1.5 mm. U (pin 12) and V (pin 13) are corner pins and drop straight down; W (pin 14) steps
-    right past the pad ends, through 0.8 mm, then down."""
+    """Hand-laid motor phase copper (datasheet 10.5.1: wide traces on the high-current outputs). Each output pair is
+    necked to the pad width beside the PGND pins between them, joined, then widened to 0.9 and 1.5 mm. Terminal pads at
+    y = ty, x = cx - 2.94 / + 2.14 / + 7.22."""
     out = []
     for s, cx in cxs:
-        t = lambda dx: cx - 2.94 + dx          # terminal pads at cx - 2.94 / + 2.14 / + 7.22
-        for net, x0, xt in (("U", cx - 2.862, t(0.0)), ("V", cx + 2.862, t(5.08))):
-            out += [(f"{net}_{s}", (x0, cy + 3.575), (x0, cy + 4.1), 0.4, "F"),
-                    (f"{net}_{s}", (x0, cy + 4.1), (xt, ty), 1.5, "F")]
-        out += [(f"W_{s}", (cx + 2.862, cy + 2.925), (cx + 4.1, cy + 2.925), 0.4, "F"),
-                (f"W_{s}", (cx + 4.1, cy + 2.925), (cx + 4.7, cy + 3.5), 0.8, "F"),
-                (f"W_{s}", (cx + 4.7, cy + 3.5), (cx + 4.7, cy + 4.8), 1.5, "F"),
-                (f"W_{s}", (cx + 4.7, cy + 4.8), (t(10.16), ty), 1.5, "F")]
+        P = lambda dx, dy: (cx + dx, cy + dy)
+        for net, (xa, xb) in (("U", (-1.75, -1.25)), ("V", (-0.25, 0.25)), ("W", (1.25, 1.75))):
+            nn, xm = f"{net}_{s}", (xa + xb) / 2
+            out += [(nn, P(xa, 3.4), P(xa, 4.05), 0.25, "F"), (nn, P(xb, 3.4), P(xb, 4.05), 0.25, "F"),
+                    (nn, P(xa, 4.05), P(xb, 4.05), 0.4, "F")]
+        out += [("U_" + s, P(-1.5, 4.1), P(-1.5, 4.7), 0.9, "F"), ("U_" + s, P(-1.5, 4.7), P(-2.94, 6.6), 1.2, "F"),
+                ("U_" + s, P(-2.94, 6.6), (cx - 2.94, ty), 1.5, "F"),
+                ("V_" + s, P(0.0, 4.1), P(0.0, 5.0), 0.9, "F"), ("V_" + s, P(0.0, 5.0), P(2.14, 7.8), 1.2, "F"),
+                ("V_" + s, P(2.14, 7.8), (cx + 2.14, ty), 1.5, "F"),
+                ("W_" + s, P(1.5, 4.1), P(3.6, 4.1), 0.9, "F"), ("W_" + s, P(3.6, 4.1), P(4.4, 4.9), 1.2, "F"),
+                ("W_" + s, P(4.4, 4.9), P(4.4, 6.0), 1.5, "F"), ("W_" + s, P(4.4, 6.0), P(7.22, 10.0), 1.5, "F"),
+                ("W_" + s, P(7.22, 10.0), (cx + 7.22, ty), 1.5, "F")]
     return out
 
 
 def gyre_escape_stubs(cxs, cy):
-    """Pre-wired copper round the left-hand pins of each drive chip (pins at x -2.862, 0.65 mm pitch), identical in
-    every channel, laid out per the datasheet (9.4.1): small caps on their pin pairs, wide VM and PGND, PGND kept
-    separate from the analog ground and joined to it once, at the bulk cap.
-      DVDD (2) -> C113, BK (4) -> C117, SW (6) straight to the inductor, CPL (7) -> C112 near pad,
-      CPH (8) out and up to C112 far pad, CP (9) out and down to C111 far pad,
-      VM (10) -> C110 (100 n, upright on pins 10 / 11) -> C111 -> 1.0 mm to C114 (10 u) -> 1.5 mm to the bulk cap,
-      PGND (11) -> C110 -> C114 -> 1.5 mm to the bulk cap minus pad (net tie to GND there).
-    DGND (3) and GND_BK (5) tie inward to the exposed pad (analog ground)."""
+    """Pre-laid copper round each drive chip, identical in every channel: the ground pins tied into the exposed pad,
+    SW to the inductor, CP to its cap, the bypass caps' ground vias, and the shunt -> VM zone feed (F.Cu pad, four
+    0.8 mm vias, 2 mm on B.Cu, four vias up into the zone). Returns (stubs, vias)."""
     stubs, vias = [], []
-    for s, cx in cxs:
+    for k, (s, cx) in enumerate(cxs):
         P = lambda dx, dy: (cx + dx, cy + dy)
-        X = -2.862  # pin centres
-        sw, cpl, cph, cp, vm, bk, dv, pg = (f"{n}_{s}" for n in ("SW", "CPL", "CPH", "CP", "VM", "BK", "DVDD", "PGND"))
-        stubs += [(dv, P(X, -2.925), P(-4.6, -2.925), 0.3, "F"),
-                  (bk, P(X, -1.625), P(-4.6, -1.625), 0.3, "F"),
-                  (sw, P(X, -0.325), P(-7.0, -0.325), 0.3, "F"), (sw, P(-7.0, -0.325), P(-9.5, -0.325), 0.8, "F"),
-                  (cpl, P(X, 0.325), P(-4.6, 0.325), 0.25, "F"),
-                  (cph, P(X, 0.975), P(-5.56, 0.975), 0.25, "F"), (cph, P(-5.56, 0.975), P(-5.56, 0.325), 0.25, "F"),
-                  (cp, P(X, 1.625), P(-6.53, 1.625), 0.25, "F"), (cp, P(-6.53, 1.625), P(-6.53, 2.22), 0.25, "F"),
-                  (vm, P(X, 2.275), P(-4.6, 2.275), 0.4, "F"), (vm, P(-4.6, 2.22), P(-5.57, 2.22), 0.5, "F"),
-                  (vm, P(-5.57, 2.22), P(-5.57, 2.6), 0.6, "F"), (vm, P(-5.57, 2.6), P(-5.57, 3.0), 1.0, "F"),
-                  (vm, P(-5.57, 3.0), P(-7.6, 4.6), 1.0, "F"),
-                  (vm, P(-8.075, 6.5), P(-8.075, 7.5), 1.5, "F"), (vm, P(-8.075, 7.5), P(-12.1, 11.525), 1.5, "F"),
-                  (pg, P(X, 2.925), P(-4.6, 2.925), 0.4, "F"), (pg, P(-4.6, 3.18), P(-4.8, 4.4), 0.6, "F"),
-                  (pg, P(-5.125, 6.5), P(-5.125, 8.0), 1.5, "F"), (pg, P(-5.125, 8.0), P(-8.6, 11.475), 1.5, "F")]
-        stubs += [("GND", P(X, y), P(-1.5, y), 0.3, "F") for y in (-2.275, -0.975)]
-        # the tie's GND pad: vias straight into the In1 ground plane
-        vias += [("GND", P(dx, dy), 0.6, 0.3) for dx, dy in ((-8.6, 16.5), (-9.6, 15.5), (-7.6, 15.5))]
+        # ground pins into the exposed pad: DGND 2, GND_BK 4, PGND 12 (left); PGND 15 / 18 (bottom);
+        # NC 22-25 and AGND 26 (right, for heat); unused inputs (DRVOFF 21, EXT_WD 32, EXT_CLK 33, DIR 34, BRAKE 35)
+        stubs += [("GND", P(-2.4, y), P(-1.6, y), 0.25, "F") for y in (-2.25, -1.25, 2.75)]
+        stubs += [("GND", P(x, 3.4), P(x, 2.6), 0.25, "F") for x in (-0.75, 0.75)]
+        stubs += [("GND", P(2.4, y), P(1.6, y), 0.25, "F") for y in (2.25, 1.75, 1.25, 0.75, 0.25)]
+        stubs += [("GND", P(x, -3.4), P(x, -2.6), 0.25, "F") for x in (0.75, 1.25, 1.75)]   # BRAKE, DIR, EXT_CLK
+        stubs += [("GND", P(2.4, y), P(1.6, y), 0.25, "F") for y in (2.75, -2.75)]          # DRVOFF, EXT_WD
+        # SW: straight left above the charge pump escapes, up into the inductor's SW pad
+        stubs += [(f"SW_{s}", P(-2.4, -0.75), P(-7.6, -0.75), 0.3, "F"),
+                  (f"SW_{s}", P(-7.6, -0.75), P(-7.6, -1.8), 0.3, "F")]
+        # CP (pin 8) straight into C111's top pad
+        stubs += [(f"CP_{s}", P(-2.4, 0.75), P(-4.55, 0.82), 0.25, "F")]
+        # bypass cap grounds: C110 down to a via, the two 10 u caps out to two vias each
+        stubs += [("GND", P(-3.5, 2.78), P(-3.5, 3.7), 0.3, "F")]
+        vias += [("GND", P(-3.5, 3.7), 0.6, 0.3)]
+        for y, (v1, v2) in ((4.3, (3.6, 5.0)), (7.6, (7.0, 8.3))):
+            stubs += [("GND", P(-5.725, y), P(-4.5, v1), 0.5, "F"), ("GND", P(-5.725, y), P(-4.5, v2), 0.5, "F")]
+            vias += [("GND", P(-4.5, v1), 0.6, 0.3), ("GND", P(-4.5, v2), 0.6, 0.3)]
+        # DVDD / BK cap grounds
+        stubs += [("GND", P(-3.5, -4.88), P(-3.5, -5.7), 0.3, "F"), ("GND", P(-5.0, -3.675), P(-5.0, -4.5), 0.3, "F")]
+        vias += [("GND", P(-3.5, -5.7), 0.6, 0.3), ("GND", P(-5.0, -4.5), 0.6, 0.3)]
+        # VM feed: shunt VM pad (-11.66, -13.1) -> vias at y -10.9 -> B.Cu down -> vias at y 2.5 in the VM zone
+        vm = f"VM_{s}"
+        xs = (-13.3, -12.2, -11.1, -10.0)
+        stubs += [(vm, P(-11.66, -12.0), P(-11.66, -10.9), 1.2, "F"), (vm, P(xs[0], -10.9), P(xs[-1], -10.9), 1.0, "F"),
+                  (vm, P(xs[0], -10.9), P(xs[-1], -10.9), 1.0, "B"), (vm, P(-11.65, -10.9), P(-11.65, 2.5), 2.0, "B"),
+                  (vm, P(xs[0], 2.5), P(xs[-1], 2.5), 1.0, "B")]
+        vias += [(vm, P(x, y), 0.8, 0.4) for x in xs for y in (-10.9, 2.5)]
+        # supply: fuse VF pads (x -1.32, y -11.4 / -14.8) -> 2 mm F.Cu -> shunt VF pad (-5.74, -13.1)
+        vf = f"VF_{s}"
+        stubs += [(vf, P(-1.32, -14.8), P(-1.32, -11.4), 2.0, "F"), (vf, P(-1.32, -13.1), P(-5.74, -13.1), 2.0, "F")]
+        # Kelvin sense: each INA226 filter resistor taps its shunt pad directly, never the supply copper beyond it
+        # (R121 VF pad at (-4.71, -8.4), R122 VM pad at (-7.79, -9.2); both leave the pads' inner halves)
+        stubs += [(vf, P(-6.0, -11.7), P(-6.0, -10.6), 0.25, "F"), (vf, P(-6.0, -10.6), P(-4.71, -10.6), 0.25, "F"),
+                  (vf, P(-4.71, -10.6), P(-4.71, -8.4), 0.25, "F"),
+                  (vm, P(-11.3, -12.0), P(-9.2, -12.0), 0.25, "F"), (vm, P(-9.2, -12.0), P(-7.79, -10.6), 0.25, "F"),
+                  (vm, P(-7.79, -10.6), P(-7.79, -9.2), 0.25, "F")]
     return stubs, vias
 
 
+def gyre_zones(cxs, cy):
+    """The VM copper zone of each channel (F.Cu, above the GND pour): (net, layer, outline, priority)."""
+    return [(f"VM_{s}", "F", [(cx + x, cy + y) for x, y in GYRE_ZONE], 2) for s, cx in cxs]
+
+
 def trunk_24v(cxs, cy):
-    """Hand-laid 24 V input trunk on B.Cu (outer, 1 oz). The three drives take up to ~2.2 A each and the bucks ~1.6 A,
-    so J1 -> F1 -> Q1 carries up to ~8 A: far too much for the router's 1.2 mm power class. Positions follow the
-    24 V block (J1 pad 1 at (131.82, 5.39), F1 pads at x 121.9 / 131.82, Q1 G / D / S at x 130 / 127.46 / 124.92,
-    y 28) and the drive fuses (+24V pad at (cx + 21, cy - 14.8)). The bucks' feeds are left to the router."""
+    """Hand-laid 24 V input trunk. Three 80 W drives (3.3 A each) and the bucks (~1.6 A) put up to ~11.6 A through
+    J1 -> F1 -> Q1, far too much for the router's 1.2 mm power class. Laid twice: on B.Cu (outer, 1 oz) and again on
+    In2.Cu. Every segment ends on a through-hole pad (J1, F1, Q1, the drive fuse holders) or on the other copy's
+    junctions, so the two copies share the current with no extra vias. Positions follow the 24 V block (J1 pad 1 at
+    (131.82, 5.39), F1 pads at x 121.9 / 131.82, Q1 G / D / S at x 130 / 127.46 / 124.92, y 28) and the drive fuses
+    (+24V pad at (cx + 8.6, cy - 14.8)). The bucks' feeds are left to the router."""
     sy = 63.5                                   # strip between the Inputs box and the drive boxes (no THT pads)
     fy = cy - 14.8                              # drive fuse +24V pad row
-    fx = [cx + 21.0 for _, cx in cxs]           # 44.5, 96.0, 147.5
+    fx = [cx + 8.6 for _, cx in cxs]            # drive fuse +24V pads: 32.1, 83.6, 135.1
     qs = 124.92                                 # Q1 source pin
-    return [
+    segs = [
         ("VIN_RAW", (131.82, 5.39), (131.82, 18.5), 3.5),                  # J1 + straight down into F1
         ("VIN_F1", (121.9, 21.9), (121.9, 24.0), 3.5),                     # F1 -> Q1 drain, clear of the source pin
         ("VIN_F1", (121.9, 24.0), (127.46, 24.0), 3.5),
         ("VIN_F1", (127.46, 24.0), (127.46, 28.0), 1.6),                   # neck between the 2.54 mm pitch pins
         ("+24V", (qs, 28.0), (qs, 31.0), 1.6),                             # Q1 source: neck, then the full trunk
         ("+24V", (qs, 31.0), (qs, sy), 3.5),
-        ("+24V", (qs, sy), (fx[0], sy), 3.0),                              # left: Gyre A + Gyre B
-        ("+24V", (qs, sy), (fx[2], sy), 2.5),                              # right: return pump
-    ] + [("+24V", (x, sy), (x, fy), 2.5) for x in fx]                      # a drop into each 4 A drive fuse
+        ("+24V", (qs, sy), (fx[0], sy), 3.0),                              # left: Gyre A + Gyre B (6.6 A)
+        ("+24V", (qs, sy), (fx[2], sy), 2.5),                              # right: return pump (3.3 A)
+    ] + [("+24V", (x, sy), (x, fy), 2.5) for x in fx]                      # a drop into each 7.5 A drive fuse
+    return [(*q, "B") for q in segs] + [(*q, "2") for q in segs]
 
 
 # ========================================================================= CONTROL BOARD WITH THE DRIVES (JLC)
@@ -855,7 +897,7 @@ def control_board():
         if p.ref in ("C20", "C21"):
             p.at = (p.at[0] - 0.8, p.at[1])
     parts.append(F("F4", "2A mini blade", "+24V", "BUCK5_IN", "bucks", fp=FUSE_BLADE, at=(181.0 + BX, 57.5 + BY5), rot=0))
-    fuse_val = {"F1": "10A mini blade", "F3": "2A mini blade", "F4": "2A mini blade"}
+    fuse_val = {"F1": "15A mini blade", "F3": "2A mini blade", "F4": "2A mini blade"}
     for p in parts:
         if p.ref in fuse_val:
             p.value = fuse_val[p.ref]
@@ -988,27 +1030,28 @@ def control_board():
     # centre, keyed by Gyre A's refs (B: +20, P: +40, LED101 / 102 / 103). The INA226 decoupling cap C120 sits next
     # to the INA226.
     blk_at = {
-        "C120": (-18.5, -9.2, 180), "R122": (-13.6, -9.2, 180), "C119": (-8.7, -9.2, 180), "R121": (-3.8, -9.2, 180),
-        "R110": (12.7, -6.3, 0), "R117": (17.65, -6.3, 0), "C118": (22.6, -6.3, 180),
-        "R113": (12.7, -2.8, 0), "R114": (17.65, -2.8, 0), "R116": (22.6, -2.8, 0),
-        "R119": (12.7, 0.7, 180), "LED101": (17.65, 0.7, 0), "R115": (22.6, 0.7, 0),
-        "R112": (12.7, 4.2, 0), "R120": (17.65, 4.2, 0),
-        "R118": (22.6, 4.2, 0),
-        # pin-pair caps hard against the left pins (pad rows = pin rows, pads at x -4.6 / -5.56), the inductor turned so
-        # its SW pad faces pin 6 (one straight run), the 10 u VM cap just below the pin-10 caps, the bulk cap beyond it
-        "C113": (-5.08, -2.6, 180), "C117": (-5.5, -1.4, 180), "C112": (-5.08, 0.325, 0),
-        "C111": (-6.05, 2.22, 0), "C110": (-4.6, 2.7, 270),
-        # VM / PGND pair fans out to the 10 u and the bulk cap side by side (VM left, PGND right, never crossing);
-        # the PGND-GND net tie hangs off the bulk cap's minus pad
-        "L101": (-11.575, -0.325, 180), "C114": (-6.6, 5.6, 0), "C115": (-12.1, 11.5, 0), "NT101": (-8.6, 13.5, 90),
+        "C120": (-18.5, -9.2, 180), "C119": (-13.6, -9.2, 180), "R122": (-8.7, -9.2, 180), "R121": (-3.8, -8.4, 0),
+        # pass-through parts in a 2 x 4 block hard against the chip's right side (speed, tach, fault, AVDD)
+        "R119": (6.0, -7.4, 0), "R115": (6.0, -5.1, 0), "R117": (6.0, -2.8, 0), "C116": (6.0, -0.5, 0),
+        "R120": (13.2, -7.4, 0), "LED101": (13.2, -5.1, 0), "R116": (13.2, -2.8, 0), "C118": (13.2, -0.5, 0),
+        # MCF8316D supply parts (see the layout note over gyre_phase_stubs): DVDD and BK caps up-left of the chip, the
+        # inductor (SW pad down, BK pad up) beyond them, the charge pump caps under the SW run, the VM caps on the zone
+        "C113": (-3.5, -4.4, 90), "C117": (-5.0, -2.9, 90), "L101": (-9.8, -4.6, 90),
+        "C112": (-6.2, 0.35, 90), "C111": (-4.55, 1.3, 270), "C110": (-3.5, 2.3, 270),
+        "C114": (-7.2, 4.3, 0), "C121": (-7.2, 7.6, 0), "C115": (-16.5, 12.4, 0),
         # mini blade fuse, right edge in line with the grid's right edge, +24 V pad on the right, VF pad towards the shunt
-        "F102": (21.0, -11.4, 180)}
+        "F102": (8.6, -11.4, 180)}
     # silkscreen: cap column labelled on its left (2.2 mm pitch is too tight above each cap), shunt above itself,
     # inductor under itself, the VM cap above itself, the fault LED's label smaller (offsets from the chip centre)
-    blk_lbl = {"C113": (-5.08, -3.55, 0.6), "C117": (-7.75, -1.4, 0.5), "C112": (-7.0, 0.325, 0.6),
-               "C111": (-7.75, 2.9, 0.5), "C110": (-4.6, 3.95, 0.45), "RS101": (-8.7, -15.7),
-               "L101": (-11.575, -4.4), "C114": (-10.4, 5.6), "C115": (-16.4, 11.5), "LED101": (17.65, -0.95),
-               "F102": (3.4, -13.1, 0.9)}   # fuse label (with its rating) in the free space left of the holder
+    blk_lbl = {"C113": (-3.5, -6.5, 0.45), "C117": (-5.0, -5.3, 0.45), "C112": (-7.6, 0.35, 0.45),
+               "C111": (-5.75, 1.9, 0.4), "C110": (-3.5, 4.45, 0.4), "RS101": (-8.7, -15.7),
+               "L101": (-13.9, -4.6, 0.6), "C114": (-7.2, 2.4, 0.6), "C121": (-7.2, 9.7, 0.6),
+               "C115": (-14.0, 6.3, 0.8), "LED101": (16.4, -5.1, 0.6), "R121": (-1.2, -8.4, 0.6),
+               # the pass-through block: each label to the right of its part
+               **{r: (x + 2.75, y, 0.6) for x, rs in ((6.0, ("R119", "R115", "R117", "C116")),
+                                                     (13.2, ("R120", "LED101", "R116", "C118")))
+                  for r, y in zip(rs, (-7.4, -5.1, -2.8, -0.5)) if r != "LED101"},
+               "F102": (15.6, -13.1, 0.9)}   # fuse label (with its rating) in the free space left of the holder
     # buck blocks: fuse labels in the gap left of the holder, output cap label beside its can, inductor and diode
     # labels above their parts (clear of the regulator pins)
     ref_pos = {r: (x + BX, y + (BY if r in ("F3", "C2", "L1", "D2") else BY5), 1.0)
@@ -1031,7 +1074,7 @@ def control_board():
         for ra, (dx, dy, *sz) in blk_lbl.items():
             ref_pos[chan_ref(ra, k)] = (cx_ + dx, cy + dy, sz[0] if sz else 0.8)
         fz = next(q for q in parts if q.ref == chan_ref("F102", k))
-        fz.footprint, fz.value = FUSE_BLADE, "4A mini blade"   # fast blade: 4 A clears the ~2.2 A running current
+        fz.footprint, fz.value = FUSE_BLADE, "7.5A mini blade"   # fast blade: 2.3 x the 3.3 A of an 80 W pump
     regions = dict(mb["regions"])
     regions["inputs"] = (50, 31.5, 64, 9.5)   # input conditioning: two rows under the ESP32, same width
     regions["bank"] = (20, 43.5, 86, 17, "ordered")   # narrower: the top row ends at the spare level input, FLOW wraps
@@ -1066,8 +1109,8 @@ def control_board():
     labels.update({"SW1": ("RST", 0.8), "SW2": ("BOOT", 0.8)})   # ESP32 EN and IO0 buttons
     ref_pos.update({"SW1": (71.3, 2.1, 0.8), "SW2": (89.1, 2.1, 0.8)})   # outside the pair, on the switches' row
     # fuse ratings on the silk: reference + rating, so the right blade goes back in
-    labels.update({f: (f"{f} {a}", 0.9) for f, a in [("F1", "10A"), ("F3", "2A"), ("F4", "2A"), ("F102", "4A"),
-                                                    ("F103", "4A"), ("F104", "4A")]})
+    labels.update({f: (f"{f} {a}", 0.9) for f, a in [("F1", "15A"), ("F3", "2A"), ("F4", "2A"), ("F102", "7.5A"),
+                                                    ("F103", "7.5A"), ("F104", "7.5A")]})
     # motor terminal names to the right of the terminal, level with its pads (clear of the phase tracks)
     labels.update({j: ("MOTOR", 1.3, 15.35, 6.3) for j in ("J103", "J104", "J105")})  # block name is on the box
     bd = dict(mb)
@@ -1092,8 +1135,9 @@ def control_board():
         regions=regions, pad_labels=pad_labels, conn_labels=labels,
         stubs=gyre_phase_stubs(cxs, cy, H - 8.27) + gyre_escape_stubs(cxs, cy)[0] + trunk_24v(cxs, cy),
         stub_vias=gyre_escape_stubs(cxs, cy)[1],
+        copper_zones=gyre_zones(cxs, cy),
         solid_gnd=list(mb["solid_gnd"]) + ["J20", "J22", "U101", "U102", "U104", "C115", "C135", "C155"],
-        power_nets=list(mb["power_nets"]) + ["VM_?", "VF_?", "U_?", "V_?", "W_?", "SW_?", "PGND_?", "BUCK5_IN"],
+        power_nets=list(mb["power_nets"]) + ["VM_?", "VF_?", "U_?", "V_?", "W_?", "SW_?", "BUCK5_IN"],
         sections=[(t[0], t[1] + {"INPUTS": ["gylogic"], "USB": ["spare"]}.get(t[0], []))
                   for t in mb["sections"] if t[0] not in ("POWER 12V / 5V", "SPARE I/O")] + [("12V BUCK", ["power"]), ("5V BUCK", ["bucks"])]
         + [(names[s_], [f"gy{s_}", f"gy{s_}_pass", f"pwr{s_}", f"motor{s_}"]) for s_, _ in cxs],

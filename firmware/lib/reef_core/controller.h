@@ -16,7 +16,7 @@ enum Alarm : uint32_t {
     ALM_ATO_TIMEOUT = 1u << 3,   // latched
     ALM_ATO_FLOATS = 1u << 4,    // latched: low float dry with the max float tripped (stuck or unplugged float)
     ALM_ROLLER = 1u << 5,        // latched: jammed, or the float stays high (roll used up?)
-    ALM_FAULT_A = 1u << 6,       // drive faults, with the chip's reason as the detail
+    ALM_FAULT_A = 1u << 6,       // latched: drive faults, with the chip's reason as the detail (auto-cleared, see pumps())
     ALM_FAULT_B = 1u << 7,
     ALM_FAULT_P = 1u << 8,
     ALM_NO_FLOW = 1u << 9,
@@ -134,6 +134,14 @@ private:
     int32_t rollerStartCount_ = 0, rollerMoveCount_ = 0;
     uint8_t rollerTries_ = 0;
     bool noFlowSeen_ = false;
+    // drive fault recovery (pumps()): the chip retries lock faults by itself; one that stays faulted is cleared by
+    // the firmware after 1, 2, 5, 10 min, then every 15 min, for as long as it lasts
+    struct DriveRecovery {
+        bool faulted = false;
+        uint8_t clears = 0;          // firmware clears in this episode
+        uint32_t nextClear = 0, okSince = 0;
+    };
+    DriveRecovery rec_[kDrives];
     uint32_t noFlowSince_ = 0;
     bool skimHighSeen_ = false;
     uint32_t skimHighSince_ = 0;

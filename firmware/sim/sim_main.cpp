@@ -20,7 +20,7 @@
 #include <vector>
 
 #include "app.h"
-#include "mcf8315_regs.h"
+#include "mcf8316_regs.h"
 
 using namespace reef;
 
@@ -60,7 +60,9 @@ public:
     bool jammed = false;      // roller motor stalled: the encoder doesn't move
     bool noSupply = false;    // drive 24 V fuse blown: drives read faulted, INA226 reads ~0 V
     int clears = 0;           // drive fault clears requested by the firmware
+    bool faultClears = false; // a clear fixes the fault (a passing jam); false = it comes straight back
     bool fault_[3] = {};    // return pump, gyre A, gyre B
+    bool crc_[3] = {};      // a corrupted I2C packet: the chip drops it, keeps driving, holds nFAULT low
     bool unplug_[3] = {};   // heater 1, heater 2, ambient probe
     double probe2Off = 0;   // probe 2 reads this much high (a drifting probe)
     bool deadHeaters = false, welded = false;   // both elements dead / heater 1's SSR welded on
@@ -75,9 +77,9 @@ public:
             case Sensor::AtoMax: return maxStuckTripped || maxUp_;
             case Sensor::RollerFloat: return clog >= 1.0;
             case Sensor::SkimmerFloat: return skimHigh;
-            case Sensor::FaultP: return fault_[0] || noSupply;   // nFAULT pull-ups run from the chip's own supply
-            case Sensor::FaultA: return fault_[1] || noSupply;
-            case Sensor::FaultB: return fault_[2] || noSupply;
+            case Sensor::FaultP: return fault_[0] || crc_[0] || noSupply;   // nFAULT pull-ups run from the chip's own supply
+            case Sensor::FaultA: return fault_[1] || crc_[1] || noSupply;
+            case Sensor::FaultB: return fault_[2] || crc_[2] || noSupply;
             default: return false;
         }
     }
@@ -110,12 +112,19 @@ public:
         if (fault_[i] && !noSupply) {
             d.ctrlFault = mcf::CF_CONTROLLER_FAULT | mcf::CF_MTR_LCK | mcf::CF_ABN_SPEED;
             d.state = mcf::STATE_FAULT;
+        } else if (crc_[i] && !noSupply) {
+            d.ctrlFault = mcf::CF_CONTROLLER_FAULT | mcf::CF_I2C_CRC;
+            d.state = motor_[i] > 0 ? 9 : 0;
         } else {
             d.state = motor_[i] > 0 ? 9 : 0;
         }
         return d;
     }
-    void clearDriveFaults() override { ++clears; }   // a real lock comes straight back, so the fault stays
+    void clearDriveFault(Motor m) override {
+        ++clears;
+        crc_[idx(m)] = false;
+        if (faultClears) fault_[idx(m)] = false;
+    }
     void lcd(uint8_t row, const char* text) override {
         memcpy(lcd_[row & 1], text, 16);
         lcd_[row & 1][16] = 0;
@@ -860,7 +869,32 @@ int selfTest() {
     lcd(h, "pump drive locked");
     check((app.ctl.alarms() & ALM_FAULT_P) && !strcmp(app.ctl.alarmDetail(ALM_FAULT_P), "Locked (speed)"),
           "pump drive fault shows the chip's reason");
+    {   // the fault stays: the chip's own retries come first, then the firmware clears it, backing off
+        const int c0 = h.clears;
+        runFor(h, app, 57);
+        const bool waited = h.clears == c0;
+        runFor(h, app, 2);
+        check(waited && h.clears == c0 + 1, "still faulted after 1 min: the firmware clears the drive");
+        runFor(h, app, 115);
+        const bool backedOff = h.clears == c0 + 1;
+        runFor(h, app, 5);
+        check(backedOff && h.clears == c0 + 2, "second clear 2 min later");
+        h.faultClears = true;   // the jam has passed: the next clear (5 min later) sticks
+        runFor(h, app, 300);
+        lcd(h, "pump recovered");
+        check(h.clears == c0 + 3 && !h.fault_[0] && h.motor_[0] > 0.7f && (app.ctl.alarms() & ALM_FAULT_P) &&
+                  !strcmp(app.ctl.alarmDetail(ALM_FAULT_P), "Auto-cleared x3"),
+              "third clear sticks: pump running, alarm kept (latched) so you see it happened");
+        h.faultClears = false;
+        app.ctl.clearAlarms();
+        runFor(h, app, 2);
+        check(!(app.ctl.alarms() & ALM_FAULT_P), "Clear alarms clears the drive alarm");
+    }
     h.fault_[0] = false;
+    h.crc_[1] = true;   // noise corrupts one I2C packet to Gyre A
+    runFor(h, app, 2);
+    check(!h.crc_[1] && !(app.ctl.alarms() & ALM_FAULT_A) && h.motor_[1] > 0.0f,
+          "I2C CRC error: cleared at once, no drive alarm, gyre keeps running");
     h.noSupply = true;
     runFor(h, app, 2);
     lcd(h, "drive fuse blown");
@@ -1094,8 +1128,11 @@ int selfTest() {
         h4.store_["pumpPct"] = {1, 2};       // wrong size (a changed type): ignored, default used
         h4.store_["oldSetting"] = {1, 2, 3}; // a key this firmware doesn't know: ignored
         h4.water = 25.0;                     // the cause has gone while it was off
+        const float pumpBefore = h4.motor_[0], gyreBefore = h4.motor_[1];
         App a5(h4);                          // power back on
         a5.begin();
+        check(pumpBefore > 0.5f && h4.motor_[0] == pumpBefore && h4.motor_[1] == gyreBefore,
+              "a restart doesn't stop the return pump or gyres (they keep their speed until the first tick)");
         runFor(h4, a5, 2);
         lcd(h4, "after restart");
         check(std::fabs(a5.settings.setpoint - 26.3f) < 0.001f && a5.settings.pumpPct == 80, "settings kept; a bad key falls back to its default");

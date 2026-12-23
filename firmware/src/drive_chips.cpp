@@ -3,7 +3,7 @@
 #include <Arduino.h>
 
 #include "i2c_bus.h"
-#include "mcf8315_regs.h"
+#include "mcf8316_regs.h"
 #include "pins.h"
 
 namespace {
@@ -18,10 +18,10 @@ uint8_t crc8(const uint8_t* data, size_t n, uint8_t crc = 0xFF) {   // x^8 + x^2
 
 }  // namespace
 
-// ---------------------------------------------------------------- MCF8315C
+// ---------------------------------------------------------------- MCF8316D
 
 // Read with CRC: [addr+W] cw2 cw1 cw0, repeated start, [addr+R] data (LSB first) crc
-bool Mcf8315::readAt(uint8_t addr, uint16_t reg, uint8_t len, uint32_t& value) {
+bool Mcf8316::readAt(uint8_t addr, uint16_t reg, uint8_t len, uint32_t& value) {
     if (!bus.select(channel_)) return false;
     const uint32_t cw = mcf::CW_READ | mcf::CW_CRC | (len == 4 ? mcf::CW_DLEN32 : mcf::CW_DLEN16) | (reg & 0xFFF);
     uint8_t pkt[4 + 1 + 4] = {static_cast<uint8_t>(addr << 1), static_cast<uint8_t>(cw >> 16),
@@ -39,23 +39,23 @@ bool Mcf8315::readAt(uint8_t addr, uint16_t reg, uint8_t len, uint32_t& value) {
     return true;
 }
 
-bool Mcf8315::read(uint16_t reg, uint8_t len, uint32_t& value) {
+bool Mcf8316::read(uint16_t reg, uint8_t len, uint32_t& value) {
     if (!addr_) return false;
     const bool ok = readAt(addr_, reg, len, value);
     bus.result(ok);
     return ok;
 }
 
-bool Mcf8315::read32(uint16_t reg, uint32_t& value) { return read(reg, 4, value); }
+bool Mcf8316::read32(uint16_t reg, uint32_t& value) { return read(reg, 4, value); }
 
-bool Mcf8315::read16(uint16_t reg, uint16_t& value) {
+bool Mcf8316::read16(uint16_t reg, uint16_t& value) {
     uint32_t v = 0;
     if (!read(reg, 2, v)) return false;
     value = static_cast<uint16_t>(v);
     return true;
 }
 
-bool Mcf8315::write32(uint16_t reg, uint32_t value) {
+bool Mcf8316::write32(uint16_t reg, uint32_t value) {
     if (!addr_ || !bus.select(channel_)) return false;
     const uint32_t cw = mcf::CW_CRC | mcf::CW_DLEN32 | (reg & 0xFFF);
     uint8_t pkt[1 + 3 + 4] = {static_cast<uint8_t>(addr_ << 1), static_cast<uint8_t>(cw >> 16),
@@ -70,7 +70,7 @@ bool Mcf8315::write32(uint16_t reg, uint32_t value) {
     return ok;
 }
 
-bool Mcf8315::find() {
+bool Mcf8316::find() {
     addr_ = 0;
     if (!bus.select(channel_)) return false;
     TwoWire& w = bus.wire();
@@ -80,7 +80,7 @@ bool Mcf8315::find() {
         w.beginTransmission(a);
         if (w.endTransmission() != 0) continue;
         uint32_t v;
-        if (readAt(a, mcf::ALGO_STATUS, 4, v)) {   // a CRC-checked answer: it really is the MCF8315C
+        if (readAt(a, mcf::ALGO_STATUS, 4, v)) {   // a CRC-checked answer: it really is the MCF8316D
             addr_ = a;
             return true;
         }

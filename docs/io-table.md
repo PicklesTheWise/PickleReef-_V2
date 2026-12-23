@@ -73,7 +73,7 @@ Leave every port as an input. That's the power-on default, with an internal 100 
 | 0x20 | TCA9555 IO expander (U9) | Main bus (always visible) |
 | 0x70 | TCA9546A mux (U103) | Main bus (always visible) |
 | 0x40 | INA226 (U111 / U112 / U113) | Mux channel 0 / 1 / 2 |
-| EEPROM-set | MCF8315C (U101 / U102 / U104) | Mux channel 0 / 1 / 2 |
+| EEPROM-set | MCF8316D (U101 / U102 / U104) | Mux channel 0 / 1 / 2 |
 | – | Spare header J21 (`SDA_X` / `SCL_X`) | Mux channel 3 |
 
 Open only one mux channel at a time: all three drive channels use the same addresses.

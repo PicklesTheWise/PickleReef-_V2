@@ -266,9 +266,10 @@ MODEL_OVERRIDES = {
 
 
 # Mini blade fuses: the holder's stock model is empty, so each holder also gets a fuse in its rating's standard colour
-# (2 A grey, 4 A pink, 10 A red). The fuse models share the holder's origin and sit seated in its slots.
+# (2 A grey, 4 A pink, 7.5 A brown, 10 A red, 15 A blue). The fuse models share the holder's origin and sit seated in its slots.
 FUSE_MODELS = {"2A": "Fuse_Mini_Blade_2A_grey.step", "4A": "Fuse_Mini_Blade_4A_pink.step",
-               "10A": "Fuse_Mini_Blade_10A_red.step"}
+               "7.5A": "Fuse_Mini_Blade_7.5A_brown.step", "10A": "Fuse_Mini_Blade_10A_red.step",
+               "15A": "Fuse_Mini_Blade_15A_blue.step"}
 
 
 def add_fuse_model(fp, part):
@@ -831,6 +832,23 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         t.SetNet(board.FindNet(net))
         t.SetLocked(True)
         board.Add(t)
+    # Copper zones of a net (a motor drive's VM): filled with the pours after routing, above them in priority. The router
+    # sees each one as a plane of its net and keeps other nets out.
+    for net, lay, pts, prio in bd.get("copper_zones", []):
+        z = pcbnew.ZONE(board)
+        z.SetLayer({"F": pcbnew.F_Cu, "B": pcbnew.B_Cu, "2": pcbnew.In2_Cu}[lay])
+        z.SetNet(board.FindNet(net))
+        z.SetZoneName(f"{net}_ZONE")
+        z.SetAssignedPriority(prio)
+        o = z.Outline()
+        o.NewOutline()
+        for px, py in pts:
+            o.Append(mm(px + ORIGIN[0]), mm(py + ORIGIN[1]))
+        z.SetLocalClearance(mm(0.25))
+        z.SetMinThickness(mm(0.25))
+        z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        board.Add(z)
     for net, q, dia, drill in bd.get("stub_vias", []):  # locked through vias joining stub layers
         v = pcbnew.PCB_VIA(board)
         v.SetPosition(V(*pt(q)))

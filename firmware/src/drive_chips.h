@@ -1,10 +1,10 @@
-// MCF8315C motor drive and INA226 supply monitor, each alone on its mux channel.
+// MCF8316D motor drive and INA226 supply monitor, each alone on its mux channel.
 #pragma once
 #include <cstdint>
 
-class Mcf8315 {
+class Mcf8316 {
 public:
-    explicit Mcf8315(uint8_t channel) : channel_(channel) {}
+    explicit Mcf8316(uint8_t channel) : channel_(channel) {}
     bool find();                                   // scan the channel; the datasheet gives no default address
     bool present() const { return addr_ != 0; }
     uint8_t address() const { return addr_; }

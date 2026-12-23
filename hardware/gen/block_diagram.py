@@ -144,12 +144,12 @@ for x, name, f, rs, u, ina, ch, pwm, fg, p, led, j in (
         (1260, "RETURN PUMP DRIVE", "F104", "RS103", "U104", "U113", "ch2", "GPIO10", "GPIO12", "P02", "LED103", "J105")):
     box(x, 800, 380, 200, "out", name, [
         f"{f} 4 A fuse -> {rs} 5 mOhm shunt -> VM",
-        f"{u} MCF8315C sensorless FOC (3.5 A pk)",
+        f"{u} MCF8316D sensorless FOC (8 A pk, 80 W)",
         f"{ina} INA226 current + supply V ({ch})",
         f"SPEED <- {pwm},  FG -> {fg}",
         f"nFAULT -> U9 {p} + red {led}",
         f"-> {j} motor U / V / W  (24 V, 5-52 W)",
-        "MCF8315C tuning in its EEPROM (I2C)"])
+        "MCF8316D tuning in its EEPROM (I2C)"])
 
 # legend
 lx, ly = 30, 780

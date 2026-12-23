@@ -10,7 +10,7 @@ void I2cBus::begin() {
     pinMode(pins::MUX_RST, OUTPUT);
     resetMux();
     Wire.begin(pins::I2C_SDA, pins::I2C_SCL, 100000);
-    Wire.setTimeOut(50);   // the MCF8315C may stretch the clock for up to 5 ms
+    Wire.setTimeOut(50);   // the MCF8316D may stretch the clock for up to 5 ms
 }
 
 void I2cBus::resetMux() {

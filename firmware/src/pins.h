@@ -61,7 +61,7 @@ constexpr int MENU_COUNTS_PER_DETENT = 4;       // x4 counts per click: 4 for a 
                                                 // moves two clicks per notch felt, 1 if it needs two notches per step)
 constexpr bool MENU_REVERSED = false;           // true if clockwise steps the wrong way
 constexpr float FG_PULSES_PER_REV = 1.0f;         // with FG_DIV = pole pairs the FG gives one pulse per revolution
-// MCF8315C FG_DIV per drive (indexed by Motor: return pump, gyre A, gyre B): the motor's pole pairs, or 0 to leave the
+// MCF8316D FG_DIV per drive (indexed by Motor: return pump, gyre A, gyre B): the motor's pole pairs, or 0 to leave the
 // chip's own setting. Unknown until the motors are measured.
 constexpr uint8_t DRIVE_FG_DIV[3] = {0, 0, 0};
 

@@ -25,7 +25,7 @@ public:
     uint32_t rpm(reef::Motor m) override;
     int32_t rollerCount() override;
     reef::DriveInfo drive(reef::Motor m) override;
-    void clearDriveFaults() override;
+    void clearDriveFault(reef::Motor m) override;
     void lcd(uint8_t row, const char* text) override;
     void statusLed(uint8_t r, uint8_t g, uint8_t b) override;
     bool loadValue(const char* key, void* data, size_t n) override;
@@ -34,15 +34,17 @@ public:
 
     // for the serial console
     struct Drive {
-        Mcf8315 mcf;
+        Mcf8316 mcf;
         Ina226 ina;
         reef::DriveInfo info;
-        bool configured = false;
+        bool configured = false;   // the reliability profile (mcf::kProfile) is in the chip's shadow registers
+        bool commanded = false;    // the controller has set a speed since boot: until then the chip keeps its own
         uint32_t lastFind = 0, lastIna = 0, lastCheck = 0;
         float speed = 0;
     };
     Drive& driveBlock(int i) { return drives_[i]; }   // indexed by Motor: 0 return pump, 1 gyre A, 2 gyre B
-    bool driveConfigure(int i);                         // PWM speed input (+ FG divider) into the chip's shadow registers
+    bool driveConfigure(int i);                         // the reliability profile (+ FG divider) into the shadow registers
+    bool profileOk(int i, int& bad);                    // every profile field as wanted? bad = first wrong entry
 
 private:
     bool readExpander();
@@ -63,7 +65,7 @@ private:
     uint32_t lastTach_[3] = {};
     int lastFlow_ = 0;
 
-    Drive drives_[3] = {{Mcf8315(2), Ina226(2)}, {Mcf8315(0), Ina226(0)}, {Mcf8315(1), Ina226(1)}};
+    Drive drives_[3] = {{Mcf8316(2), Ina226(2)}, {Mcf8316(0), Ina226(0)}, {Mcf8316(1), Ina226(1)}};
 
     Lcd1602 lcd_;
     reefnet::WiFiLink link_;

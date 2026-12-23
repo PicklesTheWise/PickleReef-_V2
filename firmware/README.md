@@ -8,9 +8,9 @@ Firmware for the control board (ESP32-S3-WROOM-1U-N16R8), plus a desktop simulat
 |---|---|
 | `lib/reef_core/` | All the control logic and the 1602 menu, in plain C++ with no Arduino code. The ESP32 build and the simulator both compile it. |
 | `lib/reef_core/hal.h` | The only interface the logic uses to reach hardware. |
-| `lib/reef_core/mcf8315_regs.h` | MCF8315C registers and fault bits, from the datasheet (SLLSFU1A). |
+| `lib/reef_core/mcf8316_regs.h` | MCF8316D registers and fault bits, from the datasheet (SLLSFX9A). |
 | `lib/reef_core/hublink.cpp` | The controller's ReefNet description: subsystems, sensors, settings, alarms and commands. The shared ReefNet library (`../../ReefNet`) does the protocol. |
-| `src/` | ESP32 only: pin map (`pins.h`, from `docs/io-table.md`), the board's `Hal` (`hal_esp32.cpp`), the shared I2C bus and mux (`i2c_bus.cpp`), the MCF8315C and INA226 drivers (`drive_chips.cpp`), the serial console (`console.cpp`), the LCD driver, `main.cpp`. |
+| `src/` | ESP32 only: pin map (`pins.h`, from `docs/io-table.md`), the board's `Hal` (`hal_esp32.cpp`), the shared I2C bus and mux (`i2c_bus.cpp`), the MCF8316D and INA226 drivers (`drive_chips.cpp`), the serial console (`console.cpp`), the LCD driver, `main.cpp`. |
 | `sim/` | Windows console simulator: the same logic against a simulated tank. |
 
 ## ESP32
@@ -122,8 +122,18 @@ This is the PickleHeat logic (see its RELAY_LOGIC.md). Only overheating stops th
 - Fail-safe: an open float (or a broken wire) counts as high.
 - "Skimmer float" off in the menu ignores J22 entirely, so it can be used for something else (left unplugged with the float on, it would keep the skimmer off).
 
-**Drives** (MCF8315C + INA226 per block)
-- Each chip is found by scanning its mux channel; the firmware keeps its speed input set to PWM (and its FG divider, once known) in the chip's shadow registers, and checks it every 10 s.
+**Drives** (MCF8316D + INA226 per block)
+- Each chip is found by scanning its mux channel.
+- **Speed survives an ESP32 restart.** The speed is written into the chip over I2C (`ALGO_DEBUG1` override, rewritten every ~300 ms), so a reset, crash or update of the ESP32 leaves the pumps and gyres running at their last speed; the controller takes over again on its first tick and never zeroes them at boot. The SPEED pin carries the same speed as PWM: if the chip itself restarts (24 V dip) it drops the override and follows the pin, still at the same speed.
+- **Reliability profile** (`mcf::kProfile` in `lib/reef_core/mcf8316_regs.cpp`), held in every chip's shadow registers and checked every 5 s:
+  - lock faults (motor lock, current-limit lock, hardware lock) clear by themselves after 5 s, up to 7 tries;
+  - overcurrent retries after 500 ms; supply under/over-voltage recovers when the supply is back in range;
+  - anti-voltage surge on, so ramp-downs don't pump the 24 V rail up; 34 V overvoltage protection on;
+  - standby (never sleep), external watchdog off: a hung ESP32 never stops a motor.
+  - an I2C packet with a bad CRC is dropped and reported, not a latched stop (the chip's default); the firmware clears the report at once, with no alarm. EEPROM faults stay latched: better stopped than driving on corrupt motor settings;
+  - buck at 3.3 V with AVDD fed from VM (TI only supports AVDD-from-buck with a 5 V buck), internal clock, external FG / nFAULT pull-ups (internal ones off), PWM input range 325 Hz-100 kHz for the 20 kHz speed signal.
+  - The FG divider (`DRIVE_FG_DIV`) is held the same way.
+- **Fault recovery.** A drive fault is a latched alarm with the chip's reason. If the chip's own retries don't fix it, the firmware clears it after 1 min, then 2, 5, 10 min, then every 15 min for as long as it lasts. Once it runs again the alarm stays, reading "Auto-cleared xN", until you clear it. Ten minutes healthy restarts the back-off.
 - A fault shows the chip's own reason on the LCD (overcurrent, motor locked, no motor, ...).
 - A drive that should run with its supply under 18 V gives one "No 24V" alarm instead of a fault per drive.
 - **Dry run.** If the return pump's power stays below `pumpMinWatts` for 10 s (after 30 s running), the pump stops and the "Pump dry run" alarm latches. After 10 min the pump tries again, and keeps retrying every 10 min while it is still dry (about 40 s of running each time). The alarm stays latched until you clear it, so an overnight dry run still shows. "Clear alarms" restarts the pump at once. This check is off until the pump's normal power is known.
@@ -144,7 +154,7 @@ This is the PickleHeat logic (see its RELAY_LOGIC.md). Only overheating stops th
 **Alarms**
 - No return flow for 15 s while the pump should be running.
 - A drive fault, counted only on drives that should be running.
-- Some alarms are latched and stay until "Clear alarms": ATO timeout, ATO float conflict, the roller and the skimmer cut.
+- Some alarms are latched and stay until "Clear alarms": ATO timeout, ATO float conflict, the roller, the skimmer cut and drive faults.
 - The alarm page shows "1/2 name" on the top line and the reason underneath.
 - The status LED blinks red while any alarm is active.
 
@@ -227,7 +237,8 @@ Over the USB serial port (`pio device monitor`), type `help`. Drive letters: `p`
 | `status` | Address, supply volts / amps / watts, state and fault reason for every drive |
 | `rd <d> <reg>` / `wr <d> <reg> <val>` | Read / write a 32-bit register (hex) |
 | `dump <d>` | The shadow registers 0x80-0xAE |
-| `load <d>` / `save <d>` | EEPROM to shadow / shadow to EEPROM (motor stopped) |
+| `load <d>` / `save <d>` | EEPROM to shadow / shadow to EEPROM (motor stopped). `save` writes the reliability profile too |
+| `profile` | Whether every drive holds the reliability profile, and the first register that doesn't |
 | `maxspeed <d> <rpm> <pole pairs>` | Set MAX_SPEED |
 | `mpet <d>` | Measure the motor (R, L, Ke, mechanics) into the shadow registers. The motor spins. |
 | `params <d>` | The measured values |
@@ -237,10 +248,17 @@ First run on each motor, one at a time, on the bench:
 1. `status`: the chip is found and the supply reads about 24 V.
 2. `maxspeed`: the motor's top speed and pole pairs.
 3. `mpet`, then `status` until it reads "MPET done", then `params`.
-4. Run it from the menu at low speed and check `status` for faults; then `save`.
+4. Run it from the menu at low speed and check `status` for faults; then stop it and `save`, so the profile is in the chip's EEPROM from its own power-up too. `profile` should then read OK.
 5. Put the pole pairs into `DRIVE_FG_DIV` in `src/pins.h` so the tach reads true rpm.
 
-The current limits and start-up settings live in the same registers; TI's MCF8315C tuning guide covers them.
+The current limits and start-up settings live in the same registers; TI's MCF8316D tuning guide covers them. Active braking (`ACTIVE_BRAKE_EN`) is left off: it needs its own Kp / Ki and current limit tuned first.
+
+Before trusting a motor with the tank, on the bench:
+1. 200 starts in water, at the gyres' low % and at full speed: no failed start.
+2. Hold the impeller: the drive faults, retries and runs again once released.
+3. Reset the ESP32 (RST) while it runs: the motor keeps running.
+4. 24 h at full power with the lid on: chip temperature (thermocouple) and the 24 V peak on ramp-downs (scope; well under 35 V).
+5. Unplug the motor while it runs, then refit it: a fault, then it recovers.
 
 ## To do on real hardware
 

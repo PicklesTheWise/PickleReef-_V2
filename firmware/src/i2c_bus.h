@@ -1,5 +1,5 @@
 // The control board's I2C: TCA9555 (0x20) and the TCA9546A mux (0x70) upstream; one drive block on each of mux
-// channels 0-2 (MCF8315C + INA226 0x40), the LCD on channel 3. Every device behind the mux goes through select().
+// channels 0-2 (MCF8316D + INA226 0x40), the LCD on channel 3. Every device behind the mux goes through select().
 #pragma once
 #include <Wire.h>
 

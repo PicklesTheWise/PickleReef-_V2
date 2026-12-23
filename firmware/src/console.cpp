@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 
-#include "mcf8315_regs.h"
+#include "mcf8316_regs.h"
 
 namespace {
 
@@ -29,7 +29,8 @@ void help() {
         "  wr <d> <reg> <val>  write a 32-bit register (hex) - shadow/RAM only\n"
         "  dump <d>            print the shadow registers 0x80-0xAE\n"
         "  load <d>            EEPROM -> shadow registers\n"
-        "  save <d>            shadow registers -> EEPROM (motor must be stopped)\n"
+        "  save <d>            shadow registers (with the reliability profile) -> EEPROM (motor stopped)\n"
+        "  profile             is every drive holding the reliability profile? (fault retry, AVS, OVP...)\n"
         "  maxspeed <d> <rpm> <pole pairs>   set MAX_SPEED (CLOSED_LOOP4)\n"
         "  mpet <d>            measure R, L, Ke and mechanics into the shadow registers (the motor spins)\n"
         "  params <d>          MPET results (MTR_PARAMS)\n"
@@ -45,7 +46,7 @@ void status(Esp32Hal& hal) {
         if (in.monitor) Serial.printf("%5.2f V %5.3f A %5.1f W  ", in.volts, in.amps, in.volts * in.amps);
         else Serial.print("INA226 missing         ");
         if (!in.present) {
-            Serial.println("MCF8315C not found");
+            Serial.println("MCF8316D not found");
             continue;
         }
         const char* why = mcf::faultText(in.gateFault, in.ctrlFault);
@@ -54,15 +55,15 @@ void status(Esp32Hal& hal) {
     }
 }
 
-Mcf8315* chip(Esp32Hal& hal, const char* arg) {
+Mcf8316* chip(Esp32Hal& hal, const char* arg) {
     const int i = driveIndex(arg);
     if (i < 0) {
         Serial.println("which drive? p, a or b");
         return nullptr;
     }
-    Mcf8315& c = hal.driveBlock(i).mcf;
+    Mcf8316& c = hal.driveBlock(i).mcf;
     if (!c.present()) {
-        Serial.println("that drive's MCF8315C is not responding");
+        Serial.println("that drive's MCF8316D is not responding");
         return nullptr;
     }
     return &c;
@@ -78,16 +79,24 @@ void run(Esp32Hal& hal, char* cmd) {
         help();
     } else if (c == "status") {
         status(hal);
+    } else if (c == "profile") {
+        for (int i = 0; i < 3; ++i) {
+            int bad = -1;
+            Serial.printf("%-16s ", kNames[i]);
+            if (!hal.driveBlock(i).mcf.present()) Serial.println("not found");
+            else if (hal.profileOk(i, bad)) Serial.println("profile OK");
+            else Serial.printf("NOT applied: 0x%02X %s\n", mcf::kProfile[bad].reg, mcf::kProfile[bad].what);
+        }
     } else if (c == "clear") {
         hal.clearDriveFaults();
         Serial.println("faults cleared");
     } else if (c == "scan") {
         for (int i = 0; i < 3; ++i) {
-            Mcf8315& m = hal.driveBlock(i).mcf;
+            Mcf8316& m = hal.driveBlock(i).mcf;
             Serial.printf("%-16s %s\n", kNames[i], m.find() ? "found" : "not found");
             hal.driveBlock(i).configured = false;
         }
-    } else if (Mcf8315* m = chip(hal, argv[1])) {
+    } else if (Mcf8316* m = chip(hal, argv[1])) {
         const int i = driveIndex(argv[1]);
         if (c == "rd" && argc >= 3) {
             uint32_t v;
@@ -113,7 +122,7 @@ void run(Esp32Hal& hal, char* cmd) {
             if (hal.driveBlock(i).speed > 0) {
                 Serial.println("stop the motor first (set its speed to 0 % or use feed mode)");
             } else {
-                hal.driveConfigure(i);   // the saved copy then starts in PWM mode on its own
+                hal.driveConfigure(i);   // the saved copy then starts with the profile (and PWM speed input)
                 const bool ok = m->write32(mcf::ALGO_CTRL1, mcf::CMD_EEPROM_WRITE);
                 delay(300);
                 Serial.println(ok ? "shadow registers written to EEPROM" : "failed");

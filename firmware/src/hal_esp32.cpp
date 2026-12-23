@@ -4,7 +4,7 @@
 #include <driver/pulse_cnt.h>
 
 #include "i2c_bus.h"
-#include "mcf8315_regs.h"
+#include "mcf8316_regs.h"
 #include "pins.h"
 
 using namespace reef;
@@ -96,6 +96,9 @@ void Esp32Hal::begin() {
         digitalWrite(p, LOW);
         pinMode(p, OUTPUT);
     }
+    // The SPEED pins start at 0 %, but the drives don't stop: each chip runs from the speed written into it over
+    // I2C (mcf::SPEED_OVERRIDE) until the controller's first tick commands it again. The pin only matters after the
+    // chip itself restarts (24 V dip), and motor() keeps it at the same speed from then on.
     for (uint8_t p : kMotorPin) {
         ledcAttach(p, kPwmHz, kPwmBits);
         ledcWrite(p, 0);
@@ -213,27 +216,54 @@ void Esp32Hal::pollDrive(int i, uint32_t now) {
         info.present = false;
         return;
     }
-    // re-check the speed input setting every 10 s: a brown-out reloads the shadow registers from EEPROM
-    if (!d.configured || now - d.lastCheck >= 10000) {
+    // re-check the profile every 5 s: a chip power-up reloads the shadow registers from EEPROM
+    if (!d.configured || now - d.lastCheck >= 5000) {
         d.lastCheck = now;
         d.configured = driveConfigure(i);
     }
+    // the speed, over I2C (the override is RAM only: rewritten every pass, ~300 ms, so a chip restart picks it up)
+    if (d.configured && d.commanded) {
+        const uint32_t dig = static_cast<uint32_t>(d.speed * mcf::DIGITAL_SPEED_MAX + 0.5f);
+        d.mcf.write32(mcf::ALGO_DEBUG1, mcf::SPEED_OVERRIDE | (dig << mcf::DIGITAL_SPEED_SHIFT));
+    }
 }
 
-bool Esp32Hal::driveConfigure(int i) {
-    Mcf8315& c = drives_[i].mcf;
-    uint32_t pin = 0;
-    if (!c.read32(mcf::PIN_CONFIG, pin)) return false;
-    if ((pin & mcf::SPEED_MODE_MASK) != mcf::SPEED_MODE_PWM &&
-        !c.write32(mcf::PIN_CONFIG, (pin & ~mcf::SPEED_MODE_MASK) | mcf::SPEED_MODE_PWM))
-        return false;
-    const uint8_t div = pins::DRIVE_FG_DIV[i];
-    if (div) {
-        uint32_t cl1 = 0;
-        if (!c.read32(mcf::CLOSED_LOOP1, cl1)) return false;
-        const uint32_t want = (cl1 & ~mcf::FG_DIV_MASK) | (static_cast<uint32_t>(div) << mcf::FG_DIV_SHIFT);
-        if (want != cl1 && !c.write32(mcf::CLOSED_LOOP1, want)) return false;
+namespace {
+// the profile entry for one register, with this drive's FG divider folded into CLOSED_LOOP1
+void wanted(int entry, int drive, uint32_t& mask, uint32_t& value) {
+    mask = mcf::kProfile[entry].mask;
+    value = mcf::kProfile[entry].value;
+    const uint8_t div = pins::DRIVE_FG_DIV[drive];
+    if (mcf::kProfile[entry].reg == mcf::CLOSED_LOOP1 && div) {
+        mask |= mcf::FG_DIV_MASK;
+        value |= static_cast<uint32_t>(div) << mcf::FG_DIV_SHIFT;
     }
+}
+}  // namespace
+
+bool Esp32Hal::driveConfigure(int i) {
+    Mcf8316& c = drives_[i].mcf;
+    for (int e = 0; e < mcf::kProfileCount; ++e) {
+        uint32_t mask, value, v = 0;
+        wanted(e, i, mask, value);
+        if (!c.read32(mcf::kProfile[e].reg, v)) return false;
+        const uint32_t want = (v & ~mask) | value;
+        if (want != v && !c.write32(mcf::kProfile[e].reg, want)) return false;
+    }
+    return true;
+}
+
+bool Esp32Hal::profileOk(int i, int& bad) {
+    Mcf8316& c = drives_[i].mcf;
+    for (int e = 0; e < mcf::kProfileCount; ++e) {
+        uint32_t mask, value, v = 0;
+        wanted(e, i, mask, value);
+        if (!c.read32(mcf::kProfile[e].reg, v) || (v & mask) != value) {
+            bad = e;
+            return false;
+        }
+    }
+    bad = -1;
     return true;
 }
 
@@ -242,9 +272,9 @@ DriveInfo Esp32Hal::drive(Motor m) {
     return i < 3 ? drives_[i].info : DriveInfo{};
 }
 
-void Esp32Hal::clearDriveFaults() {
-    for (Drive& d : drives_)
-        if (d.mcf.present()) d.mcf.write32(mcf::ALGO_CTRL1, mcf::CMD_CLEAR_FAULTS);
+void Esp32Hal::clearDriveFault(Motor m) {
+    const int i = static_cast<int>(m);
+    if (i < 3 && drives_[i].mcf.present()) drives_[i].mcf.write32(mcf::ALGO_CTRL1, mcf::CMD_CLEAR_FAULTS);
 }
 
 // ---------------------------------------------------------------- the rest
@@ -268,7 +298,11 @@ void Esp32Hal::motor(Motor m, float speed) {
     if (speed < 0) speed = 0;
     if (speed > 1) speed = 1;
     const int i = static_cast<int>(m);
-    if (i < 3) drives_[i].speed = speed;
+    if (i < 3) {
+        drives_[i].speed = speed;   // pollDrive() writes it into the chip over I2C
+        drives_[i].commanded = true;
+    }
+    // the SPEED pin mirrors it: the chip's fallback if it restarts and loses the I2C speed
     ledcWrite(kMotorPin[i], static_cast<uint32_t>(speed * ((1u << kPwmBits) - 1) + 0.5f));
 }
 

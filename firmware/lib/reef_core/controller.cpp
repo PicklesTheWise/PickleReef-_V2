@@ -4,7 +4,7 @@
 #include <cstdlib>
 #include <cstring>
 
-#include "mcf8315_regs.h"
+#include "mcf8316_regs.h"
 
 namespace reef {
 
@@ -87,7 +87,9 @@ void Controller::begin() {
     savedDryStop_ = dryStop_;
     savedResets_ = autoResets_;
     for (uint8_t i = 0; i < static_cast<uint8_t>(Relay::Count); ++i) hal_.relay(static_cast<Relay>(i), false);
-    for (uint8_t i = 0; i < static_cast<uint8_t>(Motor::Count); ++i) hal_.motor(static_cast<Motor>(i), 0);
+    // Only the roller: the brushless drives keep their own speed command through an ESP32 restart, and the first
+    // tick sets it again. Zeroing them here would stop the return pump and gyres on every reboot.
+    hal_.motor(Motor::Roller, 0);
 }
 
 void Controller::startFeed() {
@@ -111,6 +113,7 @@ void Controller::clearAlarms() {
     latched_ = 0;
     rollerTries_ = 0;
     dryStop_ = false;
+    for (DriveRecovery& rc : rec_) rc = DriveRecovery{};
     hal_.clearDriveFaults();
     if (r_.heatStopped && !heatTrip_) {   // only once the cause has gone; restarts the auto-reset backoff
         r_.heatStopped = false;
@@ -619,15 +622,47 @@ void Controller::pumps(uint32_t now, uint32_t& live) {
         const DriveInfo d = hal_.drive(m);
         r_.drive[i] = d;
         r_.watts[i] = d.monitor ? d.volts * d.amps : NAN;
-        if (!r_.pct[i]) continue;   // an idle drive's fault line means nothing (it reads faulted without 24 V)
+        DriveRecovery& rc = rec_[i];
+        if (!r_.pct[i]) {   // an idle drive's fault line means nothing (it reads faulted without 24 V)
+            rc.faulted = false;
+            continue;
+        }
         if (d.monitor && d.volts < 18.0f) {
             live |= ALM_NO_24V;
             const size_t n = strlen(noSupply);
             snprintf(noSupply + n, sizeof noSupply - n, "%s", names[i]);
+            rc.faulted = false;
+        } else if (hal_.sensor(faultIn[i]) && d.present && !d.gateFault &&
+                   (d.ctrlFault & ~(mcf::CF_CONTROLLER_FAULT | mcf::CF_I2C_CRC)) == 0 && (d.ctrlFault & mcf::CF_I2C_CRC)) {
+            // a corrupted I2C packet: the chip dropped it and kept driving (CRC_ERR_MODE report only), but holds nFAULT
+            // low until cleared. Not a drive fault: clear it at once, no alarm.
+            hal_.clearDriveFault(m);
         } else if (hal_.sensor(faultIn[i])) {
+            // Latched, so a stall that sorted itself out overnight still shows. The chip retries lock faults itself
+            // (5 s apart, 7 tries); if it is still faulted the firmware clears it, backing off, and keeps trying.
             live |= faultBit[i];
+            latched_ |= faultBit[i];
             const char* why = mcf::faultText(d.gateFault, d.ctrlFault);
             detail(faultBit[i], *why ? why : d.present ? "No reason given" : "Chip not found");
+            static const uint32_t kClearAfterS[] = {60, 120, 300, 600, 900};   // then every 15 min
+            const auto wait = [](uint8_t n) { return 1000u * kClearAfterS[n < 4 ? n : 4]; };
+            if (!rc.faulted) {
+                rc.faulted = true;
+                rc.nextClear = now + wait(rc.clears);
+            } else if (reached(now, rc.nextClear)) {
+                hal_.clearDriveFault(m);
+                if (rc.clears < 255) ++rc.clears;
+                rc.nextClear = now + wait(rc.clears);
+            }
+            rc.okSince = now;
+        } else {
+            if (rc.faulted && rc.clears) {
+                char t[17];
+                snprintf(t, sizeof t, "Auto-cleared x%u", static_cast<unsigned>(rc.clears));
+                detail(faultBit[i], t);
+            }
+            rc.faulted = false;
+            if (rc.clears && now - rc.okSince >= 600000u) rc.clears = 0;   // 10 min healthy: start the back-off afresh
         }
     }
     if (live & ALM_NO_24V) detail(ALM_NO_24V, noSupply);
