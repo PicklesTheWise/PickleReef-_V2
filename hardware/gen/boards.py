@@ -11,6 +11,7 @@ Pin maps come from docs/io-budget.md. Change that file and this one together.
 R1206 = "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P10.16mm_Horizontal"  # 1/4 W through-hole
 C1206 = "Capacitor_THT:C_Disc_D5.0mm_W2.5mm_P5.00mm"  # ceramic disc
 LED1206 = "LED_THT:LED_D3.0mm"
+LED_RA = "LED_THT:LED_D3.0mm_Horizontal_O3.81mm_Z2.0mm"   # right-angle 3 mm, through a panel (mains board)
 R0204 = "Resistor_THT:R_Axial_DIN0204_L3.6mm_D1.6mm_P7.62mm_Horizontal"  # mini 1/4 W
 R1W = "Resistor_THT:R_Axial_DIN0414_L11.9mm_D4.5mm_P15.24mm_Horizontal"
 SHUNT = "Resistor_THT:R_Axial_DIN0617_L17.0mm_D6.0mm_P20.32mm_Horizontal"
@@ -33,6 +34,13 @@ PANEL_PE = "picklereef:FASTON_250_PCB_Tab_Vertical"
 PE_PAD = (66.0, 29.75)  # mains board: halfway between the F1 and F5 holders (board mm)
 TB_MAINS2 = "TerminalBlock_MetzConnect:TerminalBlock_MetzConnect_Type175_RT02702HBLC_1x02_P7.50mm_Horizontal"
 XH = "Connector_JST:JST_XH_B{n}B-XH-A_1x0{n}_P2.50mm_Vertical"
+# rear-edge pluggable headers (plug in from the rear panel): Phoenix MSTBA 5.08 mm for 24 V and the motor phases,
+# MC 1,5 3.5 mm for everything else. One header can carry several plugs side by side (an n-way plug is n x pitch wide)
+MSTBA = "Connector_Phoenix_MSTB:PhoenixContact_MSTBA_2,5_{n}-G-5,08_1x0{n}_P5.08mm_Horizontal"
+REAR_PASS = 2.77   # rear-strip plug faces pushed through the 2.5 mm rear wall, flush with its outside (see control_board)
+SMKDS = "picklereef:PhoenixContact_SMKDS_2,5_2-5,08_1x02_P5.08mm_45deg"   # 1705469: 45 deg screw entry, wires on +y
+MC35 = "Connector_Phoenix_MC:PhoenixContact_MC_1,5_{n}-G-3.5_1x0{n}_P3.50mm_Horizontal"
+MCD = "picklereef:PhoenixContact_MCD_1,5_{n}-G1-3,81_2x{n}_P3.81mm_Horizontal"   # two-level: upper 1..n, lower n+1..2n
 HDR = "Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical"
 HDR2 = "Connector_PinHeader_2.54mm:PinHeader_2x{n:02d}_P2.54mm_Vertical"
 SOCK = "Connector_PinSocket_2.54mm:PinSocket_1x{n:02d}_P2.54mm_Vertical"
@@ -45,6 +53,10 @@ X2CAP = "Capacitor_THT:C_Rect_L13.0mm_W5.0mm_P10.00mm_FKS3_FKP3_MKS4"
 RELAY = "Relay_THT:Relay_SPDT_Finder_40.31"
 MOUNT = "MountingHole:MountingHole_3.2mm_M3"
 SSR = "picklereef:SSR_Omron_G3MB-202P"
+OPTO_W2 = "Package_DIP:DIP-8_W10.16mm"   # LTV-824M, the dual version (U6: MAINS LED + MAINS_OK)
+OPTO_W = "Package_DIP:DIP-4_W10.16mm"   # 400 mil (M option) leads: 8 mm creepage across the body, straddles the slot
+R_SENSE = "Resistor_THT:R_Axial_DIN0309_L9.0mm_D3.2mm_P12.70mm_Horizontal"   # VR37 (0.5 W, 3.5 kV) mains sense
+LED_RA3 = "picklereef:LED_D3.0mm-3_Horizontal_O3.81mm_Z2.0mm"   # right-angle 3 mm bicolour (see fp_led3.py)
 
 
 class Part:
@@ -76,8 +88,8 @@ def D(ref, value, k, a, group, fp=DO35, **kw):
     return two(ref, value, "D", fp, k, a, group, names=("K", "A"), **kw)
 
 
-def LED(ref, value, k, a, group, **kw):
-    return two(ref, value, "LED", LED1206, k, a, group, names=("K", "A"), **kw)
+def LED(ref, value, k, a, group, fp=LED1206, **kw):
+    return two(ref, value, "LED", fp, k, a, group, names=("K", "A"), **kw)
 
 
 def F(ref, value, n1, n2, group, fp=FUSE_LV, **kw):
@@ -94,10 +106,14 @@ def ic(ref, value, symbol, fp, pinmap, group, **kw):
     return Part(ref, value, symbol, fp, [(str(n), nm, net) for n, nm, net in pinmap], group, **kw)
 
 
-# Control board J17 <-> mains board J1, straight 10-way ribbon. Logic level (3.3 V) into the mains board's ULN2803.
-# Left column (odd pins) is GND except pin 9; the right column escapes towards the ULN inputs. Every spare pin is a
-# ground (pins 1, 2, 3, 5, 7), so each signal wire in the ribbon has a ground return beside it.
-MAINS_RIBBON = ["GND", "GND", "GND", "HEAT_SSR2", "GND", "HEAT_SSR1", "GND", "HEAT_MASTER", "GP_CMD", "SKIMMER_CMD"]
+# Control board J17 <-> mains board J1: one latched, keyed Molex Micro-Fit 3.0 8-way lead (43025-0800 receptacle at
+# each end, crimped straight through: pin n to pin n). It carries the 12 V for the relay coils and SSR inputs and the
+# five logic-level (3.3 V) commands into the mains board's ULN2803, whose input pull-downs leave every output off
+# with the lead unplugged. +12V (pin 1) and its GND return (pin 5) share one column; the second GND (pin 8) sits
+# in the other row beside the SSR commands.
+MF8 = "Connector_Molex:Molex_Micro-Fit_3.0_43045-0812_2x04_P3.00mm_Vertical"
+# pin 8: MAINS_OK back from the mains board (its opto U6 pulls it to pin 5 GND while there is mains after F1)
+MAINS_LINK = ["+12V", "GP_CMD", "SKIMMER_CMD", "HEAT_MASTER", "GND", "HEAT_SSR1", "HEAT_SSR2", "MAINS_OK"]
 
 
 def placed(P, order, xmin):
@@ -279,7 +295,7 @@ def control_base(with_pump=True, link=True):
         D("D1", "P6KE36A TVS", "+24V", "GND", "input", fp=SMB),
         # Phoenix MKDS horizontal: the wire entry is on the footprint's +y side, so on the bottom edge rot 0, top edge
         # rot 180, left edge rot 270 puts the openings facing out of the board
-        conn("J1", "24V IN (UPS)", TB.format(n=2), ["VIN_RAW", "GND"], "edge_bottom", rot=0),
+        conn("J1", "24V IN (UPS) (1 = -, 2 = +)", SMKDS, ["GND", "VIN_RAW"], "edge_bottom", rot=0),
     ]
     # ---- bucks: LM2596 fixed-output (datasheet application circuit: input cap, 68 uH, 5 A Schottky, output cap;
     # ON/OFF tied to GND = always on, FEEDBACK to the output). 24->12 V for the motors and mains coils, 24->5 V logic.
@@ -305,7 +321,6 @@ def control_base(with_pump=True, link=True):
               "LM2596S-5.0", "68uH 3A", "220u 25V")
     P += [
         F("F3", "T2A 12V buck", "+24V", "BUCK12_IN", "power", at=(71.6, 78), rot=0),
-        conn("J18", "12V TO MAINS BOARD", TB.format(n=2), ["+12V", "GND"], "edge_left", rot=270),
     ]
     # ---- spare I/O for future boards: every free ESP32 pin plus I2C and power on one 2x7 header (IO3/IO45/IO46 are strapping pins)
     # Without the pump on this board, J21 is the link to the drive board and carries PUMP_PWM / PUMP_TACH on the two
@@ -359,7 +374,7 @@ def control_base(with_pump=True, link=True):
         conn("J10", "DS18B20 AMBIENT", XH.format(n=3), ["+3V3", "OW3", "GND"], e),
         conn("J8", "DS18B20 HEATER1", XH.format(n=3), ["+3V3", "OW1", "GND"], e),
         conn("J9", "DS18B20 HEATER2", XH.format(n=3), ["+3V3", "OW2", "GND"], e),
-        conn("J17", "TO MAINS BOARD", IDC10, MAINS_RIBBON, "edge_left", rot=0),
+        conn("J17", "TO MAINS BOARD (Micro-Fit 3.0 43045-0812)", MF8, MAINS_LINK, "edge_left", rot=270),
         conn("J12", "BUTTONS topup/filter", XH.format(n=4), ["BTN_TOPUP_EXT", "GND", "BTN_FILTER_EXT", "GND"], e),
         conn("J11", "FLOAT roller trigger", XH.format(n=2), ["FLOAT_ROLLER_EXT", "GND"], e),
         conn("J14", "FLOW SENSOR", XH.format(n=3), ["+5V", "GND", "FLOW_EXT"], e),
@@ -367,7 +382,7 @@ def control_base(with_pump=True, link=True):
     W, H = 210, 98
     # Connectors sit beside the block they serve: USB-C on the top edge by the ESP32, the motor and pump outputs on the
     # top edge above their drivers, the 24 V input by its protection chain, the mains link on the left edge.
-    order = {r: i for i, r in enumerate(["J17", "J18", "J20", "J4", "J5", "J2", "J1",
+    order = {r: i for i, r in enumerate(["J17", "J20", "J4", "J5", "J2", "J1",
                                          "J10", "J8", "J9", "J11", "J15", "J16", "J12", "J14", "J13"])}
     bd = dict(
         name="picklereef-control", title="PickleReef V2 control board",
@@ -403,13 +418,12 @@ def control_base(with_pump=True, link=True):
                       vias=[(-0.25, 2.05), (1.6, 3.9)])],
         pad_labels=[("J5", "1", "+", 0, 7.0), ("J5", "2", "-", 0, 7.0),
                     ("J2", "1", "U", 0, 7.0), ("J2", "2", "V", 0, 7.0), ("J2", "3", "W", 0, 7.0),
-                    ("J1", "1", "+", 0, -6.8), ("J1", "2", "-", 0, -6.8),
-                    ("J18", "1", "+", 5.9, 0), ("J18", "2", "-", 5.9, 0)],
+                    ("J1", "1", "-", 0, -6.8), ("J1", "2", "+", 0, -6.8)],
         hand_solder=["U1"],  # ESP32 module: Standard-PCBA-only at JLC, so it is fitted by hand (keeps the order on Economic)
         polarity_dots=dict(prefixes=["D", "ZD", "LED", "U", "Q", "J"], skip=["J20"]),
         # short function names printed in place of the connector reference designators
         conn_labels={"J1": ("24V IN", 1.3, 0, -2.2), "J2": ("PUMP", 1.3, 0, 2.2), "J4": ("ROLLER", 1.3, 0, 2.2), "J5": ("ATO", 1.3, 0, 2.2),
-                     "J18": ("12V OUT", 1.1), "J17": ("MAINS BUS", 1.1), "J21": ("SPARE", 1.0), "J20": ("USB", 1.0),
+                     "J17": ("MAINS LINK", 1.1), "J21": ("SPARE", 1.0), "J20": ("USB", 1.0),
                      "J8": ("TEMP H1", 1.0), "J9": ("TEMP H2", 1.0), "J10": ("TEMP AMB", 1.0), "J11": ("ROLLER FLT", 1.0), "J15": ("ATO MIN", 1.0),
                      "J12": ("MENU KNOB", 1.0), "J13": ("ROLLER ENC", 1.0), "J14": ("FLOW", 1.0), "J16": ("ATO MAX", 1.0)},
         # PickleReef logo (from the app's picklereeflogo.png, dark line art only) in the free space by the motor drivers;
@@ -451,17 +465,13 @@ def mains():
     uln = [(i + 1, f"I{i + 1}", uln_in[i]) for i in range(8)] + [(9, "GND", "GND"), (10, "COM", "+12V")]
     uln += [(18 - i, f"O{i + 1}", uln_out[i]) for i in range(8)]
     P += [
-        # J1 sits on the edge next to the case's divider wall (board y = 0), running front to back like the control
-        # board's J17 (rot 90: pin 1 at the front, pins counting rearwards, odd row away from the wall), so a plain
-        # straight ribbon (both sockets on the same face) arches over the wall without a twist.
-        # x = 5.6 puts it level with J17 in the case (the mains board's front edge sits 8 mm behind the control board's).
-        conn("J1", "FROM CONTROLLER", IDC10, MAINS_RIBBON, "fixed", at=(5.6, 18.7), rot=90),
+        # J1, the Micro-Fit mains link from control board J17 (12 V plus the five commands), beside the divider-wall
+        # edge (board y = 0), turned 90 deg clockwise (rot 270) so the lead leaves square to the wall: pins 1-4 run
+        # away from the wall (+y), the second row and the latch towards the front edge; centred in the space between the front edge, the slot and K2.
+        conn("J1", "FROM CONTROLLER (Micro-Fit 3.0 43045-0812)", MF8, MAINS_LINK, "fixed", at=(15.5, 12.3), rot=270),
         # ULN2803: sinks the coils and SSR inputs; COM to +12 V gives the relay coils their flyback clamp.
-        # Its inputs have internal pull-downs, so an unplugged ribbon leaves everything off.
+        # Its inputs have internal pull-downs, so an unplugged mains link leaves everything off.
         ic("U5", "ULN2803A", "ULN2803", DIP.format(n=18), uln, "fixed", at=(4.5, 55.5), rot=0),
-        # 12 V for the coils and SSR inputs, from control board J18. On the divider-wall edge, wires entering from the
-        # wall like J18's (rot 180), as far back as the slot allows (J18 itself is level with the slot).
-        conn("J7", "12V IN", TB.format(n=2), ["+12V", "GND"], "fixed", at=(24.0, 5.5), rot=180),
     ]
     # No mains sense: the UPS on the same distribution reports mains loss.
     # Planar mains flow (no copper crossings): every channel is one row, switch -> fuse -> output terminal.
@@ -507,10 +517,10 @@ def mains():
     ]
     mov = lambda ref, out, bus, y: two(ref, "S10K275", "Varistor", MOV, out, bus, "fixed", at=(S + 12.66, y + 6.5), rot=180)
     P += [
-        # SSR MOVs directly under their SSR: pad1 under pin1 (output), pad2 under pin2 (live bus)
+        # The skimmer SSR's MOV directly under it: pad1 under pin1 (output), pad2 under pin2 (live bus). It takes the
+        # pump motor's turn-off kick. The heater SSRs switch resistive loads, so they have none: a line surge across an
+        # off SSR is the same one RV1 already clamps (same S10K275), and the lane under them holds the fuse-sense optos.
         mov("RV4", "AC_SK_SW", "AC_L", rows["U3"]),
-        mov("RV2", "AC_H1_SW", "AC_L_HEAT", rows["U1"]),
-        mov("RV3", "AC_H2_SW", "AC_L_HEAT", rows["U2"]),
         # Input suppression in K1's fuse slot: L pads on the left (from K1 COM), N pads on the right.
         two("C1", "100n X2 275VAC P10", "C", X2CAP, "AC_L", "AC_N", "fixed", at=(fx + 3, rows["K1"] + 1), rot=0),
         two("RV1", "S10K275", "Varistor", MOV, "AC_L", "AC_N", "fixed", at=(fx + 3, rows["K1"] + 9), rot=0),
@@ -533,19 +543,92 @@ def mains():
         # from J2's PE).
         conn("J8", "PANEL EARTH TE 63849-1", PANEL_PE, ["AC_PE"], "fixed", at=PE_PAD, rot=90),
     ]
-    # Channel indicators on the SELV strip, below the ULN: each LED sits across its coil / SSR input (anode via
-    # 4k7 to +12 V, cathode on the ULN output), so it lights when the channel is commanded (about 2 mA).
-    # The last row is the 12 V power LED. Rows clear K1's body (x >= 16.8 at y 85-98) and U1/U2 (x >= 18).
-    # R pad 1 (LED anode) at x = 7, pad 2 (+12 V) at 14.62, past the +12 V riser at x = 12.12.
-    ind = [("GP", "GP_N"), ("SKM", "SKIMMER_N"), ("MST", "HEAT_MASTER_N"), ("HT1", "HEAT_SSR1_N"),
-           ("HT2", "HEAT_SSR2_N"), ("12V", "GND")]
-    labels = []
-    for i, (lab, k) in enumerate(ind):
-        y = 103 + 6 * i
-        a = f"LED{i + 1}_A"
-        P += [LED(f"D{i + 1}", "LED 3mm green" if k == "GND" else "LED 3mm red", k, a, "fixed", at=(2.0, y)),
-              R(f"R{i + 1}", "4k7", a, "+12V", "fixed", fp=R0204, rot=0, at=(7.0, y))]
-        labels.append((f"R{i + 1}", "2", lab, 2.4, 0.0, 0.9))
+    # Channel indicators on the SELV strip, below the ULN: one bicolour LED per channel (common cathode on the ULN
+    # output, so nothing lights unless the channel is commanded). Green: the anode via 4k7 to +12 V, about 2 mA.
+    # Red: blown fuse. An AC-input opto across each channel's fuse sees nothing while the fuse is whole (no voltage
+    # across it); once it blows with the channel on, the load pulls the far side to N and the opto's transistor
+    # steers the LED current from the green anode into the red one (lower forward voltage: red, or red-orange).
+    # MAINS (D6) is the exception: see ind below. The heater master has no fuse of its own and no LED.
+    # The board's x = 0 edge sits 1.5 mm behind the front panel, so the LEDs are right-angle (3 mm, 3 leads, offset
+    # 3.81, axis 2 mm up), pointing out over the edge through 3.1 mm holes in the panel: pins at x = 4.67 (rot 270:
+    # red anode at y, cathode y + 2.54, green anode y + 5.08), the dome over the middle lead, 4.5 mm past the edge.
+    # R pad 1 (green anode) at x = 8.5 in line with the green lead, pad 2 (+12 V) at 16.12. Rows every 12 mm (see LED_Y).
+    # Seen from the front the lowest y is on the left (the board's y runs to the viewer's right), so the panel reads
+    # MAINS, 12V, HT1, HT2, SKM, ACC (the GP outlet). The heater master has no LED.
+    # MAINS: green through U6 (across L after F1 and N) as a series switch, its 4k7 (R1) to the opto's collector and
+    # the emitter on the green anode (LTV-824's CTR, 50 % min, passes at least 1.2 mA). Red has its own 4k7 (R18) from
+    # +12 V, shorted to GND by Q1 (2N3904) whose base hangs off the green anode through 10k (R19): green lit (about
+    # 2 V there) turns Q1 on and the red off; no mains (F1 open, or an outage with the UPS holding 12 V up) turns Q1
+    # off and the LED red. A plain opto can't steer it to red: red's lower forward voltage wins. 12V is plain green.
+    ind = [("MAINS", "GND", "U6"), ("12V", "GND", None), ("HT1", "HEAT_SSR1_N", "U9"),
+           ("HT2", "HEAT_SSR2_N", "U10"), ("SKM", "SKIMMER_N", "U8"), ("ACC", "GP_N", "U7")]
+    series = {"U6"}
+    # 12 mm pitch (room to engrave a label beside each hole in the front panel), from just under the ULN to just above
+    # the front-right mounting hole H3
+    LED_Y = [79.5 + 12.0 * i for i in range(6)]
+    labels, refs, opto_out = [], {}, {}
+    for i, (lab, k, u) in enumerate(ind):
+        y = LED_Y[i]
+        g, r = f"LED{i + 1}_G", (f"LED{i + 1}_R" if u else None)
+        c = f"LED{i + 1}_C" if u in series else None   # the 4k7's end on the opto collector
+        P += [ic(f"D{i + 1}", "LED 3mm bicolour R/G CC", "LED_RG", LED_RA3, [(1, "RA", r), (2, "K", k), (3, "GA", g)],
+                 "fixed", at=(4.67, y), rot=270),
+              R(f"R{i + 1}", "4k7", c or g, "+12V", "fixed", fp=R0204, rot=0, at=(8.5, y + 5.08))]
+        if u:
+            opto_out[u] = (c, g) if c else (g, r)   # (collector, emitter)
+        # channel name, LED and resistor references side by side in the gap above the resistor (read with the front
+        # at the top, to its left)
+        labels.append((f"R{i + 1}", "2", lab, 10.0 - 16.12, -3.08, 1.0))
+        refs[f"R{i + 1}"] = (14.6, y + 2.0, 1.0)
+        refs[f"D{i + 1}"] = (7.2, y + 2.54, 1.0)
+    # MAINS red (see above): Q1 and R19 side by side in the gap under the MAINS row, R18 in the gap under the 12V row
+    gap = lambda i: LED_Y[i] + 9.1   # midway between row i's resistor and row i + 1's LED
+    P += [ic("Q1", "2N3904", "NPN", TO92, [(1, "E", "GND"), (2, "B", "Q1_B"), (3, "C", "LED1_R")],
+             "fixed", at=(1.3, gap(0)), rot=0),
+          R("R19", "10k", "LED1_G", "Q1_B", "fixed", fp=R0204, rot=0, at=(8.5, gap(0))),
+          R("R18", "4k7", "LED1_R", "+12V", "fixed", fp=R0204, rot=0, at=(8.5, gap(1)))]
+    refs |= {"Q1": (3.84, gap(0), 0.8), "R19": (12.31, gap(0), 0.8), "R18": (12.31, gap(1), 0.8)}   # no room beside: on the body
+    # Fuse sense: opto U (LTV-814 AC input, 400 mil M leads) straddling the slot, input across the fuse through two
+    # 47k VR37 (one in each leg, so one shorted resistor still limits it: 2.5 mA, 0.28 W each, and only while the
+    # fuse is open). The optos sit where the live bus swings away from the slot (above K2's row, between K2 and U3,
+    # between U1 and U2); the resistors sit in the open cells between the fuse rows and their sense tracks pass under
+    # the live bus on the bottom layer (the bus is top-only there).
+    # opto(ref, y): pin 2 (input) at (S + 5.08, y), pin 1 at y + 2.54; pin 3 (E) and 4 (C) on the SELV side.
+    def opto(ref, y, a, b):
+        c, e = opto_out[ref]
+        return ic(ref, "LTV-814AM", "Opto_AC", OPTO_W, [(1, "AC1", b), (2, "AC2", a), (3, "E", e), (4, "C", c)],
+                  "fixed", at=(S + 5.08, y + 2.54), rot=180)
+    sense = lambda ref, acs, ac, x, y: R(ref, "47k VR37 0.5W", acs, ac, "fixed", fp=R_SENSE, rot=0, at=(x, y))
+    xg, xh = S + 16.5, S + 16.9      # sense resistors' ACS pads, 3 mm clear of the bus beside them
+    P += [
+        # mains present: across L (after F1) and N. A dual opto (LTV-824M, DIP-8 wide) with its two inputs in series
+        # on the one 47k pair: channel 1 (pins 7 / 8) switches the MAINS LED, channel 2 (5 / 6) pulls MAINS_OK (J1
+        # pin 8) to GND for the controller. Rot 180 at (S + 5.08, 17.62): pins 1-4 down the mains side from y 17.62
+        # to 10.0, pins 8-5 opposite them.
+        ic("U6", "LTV-824M", "Opto_AC_Dual", OPTO_W2,
+           [(1, "AC1", "ACS_MN_B"), (2, "AC2", "ACS_MN_M"), (3, "AC3", "ACS_MN_M"), (4, "AC4", "ACS_MN_A"),
+            (5, "E2", "GND"), (6, "C2", "MAINS_OK"), (7, "E1", opto_out["U6"][1]), (8, "C1", opto_out["U6"][0])],
+           "fixed", at=(S + 5.08, 17.62), rot=180),
+        sense("R9", "ACS_MN_A", "AC_N", fx + 6, 5.0),             # along the top edge, over to J2's N pin
+        sense("R8", "ACS_MN_B", "AC_L", S + 6.2, 21.5),           # pad 2 on the bus, just below F1's holder
+        opto("U7", 49.5, "ACS_GP_A", "ACS_GP_B"),
+        opto("U8", 57.0, "ACS_SK_B", "ACS_SK_A"),
+        sense("R10", "ACS_GP_A", "AC_GP_SW", xg, 52.9), sense("R11", "ACS_GP_B", "AC_GP_OUT", xg, 58.5),
+        sense("R13", "ACS_SK_B", "AC_SK_OUT", xg, 64.1), sense("R12", "ACS_SK_A", "AC_SK_SW", xg, 69.7),
+        opto("U9", 121.0, "ACS_H1_A", "ACS_H1_B"),
+        opto("U10", 128.2, "ACS_H2_B", "ACS_H2_A"),
+        sense("R14", "ACS_H1_A", "AC_H1_SW", xh, 116.7), sense("R15", "ACS_H1_B", "AC_H1_OUT", xh, 122.3),
+        sense("R17", "ACS_H2_B", "AC_H2_OUT", xh, 129.2), sense("R16", "ACS_H2_A", "AC_H2_SW", xh, 134.8),
+    ]
+    sense_refs = {"U6": (20.6, 13.81), "U7": (20.6, 50.77), "U8": (20.6, 58.27), "U9": (20.6, 122.27),
+                  "U10": (20.6, 129.47)}
+    # sense resistor references just past their mains pad (below them, read with the front at the top)
+    sense_refs |= {r: (x + 14.9, y) for r, x, y in (("R10", xg, 52.9), ("R11", xg, 58.5),
+                   ("R13", xg, 64.1), ("R12", xg, 69.7), ("R14", xh, 116.7), ("R15", xh, 122.3), ("R17", xh, 129.2),
+                   ("R16", xh, 134.8))}
+    sense_refs["R9"] = (fx + 3.8, 5.0)
+    sense_refs["R8"] = (S + 12.5, 24.6)   # below its body (DANGER runs up its left end)
+    refs |= {k: (x, y, 1.0) for k, (x, y) in sense_refs.items()}
     H = TC[-1] + 16
     stubs = bus(S, fx, T, rows, YF)
     return dict(
@@ -555,7 +638,11 @@ def mains():
         jlc=True, layers=2, mains_classes=True, signal_track=0.4, signal_clearance=0.3, via=(0.9, 0.45),
         slot=(S - 0.8, 4.0, S + 0.8, H - 4.0),  # x1, y1, x2, y2: 1.6 mm wide, uncut top and bottom
         gap=3.5,
-        slot_label_y=30,  # SELV / DANGER labels below J7 and J1 (which sit on the top edge)
+        # All silk reads upright with the front panel (the x = 0 edge) at the top: every text at 90 deg, so its
+        # length runs along y. "Above" a part means towards x = 0, "beside" it means along y.
+        silk_angle=90, silk_angle_b=90,
+        slot_label_y=26.6, slot_label_dx=3.7, slot_label_size=1.2,  # SELV / DANGER either side of the slot, below U6
+        slot_label_selv=(24.5, 26.6),
         # rear holes pulled in past J2 and J4 (between the fuse and the terminal), clear of the N / PE lanes
         mounts=[(4, 4), (T - 11, 4), (4, H - 4), (T - 9.5, H - 4)],
         regions={
@@ -563,17 +650,36 @@ def mains():
         },
         power_nets=[],
         pad_labels=labels,
-        # Fuse ratings beside each holder (EN 60335-1 cl. 7: marked at the holder), on the side away from its
-        # reference, and L / N / E at every terminal pin, in the gap between the fuse holders and the terminals.
-        top_silk=[("T10A H 250V", fx + 11.25, YF[0] - 6.3, 1.2)]
-        + [(r, fx + dx, y + 6.3, 1.2) for r, dx, y in
-           (("T5A 250V", 11.25, YF[1]), ("T2A 250V", 19.5, YF[2]),   # T2A shifted clear of C1's reference
-            ("T1A 250V", 11.25, rows["U1"]), ("T1A 250V", 11.25, rows["U2"]))]
+        # References clear of the bodies: the relays' and the ULN's above / below them on the SELV side, the SSRs' and
+        # MOVs' below them in the lane before the fuses, the fuses' at their ends, C1 / R7 / RV1 in a column on their
+        # right, J8's above the tab.
+        ref_pos=refs | {
+            "K2": (16.0, 40.0, 1.0), "K1": (16.0, 91.5, 1.0), "U5": (15.0, 65.65, 1.0),
+            "U3": (45.0, rows["U3"], 1.0), "U1": (45.0, rows["U1"], 1.0), "U2": (45.0, rows["U2"], 1.0),
+            "RV4": (45.0, rows["U3"] + 6.5, 1.0),
+            "F1": (fx + 11.25, YF[0] + 6.65, 1.0), "F5": (fx + 11.25, YF[1] - 6.55, 1.0),
+            # F4 / F3 on their holders' far side: the sense resistors' references sit at the near side
+            "F4": (fx + 11.25, YF[2] + 6.55, 1.0), "F2": (fx + 11.25, rows["U1"] - 6.55, 1.0),
+            "F3": (fx + 11.25, rows["U2"] + 6.55, 1.0),
+            "C1": (65.3, rows["K1"] + 1, 1.0), "R7": (65.3, rows["K1"] + 5.65, 1.0),
+            "RV1": (65.3, rows["K1"] + 9.85, 1.0),
+            "J8": (66.0, PE_PAD[1] - 6.3, 1.0),
+        },
+        conn_labels={"J1": ("MAINS LINK", 1.2, -12.2, 0)},   # on J1's front side (U6 sits on its other side)
+        # Logo up the front edge between J1 and the ULN, the title along the rear strip behind the terminals.
+        logos=[dict(img="assets/picklereef-logo-silk.png", x=2.0, y=26.75, w=26, rot=90)],
+        title_pos=(T + 11.6, 77.0),
+        # Fuse ratings beside each holder (EN 60335-1 cl. 7: marked at the holder), in the lane between the holder
+        # and the terminal letters, and L / N / E at every terminal pin.
+        top_silk=[("T10A H 250V", T - 11.1, YF[0] + 0.75, 1.2)]
+        + [(r, T - 11.1, y, 1.2) for r, y in
+           (("T5A 250V", YF[1]), ("T2A 250V", YF[2]), ("T1A 250V", rows["U1"]), ("T1A 250V", rows["U2"]))]
         # (J4's E sits left of the rear mounting hole)
         + [(t, T - (12.9 if (t, y) == ("E", YF[4]) else 8.7), y + d, 1.5)
            for y in YF for t, d in (("E", 7.5), ("L", 0.0), ("N", -7.5))],
         # The solder side carries the 240 V copper too: warnings in the open lanes between the fuse rows.
-        bottom_silk=[("DANGER 240VAC", fx + 11, y, 2.0) for y in (36.5, 61.5, 125.5)] + [("SELV 12V", 10, 85, 1.5)],
+        bottom_silk=[("DANGER 240VAC", fx + 11, y, 1.5) for y in (61.75, 125.75)] + [("DANGER 240VAC", fx + 6, 29.75, 1.5),
+                     ("SELV 12V", 10, 88, 1.5)],
         # The live bus is laid by hand: the autorouter keeps a flat 4 mm everywhere and will not use the lane
         # beside the slot, where the DRC allows 2.5 mm (the slot breaks the creepage path).
         # Every 240 V track is laid on both layers (same path, joined at the THT pads at each end): with 2 oz
@@ -602,21 +708,29 @@ def bus(S, fx, T, rows, yf):
     L, H, M, V = "AC_L", "AC_L_HEAT", 2.5, 0.8
     LW, SW, LX = 6.0, 5.5, T + 7.6       # rear N / PE lanes: width, stub width, centre line
     seg = lambda net, w, *pts: [(net, pts[i], pts[i + 1], w) for i in range(len(pts) - 1)]
+    top = lambda segs: [s + ("F",) for s in segs]   # top layer only: the fuse-sense tracks pass under on the bottom
+    acs = lambda net, *pts: seg(net, 0.8, *pts)       # opto input (mA), bottom layer
     return (
-        # live bus: F1 -> K2 COM/NC -> U3 line -> K1 COM/NC
-        seg(L, M, (fx, yf[0]), com(k2), nc(k2), line(u3), movb(u3), (S + 5.16, u3 + 10), com(k1), nc(k1))
+        # live bus: F1 -> K2 COM/NC -> U3 line -> K1 COM/NC. Between K2 and U3 it swings out to x = S + 10.8, clear of
+        # the GP and skimmer sense optos (U7, U8) at the slot, and runs on the top layer only (SK + heaters, 4 A max).
+        seg(L, M, (fx, yf[0]), com(k2), nc(k2))
+        + top(seg(L, M, nc(k2), (S + 10.8, k2 + 11.55), (S + 10.8, u3 - 11.25), line(u3)))
+        + seg(L, M, line(u3), movb(u3), (S + 5.16, u3 + 10), com(k1), nc(k1))
         # mains in: J2's L pin straight into F1
         + seg("AC_L_IN", M, (fx + 22.5, yf[0]), (T, yf[0]))
         # suppression tap: K1 COM -> C1 -> RV1; neutral from J3's N pin -> RV1 -> C1
         + seg(L, M, com(k1), cl, bl, rl)
         + seg("AC_N", M, (T, u1 - 7.5), (rn[0] + 3, u1 - 7.5), rn, bn, cn)
-        # heater live: K1 NO -> U1 line -> U2 line
-        + seg(H, M, no(k1), (S + 15.5, k1 + 14.5), (S + 5.5, k1 + 14.5), line(u1), movb(u1), line(u2), movb(u2))
+        # heater live: K1 NO -> U1 line -> U2 line. Below U1 it swings out to x = S + 11.8 round the heater sense optos
+        # (U9, U10), top layer only (heater 2, 1 A).
+        + seg(H, M, no(k1), (S + 15.5, k1 + 14.5), (S + 5.5, k1 + 14.5), line(u1))
+        + top(seg(H, M, line(u1), (S + 2.54, u1 + 4.75), (S + 11.8, u1 + 7.75), (S + 11.8, u2 - 8.25),
+                  (S + 3.2, u2 - 3.25), line(u2)))
         # switched outputs to their fuses (and the SSR MOVs)
         + seg("AC_GP_SW", M, no(k2), (fx, yf[1]))
         + seg("AC_SK_SW", M, mova(u3), outp(u3), (fx, yf[2]))
-        + seg("AC_H1_SW", M, mova(u1), outp(u1), (fx, u1))
-        + seg("AC_H2_SW", M, mova(u2), outp(u2), (fx, u2))
+        + seg("AC_H1_SW", M, outp(u1), (fx, u1))
+        + seg("AC_H2_SW", M, outp(u2), (fx, u2))
         # Neutral lane behind the terminals (between their pins and the rear edge), top layer only, with PE under it
         # on the bottom. Both are 6 mm (5.5 mm stubs): 2 oz, about 30 C rise at the 25 A earth-continuity test
         # (IEC 60335-1 27.5) and at 10 A neutral it barely warms. x = T + 7.6 keeps 3 mm from the L / N / PE pads
@@ -633,7 +747,31 @@ def bus(S, fx, T, rows, yf):
         # each fuse straight into its terminal's L pin
         + [seg(n, M, (fx + 22.5, y), (T, y))[0] for n, y in
            (("AC_GP_OUT", yf[1]), ("AC_SK_OUT", yf[2]), ("AC_H1_OUT", yf[3]), ("AC_H2_OUT", yf[4]))]
-        # +12 V: K2 coil -> down the slot side -> U3, K1 coil, U1, U2 -> under U2 -> ULN COM (J7 to K2 is routed)
+        # Fuse sense (see mains()): each resistor's mains pad to its fuse pad (doubled like all 240 V copper), its ACS
+        # pad to the opto under the bus on the bottom layer. xg / xh: the resistors' ACS pads; + 12.7 the mains pads.
+        # R9 to J2's N pin, under mounting hole H2 (75, 4; nylon hardware) and 3 mm clear of F1's input pad and track
+        + seg("AC_N", M, (fx + 18.7, 5.0), (fx + 21.7, 8.0), (T - 6.0, 8.0), (T, yf[0] - 7.5))
+        + seg(L, M, (S + 18.9, 21.5), (fx, yf[0]))
+        + acs("ACS_MN_A", (fx + 6, 5.0), (S + 8.0, 5.0), (S + 5.08, 7.92), (S + 5.08, 10.0))
+        + acs("ACS_MN_B", (S + 6.2, 21.5), (S + 5.08, 17.62))
+        + acs("ACS_MN_M", (S + 5.08, 15.08), (S + 5.08, 12.54))   # U6's two inputs in series
+        + seg("AC_GP_SW", M, (S + 29.2, 52.9), (fx + 4, 49.0), (fx, yf[1]))
+        + seg("AC_GP_OUT", M, (S + 29.2, 58.5), (fx + 20, 58.5), (fx + 22.5, 56.0), (fx + 22.5, yf[1]))
+        + seg("AC_SK_OUT", M, (S + 29.2, 64.1), (fx + 20, 64.1), (fx + 22.5, 66.6), (fx + 22.5, yf[2]))
+        + seg("AC_SK_SW", M, (S + 29.2, 69.7), (fx + 3, 74.0), (fx, yf[2]))
+        + acs("ACS_GP_A", (S + 16.5, 52.9), (S + 12.0, 49.5), (S + 5.08, 49.5))
+        + acs("ACS_GP_B", (S + 16.5, 58.5), (S + 12.5, 52.04), (S + 5.08, 52.04))
+        + acs("ACS_SK_B", (S + 16.5, 64.1), (S + 13.5, 62.1), (S + 10.0, 57.0), (S + 5.08, 57.0))
+        + acs("ACS_SK_A", (S + 16.5, 69.7), (S + 9.0, 61.2), (S + 5.08, 59.54))
+        + seg("AC_H1_SW", M, (S + 29.6, 116.7), (fx + 3, u1 + 1.25), (fx, u1))
+        + seg("AC_H1_OUT", M, (S + 29.6, 122.3), (fx + 19, 122.3), (fx + 22.5, 118.8), (fx + 22.5, u1))
+        + seg("AC_H2_OUT", M, (S + 29.6, 129.2), (fx + 19, 129.2), (fx + 22.5, 132.7), (fx + 22.5, u2))
+        + seg("AC_H2_SW", M, (S + 29.6, 134.8), (fx + 3, 138.5), (fx, u2))
+        + acs("ACS_H1_A", (S + 16.9, 116.7), (S + 13.0, 121.0), (S + 5.08, 121.0))
+        + acs("ACS_H1_B", (S + 16.9, 122.3), (S + 14.5, 123.54), (S + 5.08, 123.54))
+        + acs("ACS_H2_B", (S + 16.9, 129.2), (S + 15.9, 128.2), (S + 5.08, 128.2))
+        + acs("ACS_H2_A", (S + 16.9, 134.8), (S + 13.0, 130.74), (S + 5.08, 130.74))
+        # +12 V: K2 coil -> down the slot side -> U3, K1 coil, U1, U2 -> under U2 -> ULN COM (J1 to K2 is routed)
         + seg("+12V", V, a1(k2), (S - 2.54, k2 + 5.46), vcc(u3), (S - 2.54, k1 - 5), a1(k1),
               (S - 2.54, k1 + 5.46), vcc(u1), vcc(u2), (S - 2.54, u2 + 4), (12.12, u2 + 4), (12.12, 75.82))
     )
@@ -646,9 +784,12 @@ def bus(S, fx, T, rows, yf):
 TSSOP16 = "Package_SO:TSSOP-16_4.4x5mm_P0.65mm"
 TSSOP24 = "Package_SO:TSSOP-24_4.4x7.8mm_P0.65mm"
 VQFN40 = "picklereef:TI_VQFN-40-1EP_5x7mm_P0.5mm_EP3.7x5.7mm_ThermalVias"   # MCF8316D RGF, see fp_rgf40.py
-# spare header J21 (2 x 6): odd pins along the bottom row, even pins along the top
-SPARE_HDR = ["+3V3", "GND", "+5V", "GND", "SDA_X", "SCL_X", "+3V3", "GND", "SP_IO48", "SP_IO46", "SP_IO45", "GND"]
-# (IO38 / IO47, once on pins 7 / 8, are the menu knob's S1 / S2 now; those two pins carry 3V3 / GND instead)
+# spare header J21 (2 x 8): odd pins along the bottom row, even pins along the top. Pins 13-16 are IO expander
+# P10-P13 (slow I/O: 100 k pull-up inside the TCA9555, read or written over I2C)
+SPARE_HDR = ["+3V3", "GND", "+5V", "GND", "SDA_X", "SCL_X", "SP_IO16", "GND", "SP_IO48", "SP_IO46", "SP_IO45", "SP_IO2",
+             "EXP_P10", "EXP_P11", "EXP_P12", "EXP_P13"]
+# (IO38 / IO47, once on pins 7 / 8, are the menu knob's S1 / S2 now. Pins 7 and 12 carry IO16 and IO2, freed when the
+# outlet relay and the roller direction moved to the expander; one 3V3, one 5V and three GND remain.)
 LED0805 = "LED_SMD:LED_0805_2012Metric"
 
 
@@ -729,7 +870,7 @@ def gyre_channel_c(s, cx, cy):
 #   VM pins 9-11 sit on an F.Cu VM zone that fills the area left of and below the chip and holds the 100 n, the two
 #   10 u and the bulk cap; the shunt feeds it from above on B.Cu (2 mm), with four vias at each end;
 #   the outputs leave the bottom row in pairs and fan out to the terminal (U left, V down, W right then down).
-GYRE_ZONE = [(-2.15, 1.0), (-2.15, 3.0), (-4.2, 3.0), (-4.2, 16.5), (-18.5, 16.5), (-18.5, 1.0)]
+GYRE_ZONE = [(-2.15, 1.0), (-2.15, 3.0), (-4.2, 3.0), (-4.2, 11.0), (-18.5, 11.0), (-18.5, 1.0)]
 
 
 def gyre_phase_stubs(cxs, cy, ty):
@@ -809,15 +950,15 @@ def trunk_24v(cxs, cy):
     """Hand-laid 24 V input trunk. Three 80 W drives (3.3 A each) and the bucks (~1.6 A) put up to ~11.6 A through
     J1 -> F1 -> Q1, far too much for the router's 1.2 mm power class. Laid twice: on B.Cu (outer, 1 oz) and again on
     In2.Cu. Every segment ends on a through-hole pad (J1, F1, Q1, the drive fuse holders) or on the other copy's
-    junctions, so the two copies share the current with no extra vias. Positions follow the 24 V block (J1 pad 1 at
-    (131.82, 5.39), F1 pads at x 121.9 / 131.82, Q1 G / D / S at x 130 / 127.46 / 124.92, y 28) and the drive fuses
+    junctions, so the two copies share the current with no extra vias. Positions follow the 24 V block (J1 + (pin 2) at
+    (131.82, 8.78), F1 pads at x 121.9 / 131.82, Q1 G / D / S at x 130 / 127.46 / 124.92, y 28) and the drive fuses
     (+24V pad at (cx + 8.6, cy - 14.8)). The bucks' feeds are left to the router."""
     sy = 63.5                                   # strip between the Inputs box and the drive boxes (no THT pads)
     fy = cy - 14.8                              # drive fuse +24V pad row
-    fx = [cx + 8.6 for _, cx in cxs]            # drive fuse +24V pads: 32.1, 83.6, 135.1
+    fx = [round(cx + 8.6, 2) for _, cx in cxs]  # drive fuse +24V pads: 36.0, 80.46, 124.92
     qs = 124.92                                 # Q1 source pin
     segs = [
-        ("VIN_RAW", (131.82, 5.39), (131.82, 18.5), 3.5),                  # J1 + straight down into F1
+        ("VIN_RAW", (131.82, 8.78), (131.82, 18.5), 3.5),                  # J1 + (pin 2) straight down into F1
         ("VIN_F1", (121.9, 21.9), (121.9, 24.0), 3.5),                     # F1 -> Q1 drain, clear of the source pin
         ("VIN_F1", (121.9, 24.0), (127.46, 24.0), 3.5),
         ("VIN_F1", (127.46, 24.0), (127.46, 28.0), 1.6),                   # neck between the 2.54 mm pitch pins
@@ -826,6 +967,7 @@ def trunk_24v(cxs, cy):
         ("+24V", (qs, sy), (fx[0], sy), 3.0),                              # left: Gyre A + Gyre B (6.6 A)
         ("+24V", (qs, sy), (fx[2], sy), 2.5),                              # right: return pump (3.3 A)
     ] + [("+24V", (x, sy), (x, fy), 2.5) for x in fx]                      # a drop into each 7.5 A drive fuse
+    segs = [q for q in segs if q[1] != q[2]]       # the pump's feed can sit straight under the source: no zero-length stub
     return [(*q, "B") for q in segs] + [(*q, "2") for q in segs]
 
 
@@ -841,9 +983,13 @@ def control_board():
     mb = control_base(with_pump=False, link=False)
     W, H = 210, 106
     cy = H - 23.3                  # chip centre row; motor terminal pads at H - 8.27
-    BX, BY = -4.2, -2.8            # buck blocks: left so their right edges meet the 24 V input box's, up to the top margin
+    BX, BY = -4.2, -2.8 + 19.0     # buck blocks: left so their right edges meet the 24 V input box's; 19 mm down towards
+                                   # the rear strip, leaving the front-right corner (behind the display) to the panel loom
     BY5 = BY - 1.0                 # 5 V block 1 mm higher still: 1.5 mm gaps to the 12 V box and the return pump box
-    cxs = [("A", 23.5), ("B", 75), ("P", 126.5)]   # 51.5 mm pitch: ~5.5 mm routing lanes between the blocks
+    # Gyre A at the left; B and the pump closed up to an even 44.46 mm pitch (~3 mm between the boxes, ~5.5 mm between
+    # the parts for routing), the pump's fuse feed straight under Q1's source (x 124.92). That opens a gap between the
+    # pump plug and the roller / ATO plug, which sits beside the sensor block (one sump loom)
+    cxs = [("A", 27.4), ("B", 71.86), ("P", 116.32)]
     netmap = {"PWM_A_H": "SP_IO9", "PWM_B_H": "SP_IO11", "FG_A_H": "SP_IO44", "FG_B_H": "SP_IO8",
               "PWM_P_H": "PUMP_PWM", "FG_P_H": "PUMP_TACH"}
     # IO3 drives the switch's active-low RESET (10 k pull-up). IO3 is only a strapping pin once the JTAG-select eFuse
@@ -858,13 +1004,13 @@ def control_board():
     for p in mb["parts"]:
         if p.ref == "J21":  # the pins now used on the board are not on the header any more; it lies flat under the
             sw = {"I2C_SDA": "SDA_X", "I2C_SCL": "SCL_X"}           # USB section; its I2C is the switch's channel 3
-            # power, the switch's spare I2C channel and the five ESP32 pins left free: a 2 x 6 header, every pin used
-            p.footprint = HDR2.format(n=6)
-            p.value = "SPARE I/O (IO45 low at reset; IO46 low while BOOT is held)"
+            # power, the switch's spare I2C channel, the ESP32 pins left free and four expander pins: a 2 x 8 header
+            p.footprint = HDR2.format(n=8)
+            p.value = "SPARE I/O (IO2/16/48; IO45 low at reset; IO46 low while BOOT is held; P10-P13 expander)"
             p.pins = [(str(i + 1), str(i + 1), net) for i, net in enumerate(SPARE_HDR)]
-            p.symbol = "Conn_12"
+            p.symbol = f"Conn_{len(SPARE_HDR)}"
             p.rot = 90
-            p.at = (31.32 - 6.35, 28.0)   # centred across the USB box, midway between the parts above and the box title
+            p.at = (31.32 - 8.89, 28.0)   # centred across the USB box, midway between the parts above and the box title
         p.pins = [(n, nm, {"SP_IO3": "MUX_RST"}.get(net, net)) for n, nm, net in p.pins]
         if p.ref == "U1":
             p.pins = [(n, nm, esp_remap.get(net, net)) for n, nm, net in p.pins]
@@ -876,8 +1022,11 @@ def control_board():
         # sockets): J1 on the top edge, main fuse F1 under it (its VIN_RAW pad straight under J1's), the
         # reverse-polarity FET under the fuse with its tab and bolt-on heatsink facing down, bulk cap beside J1,
         # gate zener / pull-down beside the fuse, TVS beside the FET
-        in24 = {"J1": (131.82, 5.39, 180), "F1": (121.9, 18.5, 0), "Q1": (130.0, 28.0, 180),
-                "C1": (138.8, 9.0, 0), "ZD1": (139.0, 20.5, 0), "R1": (144.5, 20.5, 0), "D1": (135.0, 28.5, 0)}
+        # J1 is an SMKDS 2,5/2-5,08 (45 deg entry, 14.25 mm deep): pins front to back (rot 270) so it fits between the
+        # top edge and F1, wires entering from the left (the GX16 lead comes from the rear-left). Pin 2 is + so
+        # the lower pin sits straight over F1's VIN_RAW pad (pin 1, GND, above it); the bulk cap moves right of it
+        in24 = {"J1": (131.82, 3.7, 270), "F1": (121.9, 18.5, 0), "Q1": (130.0, 28.0, 180),
+                "C1": (143.4, 9.5, 0), "ZD1": (139.0, 20.5, 0), "R1": (144.5, 20.5, 0), "D1": (135.0, 28.5, 0)}
         # every 24 V fuse is a mini blade (ATM, 32 V DC) in a Keystone 3568 PCB holder
         if p.symbol == "Fuse":
             p.footprint = FUSE_BLADE
@@ -901,14 +1050,22 @@ def control_board():
     for p in parts:
         if p.ref in fuse_val:
             p.value = fuse_val[p.ref]
-    # spare level sensor input: same as the other floats (1 k series + 100 n at the expander side, its 100 k pull-up)
-    parts += [conn("J22", "FLOAT spare level", XH.format(n=2), ["FLOAT_SPARE_EXT", "GND"], "bank"),
-              Rs("R27", "1k", "FLOAT_SPARE_EXT", "FLOAT_SPARE", "inputs"), Cs("C19", "100n", "FLOAT_SPARE", "GND", "inputs")]
+    # skimmer overflow float: a backstop mounted at the level where the skimmer would overflow; open (or unplugged)
+    # cuts the skimmer. Same input as the other floats (1 k series + 100 n at the expander side, its 100 k pull-up)
+    parts += [conn("J22", "FLOAT skimmer overflow", XH.format(n=2), ["FLOAT_SKIM_EXT", "GND"], "bank"),
+              Rs("R27", "1k", "FLOAT_SKIM_EXT", "FLOAT_SKIM", "inputs"), Cs("C19", "100n", "FLOAT_SKIM", "GND", "inputs")]
     # front-panel USB: a 4-pin lead to a panel-mount USB-C breakout (V, D-, D+, G) on the case front. In parallel with
     # J20 on the connector side, so it shares the ESD array, the 22 R series resistors and the D12 power OR-ing (USB 2.0
     # full speed only: the short stub to the unused connector does not matter). Beside J20, on the front edge.
     parts.append(conn("J23", "USB PANEL (V D- D+ G)", HDR.format(n=4), ["VBUS", "USB_DM_C", "USB_DP_C", "GND"],
-                      "mcu_fixed", at=(34.6, 6.3), rot=90))
+                      "usb_c", at=(34.6, 6.3), rot=90))
+    # front-panel loom: the display (here) and the menu knob (J12, left of it) on the front edge in the right-hand
+    # corner, straight behind the display, so both leads are short and leave by the front edge together. A 2.42" 128 x 64
+    # SSD1309 OLED, 4-pin I2C version, in its header's pin order (GND VCC SCL SDA) so a straight 4-way lead fits. 3V3
+    # suits both the 3.3 V-only modules and the 3.3-5 V ones (own regulator), and keeps the bus at 3.3 V. Mux channel 3,
+    # as J21's SDA_X / SCL_X.
+    parts.append(conn("J24", "OLED (GND 3V3 SCL SDA)", XH.format(n=4), ["GND", "+3V3", "SCL_X", "SDA_X"], "panel",
+                      at=(173.0, 6.0), rot=0))
     for s_, cx_ in cxs:
         # the block's own bus: every I2C net of the channel (chip and INA226) goes to the switch channel SDA_s / SCL_s
         chmap = dict(netmap, I2C_SDA=f"SDA_{s_}", I2C_SCL=f"SCL_{s_}", SCL_B=f"SCL_{s_}", SCL_P=f"SCL_{s_}")
@@ -930,7 +1087,7 @@ def control_board():
         ic("U9", "TCA9555PWR", "TCA9555", TSSOP24,
            [(1, "INT", "EXP_INT"), (2, "A1", "GND"), (3, "A2", "GND"),
             (4, "P00", "FLT_A"), (5, "P01", "FLT_B"), (6, "P02", "FLT_P"), (7, "P03", "ATO_MAX"),
-            (8, "P04", "ATO_MIN"), (9, "P05", "FLOAT_ROLLER"), (10, "P06", "FLOAT_SPARE"), (11, "P07", "BTN_TOPUP"),
+            (8, "P04", "ATO_MIN"), (9, "P05", "FLOAT_ROLLER"), (10, "P06", "FLOAT_SKIM"), (11, "P07", "BTN_TOPUP"),
             (12, "GND", "GND"), (13, "P10", "BTN_FILTER"), (14, "P11", None), (15, "P12", None), (16, "P13", None),
             (17, "P14", None), (18, "P15", None), (19, "P16", None), (20, "P17", None),
             (21, "A0", "GND"), (22, "SCL", "I2C_SCL"), (23, "SDA", "I2C_SDA"), (24, "VCC", "+3V3")],
@@ -944,22 +1101,38 @@ def control_board():
     # so a straight 5-way lead fits, and feeds its "5V" pin from +3V3: the pull-ups then hold S1 / S2 / Key at 3.3 V,
     # safe for the ESP32. S1 / S2 go to IO38 / IO47 (taken off the spare header) for the ESP32's pulse counter, through
     # 1 k / 10 n (a 10 us filter: fast enough for a spun knob); the push switch goes to expander P07 with the 1 k /
-    # 100 n the old UP button had. Expander P10 / P11 (the old DOWN / ENTER) are free.
+    # 100 n the old UP button had. Expander P10-P13 go to the spare header (J21 pins 13-16).
+    # Two slow outputs moved off the ESP32 to expander P14 / P15, freeing IO2 / IO16 (full-speed pins) for the spare
+    # header: the general-purpose outlet relay command (GP_CMD) and the roller motor direction (ROLLER_DIR, which does
+    # nothing unless ROLLER_PWM, still on IO15, drives the motor). Neither is safety-critical if it sticks: the heaters,
+    # skimmer, ATO and mux reset stay on native pins, which a watchdog restart turns off even with the I2C bus dead.
+    # The expander powers up with its ports as inputs (100 k pull-up), so each output has a 10 k pull-down (R104 /
+    # R105) to read off until the firmware sets it; the DRV8871's own pull-down is too weak to beat the 100 k.
+    # P16 reads MAINS_OK from the mains board (J17 pin 8, low = mains present there): the mains board's opto U6 is
+    # open-collector to pin 5 GND, so a 10 k pull-up (R106; the expander's own 100 k is weak for a 0.5 m lead) and
+    # 1 u (C104, 10 ms) hold it: the AC opto lets go for about 1 ms at each zero crossing, a 0.3 V blip with 1 u; an unplugged lead reads high, "no mains", which fails safe. P17 stays unconnected.
     knob = {"BTN_TOPUP": "MENU_SW", "BTN_TOPUP_EXT": "MENU_SW_EXT", "BTN_FILTER": "MENU_A", "BTN_FILTER_EXT": "MENU_A_EXT"}
     for p in parts:
         if p.ref == "U9":
-            p.pins = [(n, nm, None if nm == "P10" else net) for n, nm, net in p.pins]
+            p.pins = [(n, nm, f"EXP_{nm}" if nm in ("P10", "P11", "P12", "P13") else
+                       {"P14": "GP_CMD", "P15": "ROLLER_DIR", "P16": "MAINS_OK"}.get(nm, net)) for n, nm, net in p.pins]
         elif p.ref == "U1":
-            p.pins = [(n, nm, {"SP_IO38": "MENU_A", "SP_IO47": "MENU_B"}.get(net, net)) for n, nm, net in p.pins]
+            p.pins = [(n, nm, {"SP_IO38": "MENU_A", "SP_IO47": "MENU_B", "GP_CMD": "SP_IO2",
+                               "ROLLER_DIR": "SP_IO16"}.get(net, net)) for n, nm, net in p.pins]
         p.pins = [(n, nm, knob.get(net, net)) for n, nm, net in p.pins]
         if p.ref == "J12":
             p.value = "MENU KNOB (GND S1 S2 KEY 3V3)"
+            p.group, p.at, p.rot = "panel", (156.0, 6.0), 0   # left of the display connector (J24), towards the knob: one loom
             p.footprint = XH.format(n=5)
             p.pins = [(str(i + 1), str(i + 1), net)
                       for i, net in enumerate(["GND", "MENU_A_EXT", "MENU_B_EXT", "MENU_SW_EXT", "+3V3"])]
         elif p.ref == "C9":
             p.value = "10n/50V"
-    parts += [Rs("R28", "1k", "MENU_B_EXT", "MENU_B", "gylogic"), Cs("C26", "10n/50V", "MENU_B", "GND", "gylogic")]
+    # The mains board's 12 V (relay coils, SSR inputs, under 0.3 A) rides in the Micro-Fit mains link (J17) with the
+    # commands, so +12V crosses the board from the 12 V buck to the left edge (one lead to the mains board, not two)
+    parts += [Rs("R28", "1k", "MENU_B_EXT", "MENU_B", "gylogic"), Cs("C26", "10n/50V", "MENU_B", "GND", "gylogic"),
+              Rs("R104", "10k", "GP_CMD", "GND", "gylogic"), Rs("R105", "10k", "ROLLER_DIR", "GND", "gylogic"),
+              Rs("R106", "10k", "MAINS_OK", "+3V3", "gylogic"), Cs("C104", "1u", "MAINS_OK", "GND", "gylogic")]
     # ESP32 RESET (SW1) and BOOT (SW2): side-push tact switches on the front edge, plungers facing the front panel
     # (turned 180 deg; plunger tips 0.2 mm in from the edge), between J23 and the top-middle mounting hole, clear of
     # the module's antenna end. The case presses them through a 4 mm slot in the front panel: a TPU cover in the slot
@@ -991,7 +1164,6 @@ def control_board():
               "C23": (rc - 1.75, dy + 13.5, 0),
               "U8": (ac, dy, 90), "C24": (ac + 4.6, dy - 2.0, 90), "R46": (ac + 4.6, dy + 2.0, 90),
               "Q6": (ac - 2.0, dy + 6.5, 0), "R56": (ac + 2.5, dy + 6.5, 0), "C25": (ac - 1.75, dy + 13.5, 0)}
-    mot_at.update({"J4": (rc + 2.56, 5.39, 180), "J5": (ac + 2.58, 5.39, 180)})   # terminals above their chips
     # labels of the cap / resistor pair beside each chip: above the cap and below the resistor; Q6's to its left
     mot_lbl = {"C22": (rc + 4.6, dy - 4.4, 0.6), "R45": (rc + 4.6, dy + 4.4, 0.6),
                "C24": (ac + 4.6, dy - 4.4, 0.6), "R46": (ac + 4.6, dy + 4.4, 0.6), "Q6": (ac - 4.9, dy + 6.5, 0.7),
@@ -999,7 +1171,7 @@ def control_board():
     # The columns above are drawn with the terminal on the top edge. They now sit on the rear (bottom) edge by their
     # sockets, in the corner the 24 V input left: each column turned 180 deg about its own centre, terminal pads in
     # line with the drive terminals (H - 8.27)
-    new_c, y0 = {"roller": 177.5, "ato": 193.5}, (H - 8.27) + 5.39   # right of the box title
+    new_c, y0 = {"roller": 161.0, "ato": 173.0}, (H - 8.27) + 5.39   # right of the box title
 
     def turn(x, y, col):
         oc, nc = (rc, new_c["roller"]) if col == "roller" else (ac, new_c["ato"])
@@ -1007,20 +1179,29 @@ def control_board():
     col_of = lambda r: "roller" if r in ("U7", "C22", "R45", "C23", "J4") else "ato"
     mot_at = {r: (*turn(x, y, col_of(r)), (rot + 180) % 360) for r, (x, y, rot) in mot_at.items()}
     mot_lbl = {r: (*turn(x, y, col_of(r)), s) for r, (x, y, s) in mot_lbl.items()}
+    # each cap / resistor pair labelled on its left (the free side), the bulk can labels under the cans' left halves
+    # (the ATO's clear of Q6)
+    for col, x0 in (("roller", 154.6), ("ato", 166.6)):
+        c_, r_ = ("C22", "R45") if col == "roller" else ("C24", "R46")
+        mot_lbl.update({c_: (x0, 86.12, 0.6), r_: (x0, 82.12, 0.6)})
+    mot_lbl.update({"C23": (158.8, 75.7, 0.8), "C25": (170.8, 75.7, 0.8)})
     for p in parts:
         if p.ref in mot_at:
             *xy, p.rot = mot_at[p.ref]
             p.at = tuple(xy)
-        if p.ref == "J4":   # M1 on the right-hand pad, under which the turned chip's OUT1 now sits (no crossing)
-            p.pins = [(n, nm, {"ROLLER_M1": "ROLLER_M2", "ROLLER_M2": "ROLLER_M1"}[net]) for n, nm, net in p.pins]
     # I2C chips stacked in the right-hand column of the Inputs box (IO expander above the mux); every resistor and
     # cap of both in one 2 x 6 bank to their left. Each chip's decoupling cap and RESET / INT pull-up take the bank's
     # right-hand end, nearest that chip: the expander's on the top row, the mux's on the bottom row
-    bx = [76.0 + 4.9 * k for k in range(6)]   # right end 2 mm from the chips
+    IX = -41.5                                # Inputs box moved left, where the motor drivers were
+    bx = [76.0 + IX + 4.9 * k for k in range(6)]   # right end 2 mm from the chips
     mux_at = {r: (bx[k], 55.05, 0) for k, r in enumerate(["R176", "R177", "R170", "R171", "R103", "C103"])}
     mux_at.update({r: (bx[k], 58.55, 0) for k, r in enumerate(["R174", "R175", "R172", "R173", "R102", "C102"])})
-    mux_at.update({"U9": (108.2, 48.0, 0), "U103": (108.2, 57.1, 0)})
+    mux_at.update({"U9": (108.2 + IX, 48.0, 0), "U103": (108.2 + IX, 57.1, 0)})
     mux_at.update({"R28": (bx[0] - 4.9, 55.05, 0), "C26": (bx[0] - 4.9, 58.55, 0)})   # ENTER: one column left of the bank
+    # the expander outputs' pull-downs (outlet relay, roller direction): the next column left
+    mux_at.update({"R104": (bx[0] - 9.8, 55.05, 0), "R105": (bx[0] - 9.8, 58.55, 0)})
+    # MAINS_OK's pull-up and filter cap (expander P16): the column left of those
+    mux_at.update({"R106": (bx[0] - 14.7, 55.05, 0), "C104": (bx[0] - 14.7, 58.55, 0)})
     for p in parts:
         if p.ref in mux_at:
             *xy, p.rot = mux_at[p.ref]
@@ -1038,15 +1219,20 @@ def control_board():
         # inductor (SW pad down, BK pad up) beyond them, the charge pump caps under the SW run, the VM caps on the zone
         "C113": (-3.5, -4.4, 90), "C117": (-5.0, -2.9, 90), "L101": (-9.8, -4.6, 90),
         "C112": (-6.2, 0.35, 90), "C111": (-4.55, 1.3, 270), "C110": (-3.5, 2.3, 270),
-        "C114": (-7.2, 4.3, 0), "C121": (-7.2, 7.6, 0), "C115": (-16.5, 12.4, 0),
+        "C114": (-7.2, 4.3, 0), "C121": (-7.2, 7.6, 0), "C115": (-17.4, 4.6, 0),   # bulk can up out of the rear strip, clear of C114 / C121
         # mini blade fuse, right edge in line with the grid's right edge, +24 V pad on the right, VF pad towards the shunt
         "F102": (8.6, -11.4, 180)}
     # silkscreen: cap column labelled on its left (2.2 mm pitch is too tight above each cap), shunt above itself,
     # inductor under itself, the VM cap above itself, the fault LED's label smaller (offsets from the chip centre)
-    blk_lbl = {"C113": (-3.5, -6.5, 0.45), "C117": (-5.0, -5.3, 0.45), "C112": (-7.6, 0.35, 0.45),
-               "C111": (-5.75, 1.9, 0.4), "C110": (-3.5, 4.45, 0.4), "RS101": (-8.7, -15.7),
-               "L101": (-13.9, -4.6, 0.6), "C114": (-7.2, 2.4, 0.6), "C121": (-7.2, 9.7, 0.6),
-               "C115": (-14.0, 6.3, 0.8), "LED101": (16.4, -5.1, 0.6), "R121": (-1.2, -8.4, 0.6),
+    # (dx, dy, size[, angle]); the small charge pump / DVDD caps all at 0.5, everything else in the block at 0.6
+    blk_lbl = {"C113": (-3.5, -6.5, 0.5), "C117": (-5.1, -5.3, 0.5), "C112": (-7.7, 0.35, 0.5),
+               "C111": (-5.9, 1.9, 0.5), "C110": (-3.5, 4.45, 0.5), "RS101": (-8.7, -15.7),
+               # INA226 cap and filter row: in the gap between the row and the INA226 / shunt above it
+               "C120": (-18.5, -10.65, 0.6), "C119": (-13.6, -10.65, 0.6), "R122": (-8.7, -10.65, 0.6),
+               # VM cap pair: read upwards beside the pair (left of them is the VM can, right the phase run)
+               "C114": (-10.2, 4.4, 0.6, 90), "C121": (-10.2, 7.4, 0.6, 90),
+               "L101": (-13.9, -4.6, 0.6), "C115": (-17.4, -1.2, 0.7), "LED101": (16.4, -5.1, 0.6),
+               "R121": (-0.5, -8.4, 0.6),   # right of the resistor, clear of its pad
                # the pass-through block: each label to the right of its part
                **{r: (x + 2.75, y, 0.6) for x, rs in ((6.0, ("R119", "R115", "R117", "C116")),
                                                      (13.2, ("R120", "LED101", "R116", "C118")))
@@ -1072,13 +1258,14 @@ def control_board():
             p = next(q for q in parts if q.ref == chan_ref(ra, k))
             p.at, p.rot = (cx_ + dx, cy + dy), rot
         for ra, (dx, dy, *sz) in blk_lbl.items():
-            ref_pos[chan_ref(ra, k)] = (cx_ + dx, cy + dy, sz[0] if sz else 0.8)
+            ref_pos[chan_ref(ra, k)] = (cx_ + dx, cy + dy, *(sz or [0.8]))
         fz = next(q for q in parts if q.ref == chan_ref("F102", k))
         fz.footprint, fz.value = FUSE_BLADE, "7.5A mini blade"   # fast blade: 2.3 x the 3.3 A of an 80 W pump
     regions = dict(mb["regions"])
     regions["inputs"] = (50, 31.5, 64, 9.5)   # input conditioning: two rows under the ESP32, same width
-    regions["bank"] = (20, 43.5, 86, 17, "ordered")   # narrower: the top row ends at the spare level input, FLOW wraps
-    regions.update({"gylogic": (66, 51.0, 36, 11), "input": (0, 0, 0, 0), "spare": (20, 27.0, 22, 6.4),
+    regions["bank"] = (20, 43.5, 86, 17, "ordered")   # narrower: the top row ends at the skimmer float input, FLOW wraps
+    regions["panel"] = (0, 0, 0, 0)   # J24 + J12, fixed positions, no box (MAINS LINK above, GYRE A below)
+    regions.update({"gylogic": (66 - 41.5, 51.0, 36, 11), "input": (0, 0, 0, 0), "spare": (20, 27.0, 22, 6.4),
                     "edge_bottom": (188.5, H - 14, 13, 12, "ordered"),
                     "esp_sup": (74, 7.5, 40, 24.5)})   # 1.5 mm lower: room for the top-middle mounting hole
     for s_, cx_ in cxs:
@@ -1089,20 +1276,27 @@ def control_board():
                                            for k, ch in enumerate("UVW")]
     # spare header pin names: even pins (top row) above, odd pins (bottom row) below
     pad_labels += [("J21", str(i + 1), nm, 0, -1.9 if i % 2 else 1.9, 0.65)
-                   for i, nm in enumerate(["3V3", "GND", "5V", "GND", "SDA", "SCL", "3V3", "GND", "IO48", "IO46",
-                                           "IO45", "GND"])]
+                   for i, nm in enumerate(["3V3", "GND", "5V", "GND", "SDA", "SCL", "IO16", "GND", "IO48", "IO46",
+                                           "IO45", "IO2", "P10", "P11", "P12", "P13"])]
     # J1 now on the top edge, J4 / J5 on the bottom edge: their names and +/- marks go on the board side
-    # (J1's either side of its name, on the name's row: "- 24V IN +")
-    j1 = {"+": (2.8, 8.5), "-": (-2.8, 8.5)}
-    pad_labels = [(j, n, t, *(j1[t] if j == "J1" else (0, -6.8))) if j in ("J1", "J5") else (j, n, t, *rest)
+    # (J1's + / - left of its body, its name under it)
+    j1 = {"+": (-10.6, 0.5), "-": (-10.6, 0.5)}   # J1 (pins front to back): marks left of the body, on the pin rows
+    # J5's + / - spread 0.8 mm outwards, clear of the "ATO" name between them
+    pad_labels = [(j, n, t, *(j1[t] if j == "J1" else ({"+": -0.8, "-": 0.8}.get(t, 0), -6.8))) if j in ("J1", "J5")
+                  else (j, n, t, *rest)
                   for j, n, t, *rest in pad_labels]
     labels = dict(mb["conn_labels"])
-    labels.update({"J1": ("24V IN", 1.3, 0, 2.2), "J4": ("ROLLER", 1.3, 0, -2.2), "J5": ("ATO", 1.3, 0, -2.2)})
+    labels.update({"J1": ("24V IN", 1.3, 0, 0), "J4": ("ROLLER", 1.3, 0, -2.2), "J5": ("ATO", 1.3, 0, -2.2)})
     labels["J21"] = ("SPARE I/O", 0.9)   # centred above the header's pin names (position: ref_pos)
-    ref_pos["J21"] = (31.32, 21.9, 0.9)
+    labels["J24"] = ("DISPLAY", 1.0)
+    labels.pop("J17")   # the MAINS LINK section title names it
+    ref_pos["J1"] = (127.0, 12.75, 1.3)   # under J1's body, above F1
+    ref_pos["J24"] = (176.75, 12.6, 1.0)  # below the connector (front-right corner, behind the display)
+    ref_pos["J12"] = (161.0, 12.6, 1.0)   # below the connector
+    ref_pos["J21"] = (31.32, 21.9, 0.9)   # centred above the header, inside the USB box
     labels["U103"] = ("I2C MUX", 0.8)
     labels["U9"] = ("IO EXP", 0.8)
-    labels["J22"] = ("SPARE LVL", 1.0)
+    labels["J22"] = ("SKIMMER FLT", 1.0)
     labels["J23"] = ("USB PANEL", 0.8)
     ref_pos["J23"] = (38.41, 9.3, 0.8)
     pad_labels += [("J23", str(i + 1), nm, 0, -2.2, 0.65) for i, nm in enumerate(["V", "D-", "D+", "G"])]
@@ -1111,34 +1305,105 @@ def control_board():
     # fuse ratings on the silk: reference + rating, so the right blade goes back in
     labels.update({f: (f"{f} {a}", 0.9) for f, a in [("F1", "15A"), ("F3", "2A"), ("F4", "2A"), ("F102", "7.5A"),
                                                     ("F103", "7.5A"), ("F104", "7.5A")]})
-    # motor terminal names to the right of the terminal, level with its pads (clear of the phase tracks)
-    labels.update({j: ("MOTOR", 1.3, 15.35, 6.3) for j in ("J103", "J104", "J105")})  # block name is on the box
+    # ---- rear-edge connector strip: every external lead plugs in at the rear panel. Plug faces in line, 4.5 mm past
+    # the board edge, through the 2.5 mm rear wall (its slots) and flush with its outside face: everything REAR_PASS
+    # (2.77 mm) further back than the old 1.7 mm overhang (MSTBA pads at H - 8.27 + REAR_PASS, MC pads and the MCD
+    # front row at H - 6.27 + REAR_PASS). Left to right: Gyre A,
+    # Gyre B, return pump, roller + ATO motors (MC), then the MCD block: temperature probes (12-way), floats (8-way),
+    # roller encoder + flow (8-way). The sump leads (motors, floats, flow, encoder) sit together at the right so they loom
+    # together. 24 V comes in on a GX16 in the rear wall (left end, nearest the UPS) and a lead to J1, the screw terminal
+    # on the top edge of the 24 V block. One plug per sensor. The MCD headers are 22 mm deep, so they clip together in
+    # one block at the right-hand end (nothing tall within 22 mm of the edge there).
+    gone = {"J5", "J9", "J10", "J14", "J15", "J16", "J22"}
+    parts = [p for p in parts if p.ref not in gone]
+    ym, yc = H - 8.27 + REAR_PASS, H - 6.27 + REAR_PASS
+    yu = yc - 12.7                      # MCD upper-level (back) pin row
+    strip = {   # ref: (footprint, value, nets, pad 1 x, pad 1 y)
+        "J11": (MCD.format(n=4), "FLOATS: upper ATO max, ATO min; lower roller, skimmer (MCD 1,5/4-G1-3,81)",
+                ["ATO_MAX_EXT", "GND", "ATO_MIN_EXT", "GND", "FLOAT_ROLLER_EXT", "GND", "FLOAT_SKIM_EXT", "GND"], 178.15, yu),
+        "J13": (MCD.format(n=4), "upper ROLLER ENC, lower FLOW (MCD 1,5/4-G1-3,81)",
+                ["+5V", "GND", "ENC_A", "ENC_B", "+5V", "GND", "FLOW_EXT", None], 194.78, yu),
+        "J4": (MC35.format(n=4), "ROLLER + ATO MOTORS (MC 1,5/4-G-3,5)", ["ROLLER_M1", "ROLLER_M2", "ATO_M1", "ATO_M2"],
+               137.6, yc),   # between the pump plug and the MCD block: the sump leads together
+        # MCD block: bodies butted (12-way 151.3-175.55, 8-ways to 192.18 and 208.81), J1's courtyard ends at 151.26
+        "J8": (MCD.format(n=6), "TEMP PROBES: upper H1, H2; lower AMB (MCD 1,5/6-G1-3,81)",
+               ["+3V3", "OW1", "GND", "+3V3", "OW2", "GND", "+3V3", "OW3", "GND", None, None, None], 153.9, yu)}
+    for p in parts:
+        if p.ref in strip:
+            p.footprint, p.value, nets, x, y = strip[p.ref]
+            p.pins = [(str(i + 1), str(i + 1), n) for i, n in enumerate(nets)]
+            p.symbol = f"Conn_{len(nets)}"
+            p.at, p.rot = (x, y), 0
+            p.group = {"J4": p.group}.get(p.ref, "bank")   # schematic sheets as before
+        elif p.ref in ("J103", "J104", "J105"):
+            p.footprint = MSTBA.format(n=3)
+            p.value = p.value + " (MSTBA 2,5/3-G-5,08)"
+            p.at = (dict(cxs)[{"J103": "A", "J104": "B", "J105": "P"}[p.ref]] - 2.94, ym)   # pads under the phase stubs
+    # one name over each plug's pins: on the MCD headers two lines behind the header, the upper level's names on the
+    # line further from the edge (pad, dx, name, label y)
+    up, lo = 83.9 + REAR_PASS, 84.9 + REAR_PASS
+    grp = {"J11": [(1, 1.905, "ATO MAX", up), (3, 1.905, "ATO MIN", up), (5, 1.905, "ROLLER", lo), (7, 1.905, "SKIMMER", lo)],
+           "J13": [(2, 1.905, "ROLLER ENC", up), (6, 0, "FLOW", lo)],
+           "J8": [(2, 0, "HEATER 1", up), (5, 0, "HEATER 2", up), (8, 0, "AMBIENT", lo)],
+           "J4": [(1, 1.75, "ROLLER", 96.3 + REAR_PASS), (3, 1.75, "ATO", 96.3 + REAR_PASS)]}
+    npl = {"J11": 4, "J13": 4, "J8": 6}
+    pady = lambda j, pn: yc if j == "J4" else (yu if pn <= npl[j] else yc)
+    pad_labels = [t for t in pad_labels if t[0] not in gone | {"J4"}]
+    pad_labels += [(j, str(pn), txt, dx, ly - pady(j, pn), 0.7) for j, gs in grp.items() for pn, dx, txt, ly in gs]
+    labels = {k: v for k, v in labels.items() if k not in gone | {"J4", "J8", "J11", "J13"}}
+    # roller / ATO drivers: moved into the free area above Gyre A and Gyre B (where the sensor connectors were), right
+    # above their plug (J4) in the gap between the two drive blocks. Two channels side by side, each: ILIM resistor and
+    # VM cap, chip, bulk can beside it; the ATO's overfill cut-off (Q6 / R56) above its chip
+    # now under the 24 V block, right above their plug (J4): roller channel left, ATO channel right, with a 5.6 mm gap
+    # between them for the 24 V trunk's drop from Q1's source (x 124.92) to the drive feed strip
+    mot_new = {"R45": (19.9, 52.1, 270), "C22": (19.9, 56.1, 270), "U7": (24.5, 54.1, 270), "C23": (34.75, 54.1, 180),
+               "R46": (40.9, 52.1, 270), "C24": (40.9, 56.1, 270), "U8": (45.5, 54.1, 270), "C25": (55.75, 54.1, 180),
+               "Q6": (47.5, 47.6, 180), "R56": (43.0, 47.6, 180)}
+    mot_dx = lambda r: 83.0 if r in ("R45", "C22", "U7", "C23") else 88.0
+    mot_new = {r: (x + mot_dx(r), y, a) for r, (x, y, a) in mot_new.items()}
+    for p in parts:
+        if p.ref in mot_new:
+            *xy, p.rot = mot_new[p.ref]
+            p.at = tuple(xy)
+    ref_pos.update({"R45": (19.9, 49.6, 0.6), "C22": (19.9, 58.6, 0.6), "R46": (40.9, 49.6, 0.6),
+                    "C24": (40.9, 58.6, 0.6), "C23": (33.0, 59.4, 0.8), "C25": (54.0, 59.4, 0.8),
+                    "Q6": (51.2, 47.6, 0.7), "R56": (43.0, 45.5, 0.7)})
+    ref_pos.update({r: (ref_pos[r][0] + mot_dx(r), *ref_pos[r][1:]) for r in mot_new if r in ref_pos})
+    # the drive boxes carry their titles top-left now: each INA226 label goes upright in the gap right of its chip
+    ref_pos.update({u: (cx_ - 12.9, cy - 13.1, 0.6, 90) for u, (_, cx_) in zip(("U111", "U112", "U113"), cxs)})
     bd = dict(mb)
     bd.update(
-        size=(W, H), parts=placed(parts, {r: i for i, r in enumerate(["J17", "J18", "J20", "J4", "J5", "J2", "J1",
+        size=(W, H), parts=placed(parts, {r: i for i, r in enumerate(["J17", "J20", "J4", "J5", "J2", "J1",
                                                                       "J10", "J8", "J9", "J11", "J15", "J16", "J22", "J14", "J13", "J12"])}, {"J4": 120.0}),
-        section_boxes={"USB": (18.5, 2.5, 44.1, 36.1),   # fixed outline: the spare header sits centred inside it
+        section_boxes={"USB": (18.5, 2.5, 44.1, 36.1),
+                       "24V IN": (117.0, 2.5, 149.5, 41.8),   # J1 (screw terminal) on the top edge, lead from the GX16
+   # fixed outline: the spare header sits centred inside it
                        "INPUT CONDITIONING": (48.7, 30.0, 115.0, 40.5),   # same width as the ESP32 box above
-                       "INPUTS": (18.5, 42.0, 115.0, 62.6),   # right edge in line with Input Conditioning above
+                       "INPUTS": (18.5, 42.0, 73.5, 62.6),   # only the expander / mux now, above Gyre A / B
                        # rear-edge corner: top in line with the drive boxes, right edge with the bucks above
-                       "MOTOR DRIVERS": (154.0, 64.5, 201.2, 103.5)},
+                       "MOTOR DRIVERS": (100.5, 42.0, 148.0, 62.6),   # under the 24 V block, above the pump and the motor plug
+                       # drive blocks: 3.5 mm wider on the right than their parts, so the pass-through labels and the
+                       # fuse rating sit inside the box
+                       **{names[s_]: (max(cx_ - 21.7, 2.5), 64.5, cx_ + 20.0, 92.6) for s_, cx_ in cxs}},
+        hide_refs=["J103", "J104", "J105", "J4", "J8", "J11", "J13", "J17"],
+        top_titles=["GYRE A", "GYRE B", "RETURN PUMP"],   # the bottom corners hold the strip labels   # motor terminals: the U V W marks and the block name say it all
         silk_edge_margin=2.5,  # section boxes stay 2.5 mm in from the board edge (looks)
         heatsinks=["Q1"],      # 15 x 20 x 10 mm bolt-on TO-220 heatsink on the reverse-polarity FET
         # logo centred in the open space under the motor drivers (between the Inputs and 5 V buck boxes), the board
         # name and version centred under it; both smaller since the Inputs box took the IO expander
-        logos=[dict(img="assets/picklereef-logo-silk.png", x=133.1 - 14.0, y=47.0, w=28)],
-        title_pos=(133.1, 55.6), title_size=0.85,
+        logos=[dict(img="assets/picklereef-logo-silk.png", x=87.0 - 12.0, y=47.5, w=24)],   # between Inputs and the drivers
+        title_pos=(87.0, 55.6), title_size=0.8,
         ref_pos=ref_pos,
         upright_refs=[p.ref for p in parts if p.rot == 180 and p.footprint in (R0805, C0805, LED0805)],
         # M3 holes: four corners plus mid top/bottom edge (top one between the LDO and status LED)
-        mounts=[(4, 4), (103, 3.5), (206, 4), (3.5, 102), (102.8, 102.5), (206, 102)],
+        mounts=[(4, 4), (103, 3.5), (206, 4), (3.5, 102), (86.4, 88.5), (206, 80.0)],   # mid rear one in the free corner of Gyre B (right of its phase run), right rear one up, clear of the MCD block   # right rear one up, clear of the MCD header block
         regions=regions, pad_labels=pad_labels, conn_labels=labels,
-        stubs=gyre_phase_stubs(cxs, cy, H - 8.27) + gyre_escape_stubs(cxs, cy)[0] + trunk_24v(cxs, cy),
+        stubs=gyre_phase_stubs(cxs, cy, H - 8.27 + REAR_PASS) + gyre_escape_stubs(cxs, cy)[0] + trunk_24v(cxs, cy),
         stub_vias=gyre_escape_stubs(cxs, cy)[1],
         copper_zones=gyre_zones(cxs, cy),
-        solid_gnd=list(mb["solid_gnd"]) + ["J20", "J22", "U101", "U102", "U104", "C115", "C135", "C155"],
+        solid_gnd=[r for r in mb["solid_gnd"] if r not in gone] + ["J20", "J24", "U101", "U102", "U104", "C115", "C135", "C155"],
         power_nets=list(mb["power_nets"]) + ["VM_?", "VF_?", "U_?", "V_?", "W_?", "SW_?", "BUCK5_IN"],
-        sections=[(t[0], t[1] + {"INPUTS": ["gylogic"], "USB": ["spare"]}.get(t[0], []))
+        sections=[(t[0], t[1] + {"INPUTS": ["gylogic", "panel"], "USB": ["spare"]}.get(t[0], []))
                   for t in mb["sections"] if t[0] not in ("POWER 12V / 5V", "SPARE I/O")] + [("12V BUCK", ["power"]), ("5V BUCK", ["bucks"])]
         + [(names[s_], [f"gy{s_}", f"gy{s_}_pass", f"pwr{s_}", f"motor{s_}"]) for s_, _ in cxs],
     )

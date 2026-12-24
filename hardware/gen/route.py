@@ -258,6 +258,30 @@ def main():
     # MAINS_MARGIN_NOFILL only stops the GND pours; Specctra has no such thing, so hide it from the router
     for z in [z for z in board.Zones() if z.GetZoneName() == "MAINS_MARGIN_NOFILL"]:
         board.Remove(z)
+    # The drives' VM copper zones (build.py copper_zones) are plain copper to Freerouting, which will run another
+    # net's track straight through one and cut it in two (a 1-Wire track once cut the chip's VM pins off the bulk
+    # caps). Cover each with a no-tracks rule area for the router only: it is never saved, because the routed
+    # board is loaded fresh from disk before the session is imported. The pre-laid VM / phase stubs are fixed wires.
+    for z in [z for z in board.Zones() if z.GetZoneName().startswith("VM_") and not z.GetIsRuleArea()]:
+        ka = pcbnew.ZONE(board)
+        ka.SetIsRuleArea(True)
+        ka.SetDoNotAllowTracks(True)
+        ka.SetDoNotAllowVias(False)
+        ka.SetDoNotAllowPads(False)
+        ka.SetDoNotAllowFootprints(False)
+        ka.SetDoNotAllowZoneFills(False)
+        ka.SetLayerSet(z.GetLayerSet())
+        ka.SetZoneName(z.GetZoneName() + "_NOTRACKS")
+        # 0.5 mm inside the zone edge, so pads that just reach into the zone (the charge-pump caps) stay
+        # reachable; the strip left is too thin for a track to cross the zone and cut it
+        poly = pcbnew.SHAPE_POLY_SET(z.Outline())
+        poly.Deflate(pcbnew.FromMM(0.5), pcbnew.CORNER_STRATEGY_CHAMFER_ALL_CORNERS, pcbnew.FromMM(0.01))
+        dst = ka.Outline()
+        dst.NewOutline()
+        for k in range(poly.Outline(0).PointCount()):
+            q = poly.Outline(0).CPoint(k)
+            dst.Append(q.x, q.y)
+        board.Add(ka)
     dsn = work / f"{name}.dsn"
     if not pcbnew.ExportSpecctraDSN(board, str(dsn)):
         raise SystemExit("DSN export failed")

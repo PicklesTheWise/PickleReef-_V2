@@ -17,14 +17,14 @@ Through F1 (15 A), the reverse-polarity FET Q1 and the P6KE36A TVS.
 
 - **F1 (15 A)** covers the worst case with margin, even with three 80 W pumps. The 24 V trunk (J1 → F1 → Q1 → the drive fuses) is laid twice, on B.Cu and In2.Cu, for 12.5 A.
 - **Q1:** IRF4905, about 20 mΩ: about 2 W at 10 A, 3.1 W at 12.5 A. The 15 × 20 × 10 mm heatsink (about 20 °C/W) keeps it within about 40–60 °C of the air inside the box, well inside its 175 °C limit.
-- **24 V connector:** the panel input is a 4-pin GX16, whose pins are rated about 5 A each. Wire two pins for + and two for −, with at least 0.75 mm² cable. **That is 10 A: enough for today's loads (about 10 A worst case), not for three 80 W pumps at once.** If the return pump grows past about 45 W, move the 24 V input to a connector rated 15 A (for example a GX16-2 with 1.5 mm² cable).
+- **24 V connector:** the panel input is a 2-pin GX16 (left end of the rear wall), one pin for + and one for −, with at least 0.75 mm² cable to J1. Sellers list GX16-2 pins at **5–7 A** (no maker datasheet found), so it carries the typical 4.2 A easily but **not the 10 A worst case** (12.5 A with three 80 W pumps), and F1 (15 A) does not protect it. The worst case needs every load at full at once, so it may never be reached; if it is, or the return pump grows past about 45 W, the input needs a connector rated 15 A or more.
 
 ## 12 V rail (LM2596S-12, 3 A)
 | Consumer | Typical | Worst case | Notes |
 |---|---|---|---|
 | Roller gearmotor (DRV8871 U7, R45 22k = 2.9 A limit) | 0.5 A | 2.9 A (stall, current-limited) | **MEASURE** running and stall current |
 | ATO pump (DRV8871 U8, R46 47k = 1.4 A limit) | 0.4 A | 1.4 A (stall, current-limited) | 12 V 4.8 W brushless pump with its own controller |
-| Mains board relay coils, 2 × Finder 40.31 12 V | 0–110 mA | 110 mA | Through J18 to mains J7 and the mains ULN2803 |
+| Mains board relay coils, 2 × Finder 40.31 12 V | 0–110 mA | 110 mA | Through the J17 / J1 Micro-Fit mains link to the mains ULN2803 |
 | Mains board SSR inputs, 3 × G3MB-202P DC12 | 0–30 mA | 30 mA | |
 | Mains board indicator LEDs D1–D6 | 12 mA | 12 mA | About 2 mA each |
 | **Rail total** | **about 1.1 A** | **about 4.5 A if both motors stall** | |
@@ -35,14 +35,13 @@ The ATO limit was lowered from 2.9 A to 1.4 A (R46 47k) so the two motors togeth
 | Consumer | Typical | Peak |
 |---|---|---|
 | ESP32-S3 module via the AMS1117 (Wi-Fi) | 120 mA | 500 mA (transmit bursts) |
-| 1602 LCD with backlight, PCF8574 backpack | 40 mA | 120 mA |
 | WS2812 status LED (through D13) | 5 mA | 60 mA (full white) |
 | Roller encoder (600 p/r, 5 V) | 20 mA | 30 mA |
 | Flow sensor | 10 mA | 15 mA |
-| **Rail total** | **about 200 mA** | **about 730 mA** |
+| **Rail total** | **about 160 mA** | **about 610 mA** |
 
 ## 3.3 V (AMS1117-3.3, from 5 V)
-The ESP32 module, TCA9555, TCA9546A, three INA226s, three DS18B20s, the menu knob and pull-ups. Peak about 550 mA with Wi-Fi transmitting, so the AMS1117 dissipates up to about 0.9 W (1.7 V × 0.55 A).
+The ESP32 module, TCA9555, TCA9546A, three INA226s, three DS18B20s, the menu knob, the 2.42" OLED (about 25 mA showing text, 120 mA all white) and pull-ups. Peak about 650 mA with Wi-Fi transmitting and a bright screen, so the AMS1117 dissipates up to about 1.1 W (1.7 V × 0.65 A); typical is well under half that.
 
 ## Heat inside the control box
 | Source | Typical | Worst case |

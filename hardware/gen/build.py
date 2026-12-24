@@ -41,7 +41,7 @@ def f(v):
 
 
 # =============================================================== custom footprints
-def fp_text(name, pads, body, notes=(), attr="through_hole", model=None):
+def fp_text(name, pads, body, notes=(), attr="through_hole", model=None, crt=0.5):
     """pads: (num, x, y, size, drill, shape). body: (x1, y1, x2, y2). model: STEP path, origin on the footprint's."""
     x1, y1, x2, y2 = body
     out = [f'(footprint {q(name)}', '  (version 20240108)', '  (generator "picklereef_gen")', '  (layer "F.Cu")',
@@ -50,7 +50,7 @@ def fp_text(name, pads, body, notes=(), attr="through_hole", model=None):
            f'  (property "Value" {q(name)} (at {f(x1)} {f(y2 + 1.5)} 0) (layer "F.Fab") '
            f'(effects (font (size 1 1) (thickness 0.15)) (justify left)))',
            f'  (attr {attr})']
-    for lay, w, m in (("F.SilkS", 0.12, 0.0), ("F.Fab", 0.1, 0.0), ("F.CrtYd", 0.05, 0.5)):
+    for lay, w, m in (("F.SilkS", 0.12, 0.0), ("F.Fab", 0.1, 0.0), ("F.CrtYd", 0.05, crt)):
         out.append(f'  (fp_rect (start {f(x1 - m)} {f(y1 - m)}) (end {f(x2 + m)} {f(y2 + m)}) '
                    f'(stroke (width {w}) (type solid)) (fill none) (layer {q(lay)}))')
     for i, (txt, tx, ty) in enumerate(notes):
@@ -59,8 +59,8 @@ def fp_text(name, pads, body, notes=(), attr="through_hole", model=None):
     for num, x, y, size, drill, shape in pads:
         out.append(f'  (pad {q(num)} thru_hole {shape} (at {f(x)} {f(y)}) (size {f(size)} {f(size)}) '
                    f'(drill {f(drill)}) (layers "*.Cu" "*.Mask"))')
-    if model:
-        out.append(f'  (model {q(model)} (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
+    for mdl, (ox, oy, oz) in ([(model, (0, 0, 0))] if isinstance(model, str) else (model or [])):
+        out.append(f'  (model {q(mdl)} (offset (xyz {f(ox)} {f(oy)} {f(oz)})) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
     out.append(")")
     return "\n".join(out) + "\n"
 
@@ -74,6 +74,25 @@ def write_custom_footprints():
     (pretty / "SSR_Omron_G3MB-202P.kicad_mod").write_text(fp_text(
         "SSR_Omron_G3MB-202P", pads, (-4.6, -2.65, 19.9, 2.65),
         notes=[("G3MB-202P  VERIFY pitch", -4, -1.5)], model=_OWN + "SSR_Omron_G3MB-202P.step"))
+    # Phoenix MCD 1,5/n-G1-3,81: two-level pluggable header, 3.81 mm pitch, both levels' plug faces flush (from
+    # Phoenix's Eagle libraries 1843091 / 1843114). Pins 1..n = upper level (back row), n+1..2n = lower level (front row,
+    # 12.7 mm nearer the face). Origin on pin 1; the plug face is 20.7 mm in +y. Body 3.81 (n - 1) + 5.2 wide, 21.9 deep,
+    # 22.7 mm tall. STEP: Phoenix's own model.
+    for n, item in ((4, "1843091"), (6, "1843114")):
+        name = f"PhoenixContact_MCD_1,5_{n}-G1-3,81_2x{n}_P3.81mm_Horizontal"
+        pads = [(str(i + 1), i * 3.81, 0.0, 1.8, 1.2, "rect" if i == 0 else "circle") for i in range(n)]
+        pads += [(str(n + i + 1), i * 3.81, 12.7, 1.8, 1.2, "circle") for i in range(n)]
+        (pretty / f"{name}.kicad_mod").write_text(fp_text(
+            name, pads, (-2.6, -1.2, 3.81 * (n - 1) + 2.6, 20.7), notes=[(f"MCD 1,5/{n}-G1-3,81 ({item})", -2, 6)],
+            model=[(_OWN + f"PhoenixContact_MCD_1,5_{n}-G1-3,81_{item}.step", (-2.3, -20.7, 0))], crt=0.0))   # courtyard = body: they clip together side by side
+    # Phoenix SMKDS 2,5/2-5,08 (1705469): fixed PCB screw terminal, 45 deg wire entry, 20 A, 19.6 mm tall (from
+    # Phoenix's Eagle library and STEP). Origin on pin 1, pins along +x; the body (-3.1..7.61 in x) overhangs the pins 5.43 mm in -y and 8.82 mm
+    # in +y, the wire-entry side (as KiCad's MKDS footprints, whose wire entry is also +y). 1.4 mm drill.
+    # STEP: Phoenix's own model (its pin 1 at (2.525, 6.82), y up), re-coloured.
+    name = "PhoenixContact_SMKDS_2,5_2-5,08_1x02_P5.08mm_45deg"
+    (pretty / f"{name}.kicad_mod").write_text(fp_text(
+        name, [("1", 0.0, 0.0, 2.6, 1.4, "rect"), ("2", 5.08, 0.0, 2.6, 1.4, "circle")], (-3.1, -5.43, 7.61, 8.82),
+        notes=[("SMKDS 2,5/2-5,08 (1705469)", -2, 4)], model=[(_OWN + "PhoenixContact_SMKDS_2,5_2-5,08_1705469.step", (-2.525, -6.82, 0))]))
 
 
 # =============================================================== symbols
@@ -236,8 +255,13 @@ def load_fp(fpid):
     if name in MODEL_OVERRIDES:  # stock footprint whose 3D model KiCad does not ship
         models = [m for m in fp.Models()]  # the SWIG list hands out copies: rebuild it
         fp.Models().clear()
-        for m in models:
-            m.m_Filename = MODEL_OVERRIDES[name]
+        ov = MODEL_OVERRIDES[name]
+        path, off, rot = (ov, None, None) if isinstance(ov, str) else ov
+        for m in models[:1] if off is not None else models:
+            m.m_Filename = path
+            if off is not None:  # maker's model: its own origin and axes
+                m.m_Offset = pcbnew.VECTOR3D(*off)
+                m.m_Rotation = pcbnew.VECTOR3D(*rot)
             fp.Add3DModel(m)
     # FootprintLoad leaves the library nickname empty; set it, or "Update PCB from Schematic" sees every
     # footprint as different from its symbol's "Lib:Name" and wants to replace it
@@ -260,6 +284,10 @@ MODEL_OVERRIDES = {
         _OWN + "TerminalBlock_MetzConnect_Type175_RT02702HBLC.step",
     "TerminalBlock_MetzConnect_Type175_RT02703HBLC_1x03_P7.50mm_Horizontal":   # 2-way stand-in plus one pitch
         _OWN + "TerminalBlock_MetzConnect_Type175_RT02703HBLC.step",
+    # Molex's own 43045-0812 model (origin at the body centre, body bottom at z -4.955, pegs on its +y side):
+    # turned 180 deg and moved to the footprint's pin field centre (pin 1 at the footprint origin)
+    "Molex_Micro-Fit_3.0_43045-0812_2x04_P3.00mm_Vertical":
+        (_OWN + "Molex_Micro-Fit_3.0_43045-0812.step", (4.5, -1.5, 4.955), (0, 0, 180)),
     "Texas_HSOP-8-1EP_3.9x4.9mm_P1.27mm":
         "${KICAD10_3DMODEL_DIR}/Package_SO.3dshapes/HSOP-8-1EP_3.9x4.9mm_P1.27mm_EP2.41x3.1mm.step",
 }
@@ -404,8 +432,9 @@ def add_box_gapped(board, x1, y1, x2, y2, layer, width, holes, r=3.4, rects=(), 
             pos = max(pos, c1)
 
 
-def draw_bitmap(board, img, x, y, w, pitch=0.05, layer=pcbnew.F_SilkS):
+def draw_bitmap(board, img, x, y, w, pitch=0.05, layer=pcbnew.F_SilkS, rot=0):
     """Silk artwork from a black-on-white mask image: (x, y) is the top-left corner in board coords, w the width in mm.
+    rot=90 turns it a quarter turn anticlockwise (reading upwards, like 90 deg text): it then spans w along y.
     The image is sampled on a `pitch` mm grid; black runs in each row become filled rectangles, and identical runs in
     consecutive rows are merged into one taller rectangle."""
     import wx
@@ -424,8 +453,12 @@ def draw_bitmap(board, img, x, y, w, pitch=0.05, layer=pcbnew.F_SilkS):
         sh.SetFilled(True)
         sh.SetWidth(0)
         sh.SetLayer(layer)
-        sh.SetStart(V(x + c0 * pitch, y + r0 * pitch))
-        sh.SetEnd(V(x + c1 * pitch, y + r1 * pitch))
+        if rot == 90:
+            sh.SetStart(V(x + r0 * pitch, y + w - c1 * pitch))
+            sh.SetEnd(V(x + r1 * pitch, y + w - c0 * pitch))
+        else:
+            sh.SetStart(V(x + c0 * pitch, y + r0 * pitch))
+            sh.SetEnd(V(x + c1 * pitch, y + r1 * pitch))
         board.Add(sh)
     for r in range(rows + 1):
         runs = set()
@@ -638,11 +671,11 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         fp_, rp = f.GetPosition(), rf.GetPosition()
         rf.SetPosition(pcbnew.VECTOR2I(2 * fp_.x - rp.x, 2 * fp_.y - rp.y))
         rf.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T))
-    # hand-placed reference text: ref -> (x, y, size), upright
-    for ref, (x, y, size) in bd.get("ref_pos", {}).items():
+    # hand-placed reference text: ref -> (x, y, size[, angle]), upright unless an angle is given
+    for ref, (x, y, size, *ang) in bd.get("ref_pos", {}).items():
         rf = fps[ref].Reference()
         rf.SetPosition(V(x, y))
-        rf.SetTextAngle(pcbnew.EDA_ANGLE(0, pcbnew.DEGREES_T))
+        rf.SetTextAngle(pcbnew.EDA_ANGLE(ang[0] if ang else 0, pcbnew.DEGREES_T))
         rf.SetTextSize(pcbnew.VECTOR2I(mm(size), mm(size)))
         rf.SetTextThickness(mm(size * 0.15))
     # connector function labels: replace the reference text on the silk with a short name, in the same place and angle
@@ -663,6 +696,8 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         t.SetTextThickness(mm(size * 0.18))
         board.Add(t)
         rf.SetVisible(False)
+    for ref in bd.get("hide_refs", []):   # parts whose silk name the board says otherwise
+        fps[ref].Reference().SetVisible(False)
     for lg in bd.get("logos", []):
         draw_bitmap(board, **lg)
     for pw in bd.get("prewire", []):
@@ -707,11 +742,13 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
             xs, ys, xe, ye = max(xs - 1.5, em), max(ys - 1.5, em), min(xe + 1.5, W - em), min(ye + 3.0, H - em)
             xs, ys, xe, ye = bd.get("section_boxes", {}).get(title, (xs, ys, xe, ye))   # optional fixed outline
             add_box_gapped(board, xs, ys, xe, ye, pcbnew.F_SilkS, 0.15, bd.get("mounts", []), rects=crt)
-            tx0 = xs + 0.8   # title in the bottom-left corner, moved right past any mounting hole it would touch
+            tx0, ty = xs + 0.8, ye - 1.4   # title in the bottom-left corner, moved right past any mounting hole it would touch
+            if title in bd.get("top_titles", []):   # or in the top-left corner
+                ty = ys + 1.1
             for hx, hy in bd.get("mounts", []):
-                if abs(hy - (ye - 1.4)) < 3.0 and tx0 - 2.0 < hx < tx0 + len(title) * 1.1 + 2.0:
+                if abs(hy - ty) < 3.0 and tx0 - 2.0 < hx < tx0 + len(title) * 1.1 + 2.0:
                     tx0 = hx + 2.6
-            add_text(board, title, tx0 + len(title) * 0.55, ye - 1.4, pcbnew.F_SilkS, 1.2)
+            add_text(board, title, tx0 + len(title) * 0.55, ty, pcbnew.F_SilkS, 1.2)
             print(f"  section {title:20s} x {xs:6.1f}-{xe:6.1f}  y {ys:6.1f}-{ye:6.1f}")
     for kx1, ky1, kx2, ky2 in bd.get("keepouts", []):  # no tracks, vias or pours (module antenna)
         za = pcbnew.ZONE(board)
@@ -776,8 +813,10 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
         x1, y1, x2, y2 = bd["slot"]
         add_rect(board, x1, y1, x2, y2, pcbnew.Edge_Cuts)
         ly = bd.get("slot_label_y", 3)
-        add_text(board, "SELV 12V", x1 - 14, ly, pcbnew.F_SilkS, 1.5)
-        add_text(board, "DANGER 240VAC", x2 + 22, ly, pcbnew.F_SilkS, 1.5)
+        add_text(board, "SELV 12V", *bd.get("slot_label_selv", (x1 - 14, bd.get("slot_label_y_selv", ly))),
+                 pcbnew.F_SilkS, bd.get("slot_label_size", 1.5))
+        add_text(board, "DANGER 240VAC", x2 + bd.get("slot_label_dx", 22), ly, pcbnew.F_SilkS,
+                 bd.get("slot_label_size", 1.5))
     for txt, bx, by, bs in bd.get("top_silk", []):  # free text on the component side (ratings, pin letters)
         add_text(board, txt, bx, by, pcbnew.F_SilkS, bs)
     for txt, bx, by, bs in bd.get("bottom_silk", []):  # warnings on the solder side (mirrored: read from below)
@@ -861,6 +900,20 @@ def build_pcb(bd, proj_dir, sym_uuids, root_uuid):
     add_text(board, f'{bd["title"]} r{REV}', tx, ty, pcbnew.F_SilkS, bd.get("title_size", 1.2),
              angle=bd.get("title_angle", 0))
 
+    # One reading direction for all the silk (e.g. 90: upright with the board's x = 0 edge at the top). Positions are
+    # the board's business; this only sets the angle, on board text and on footprint silk text.
+    sa = bd.get("silk_angle")
+    if sa is not None:
+        ang = lambda a: pcbnew.EDA_ANGLE(a, pcbnew.DEGREES_T)
+        for d in board.GetDrawings():
+            if isinstance(d, pcbnew.PCB_TEXT) and d.GetLayer() == pcbnew.F_SilkS:
+                d.SetTextAngle(ang(sa))
+            elif isinstance(d, pcbnew.PCB_TEXT) and d.GetLayer() == pcbnew.B_SilkS:
+                d.SetTextAngle(ang(bd.get("silk_angle_b", sa)))
+        for f in board.GetFootprints():
+            for t in [f.Reference()] + [g for g in f.GraphicalItems() if isinstance(g, pcbnew.PCB_TEXT)]:
+                if t.GetLayer() == pcbnew.F_SilkS:
+                    t.SetTextAngle(ang(sa))
     # Netclasses live in the project file; written after SaveBoard.
     pcbnew.SaveBoard(str(pcb_path), board)
     return problems

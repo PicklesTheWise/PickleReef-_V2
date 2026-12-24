@@ -22,3 +22,12 @@ hardware/out/pcbway/
 # SolidCraft lock and autosave backup
 hardware/case/.~*.lock
 hardware/case/*.sc.bak
+
+# download inbox for vendor models; the ones in use are copied into hardware/kicad/lib/3d or hardware/case/models
+/3D Models/
+# superseded USB panel model (11 MB); the case model embeds what it used
+hardware/case/models/panel-usbc.step
+# loose vendor models not used by the case model
+hardware/case/WAGO-*.step
+# sim output capture
+firmware/reefnet-sample.jsonl

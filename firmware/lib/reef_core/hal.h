@@ -21,6 +21,7 @@ enum class Sensor : uint8_t {
     FaultA,       // true = gyre A drive reports a fault (nFAULT low)
     FaultB,
     FaultP,       // return pump drive
+    MainsOk,      // true = mains present on the mains board, after its F1 (MAINS_OK, mains link pin 8, low there)
     Count
 };
 enum class Probe : uint8_t { Heater1, Heater2, Ambient, Count };
@@ -48,12 +49,16 @@ public:
     virtual float flowLpm() = 0;                     // return flow, L/min
     virtual uint32_t rpm(Motor m) = 0;               // from the drive's FG output; 0 for the roller
     virtual int32_t rollerCount() = 0;               // roller encoder, x4 quadrature counts (sign = direction)
+    virtual bool inputsOk() { return true; }        // the float / fault inputs are fresh (IO expander answering)
+    virtual const char* faultRestart() { return nullptr; }   // why this boot followed a hang or a crash, else nullptr
     virtual DriveInfo drive(Motor m) = 0;            // ReturnPump, GyreA or GyreB
     virtual void clearDriveFault(Motor m) = 0;       // CLR_FLT on one drive chip (harmless on a healthy one)
     void clearDriveFaults() {
         for (int i = 0; i < kDrives; ++i) clearDriveFault(static_cast<Motor>(i));
     }
-    virtual void lcd(uint8_t row, const char* text) = 0;   // row 0 or 1, exactly 16 characters
+    // A finished 128 x 64 frame for the OLED (layout in screen.h), sent only when it changed. The ESP32 copies it and
+    // sends the changed parts; the simulator draws it.
+    virtual void display(const uint8_t* frame) = 0;
     virtual void statusLed(uint8_t r, uint8_t g, uint8_t b) = 0;
 
     // The ReefNet link to the hub (the shared ReefNet library; reefnet.cpp describes the controller to it).

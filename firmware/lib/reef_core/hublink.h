@@ -38,8 +38,8 @@ private:
     Settings& s_;
     std::unique_ptr<reefnet::Module> module_;   // empty when the HAL has no network
 
-    reefnet::Setting heater_[15], pump_[3], gyres_[9], ato_[2], roller_[4], skimmer_[2], outlet_[1];
-    reefnet::Subsystem subsystems_[7];
+    reefnet::Setting heater_[16], pump_[4], gyres_[10], ato_[5], roller_[7], skimmer_[3], outlet_[1];
+    reefnet::Subsystem subsystems_[8];
     reefnet::Description desc_;
 };
 

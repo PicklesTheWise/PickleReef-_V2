@@ -12,6 +12,10 @@ void setup() {
     Serial.begin(115200);
     hal.begin();
     app.begin();
+    // The loop task on the task watchdog (sdkconfig: 5 s, panic = restart). A hung loop would otherwise freeze every
+    // output, heater SSRs included; the restart puts them all off and raises ALM_RESTART. The core feeds it after
+    // each loop(); the slowest pass (a drive chip search with a stuck channel) is well under 1 s.
+    enableLoopWDT();
     Serial.println("PickleReef V2 control board. Type help for the drive console.");
 }
 

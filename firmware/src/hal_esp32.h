@@ -6,13 +6,13 @@
 
 #include "drive_chips.h"
 #include "hal.h"
-#include "lcd1602.h"
+#include "oled.h"
 #include "ReefNetWiFi.h"
 
 class Esp32Hal : public reef::Hal {
 public:
     void begin();
-    void poll();   // call every loop: expander, drives, temperatures, pulse rates, LCD retry
+    void poll();   // call every loop: expander, drives, temperatures, pulse rates, display retry
 
     uint32_t millis() override { return ::millis(); }
     void relay(reef::Relay r, bool on) override;
@@ -24,9 +24,11 @@ public:
     float flowLpm() override { return flowLpm_; }
     uint32_t rpm(reef::Motor m) override;
     int32_t rollerCount() override;
+    bool inputsOk() override { return ::millis() - lastExpanderOk_ < 1000; }
+    const char* faultRestart() override;
     reef::DriveInfo drive(reef::Motor m) override;
     void clearDriveFault(reef::Motor m) override;
-    void lcd(uint8_t row, const char* text) override;
+    void display(const uint8_t* frame) override;
     void statusLed(uint8_t r, uint8_t g, uint8_t b) override;
     bool loadValue(const char* key, void* data, size_t n) override;
     void saveValue(const char* key, const void* data, size_t n) override;
@@ -48,11 +50,16 @@ public:
 
 private:
     bool readExpander();
+    bool writeExpanderOutputs();   // outlet relay and roller direction (expander P14 / P15)
     void pollDrive(int i, uint32_t now);
     bool port(uint8_t b) const { return (ports_ >> b) & 1u; }
 
     uint16_t ports_ = 0xFFFF;   // TCA9555 inputs, last good read (all high = nothing pressed, no faults)
+    uint32_t lastExpanderOk_ = 0;   // when ports_ was last read
+    uint16_t expOut_ = 0;           // expander output bits (pins::EXP_OUTLET, EXP_ROLLER_DIR)
+    uint32_t lastExpOut_ = 0;
     uint32_t lastExpander_ = 0, lastTemps_ = 0, lastRates_ = 0, lastLcdTry_ = 0, lastDrive_ = 0;
+    uint32_t lastKnob_ = 0;   // last menu knob turn or press: the display dims after a long idle
     int nextDrive_ = 0;
 
     OneWire ow_[3];
@@ -67,7 +74,8 @@ private:
 
     Drive drives_[3] = {{Mcf8316(2), Ina226(2)}, {Mcf8316(0), Ina226(0)}, {Mcf8316(1), Ina226(1)}};
 
-    Lcd1602 lcd_;
+    Oled lcd_;
     reefnet::WiFiLink link_;
-    char rows_[2][17] = {};
+    uint8_t frame_[1024] = {};   // the UI's last frame, re-sent if the display is plugged in late
+    bool haveFrame_ = false;
 };

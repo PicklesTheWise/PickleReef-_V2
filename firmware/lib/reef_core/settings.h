@@ -42,17 +42,36 @@ struct Settings {
 
     uint16_t atoMaxRunS = 120;     // a top-up (low float dry -> max float) longer than this locks the ATO out
     uint16_t atoLowDelayS = 5;     // ATO_MIN must read low this long before a top-up starts (ripples)
+    // RO/DI reservoir: the litres pumped are worked out from the ATO run time at atoFlowMlMin (time the pump filling
+    // a jug to set it); under 15 % left raises "RO/DI low". "ATO refilled" in the menu starts it again from full.
+    uint16_t atoReservoirL = 20;   // reservoir size (0 = don't track)
+    uint16_t atoFlowMlMin = 500;   // ATO pump delivery
+    uint32_t atoUsedMl = 0;        // pumped since "ATO refilled"
     uint16_t skimmerDelayS = 120;  // skimmer stays off this long after power-up or feed mode
 
-    // roller: advances by a length of fleece measured on the encoder
+    // roller: advances by a length of fleece measured on the encoder. The encoder is on the supply roll's shaft, so the
+    // fleece per revolution shrinks as the roll empties: the roll's diameter is worked out from the fleece left,
+    // between rollFullMm (a new roll) and rollCoreMm (empty). With no roll length set it uses the full diameter, which
+    // can only under-feed (the float then asks again) rather than waste fleece.
     uint16_t rollerAdvanceMm = 30;      // one advance
     uint8_t rollerMaxRuns = 5;          // float still high after this many advances in a row: alarm (roll used up?)
-    float rollerCountsPerMetre = 30558; // 2400 counts/rev on a 25 mm roller
+    uint16_t rollerCountsPerRev = 2400; // 600 p/r encoder, x4 quadrature
+    uint16_t rollCoreMm = 25;           // outside diameter of the empty core
+    uint16_t rollFullMm = 100;          // outside diameter of a new roll (measure one)
     uint16_t rollLengthM = 30;          // length of a new roll (0 = don't track)
     uint32_t rollUsedMm = 0;            // fleece used since "New roll"
 
+    // on / off switches (front-panel settings, saved so a pump stopped for maintenance stays stopped through a
+    // power cut). Return pump off pauses the skimmer and ATO as feed mode does (the sump rises with the return off).
+    bool heatersEnabled = true;    // off: master relay open, PI frozen; the temperature alarms still watch
+    bool pumpEnabled = true;
+    bool gyresEnabled = true;
+    bool atoEnabled = true;
+    bool skimmerEnabled = true;
+    bool rollerEnabled = true;
+
     bool outletOn = false;         // general-purpose outlet
-    bool skimmerFloat = true;      // J22 is the skimmer overflow float; off frees J22 (unplugged reads as tripped)
+    bool skimmerFloat = true;      // J22 skimmer overflow float in use; off only until it is fitted (unplugged = tripped)
 };
 
 // Where each setting is stored. Keys are at most 15 characters and must never be reused for something else: to change

@@ -13,7 +13,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, with LCSC 
 | 4 | 1n | C_0805_2012Metric | C13, C118, C138, C158 |  |
 | 2 | 10u 50V | C_1210_3225Metric | C17, C18 |  |
 | 3 | 10u | C_0805_2012Metric | C28, C29, C30 |  |
-| 1 | 1u | C_0805_2012Metric | C32 |  |
+| 2 | 1u | C_0805_2012Metric | C32, C104 |  |
 | 3 | 100n/50V | C_0402_1005Metric | C110, C130, C150 |  |
 | 3 | 1u/25V | C_0402_1005Metric | C111, C131, C151 |  |
 | 3 | 47n/50V | C_0402_1005Metric | C112, C132, C152 |  |
@@ -34,7 +34,7 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, with LCSC 
 | 1 | 2N7002 overfill cut-off | SOT-23 | Q6 |  |
 | 1 | 100k | R_0805_2012Metric | R1 |  |
 | 16 | 4k7 | R_0805_2012Metric | R2, R3, R15, R16, R17, R115, R135, R155, R170, R171, R172, R173, R174, R175, R176, R177 |  |
-| 11 | 10k | R_0805_2012Metric | R4, R5, R6, R12, R13, R26, R41, R49, R50, R102, R103 |  |
+| 14 | 10k | R_0805_2012Metric | R4, R5, R6, R12, R13, R26, R41, R49, R50, R102, R103, R104, R105, R106 |  |
 | 17 | 1k | R_0805_2012Metric | R21, R22, R23, R24, R25, R27, R28, R56, R116, R117, R120, R136, R137, R140, R156, R157, R160 |  |
 | 1 | 2k2 | R_0805_2012Metric | R40 |  |
 | 1 | 20k | R_0805_2012Metric | R42 |  |
@@ -78,26 +78,19 @@ SMD parts are for JLC assembly (`out/jlc/picklereef-control-bom.csv`, with LCSC 
 | 1 | 15A mini blade | Fuseholder_Blade_Mini_Keystone_3568 | F1 |  |
 | 2 | 2A mini blade | Fuseholder_Blade_Mini_Keystone_3568 | F3, F4 |  |
 | 3 | 7.5A mini blade | Fuseholder_Blade_Mini_Keystone_3568 | F102, F103, F104 | Brown ATM mini blade, 32 V DC. 2.3 x the 3.3 A of an 80 W pump. |
-| 1 | 24V IN (UPS) | TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal | J1 |  |
-| 1 | ROLLER MOTOR | TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal | J4 |  |
-| 1 | ATO PUMP (1 = +) | TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal | J5 |  |
-| 1 | DS18B20 HEATER1 | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J8 |  |
-| 1 | DS18B20 HEATER2 | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J9 |  |
-| 1 | DS18B20 AMBIENT | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J10 |  |
-| 1 | FLOAT roller trigger | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J11 |  |
+| 1 | 24V IN (UPS) (1 = -, 2 = +) | PhoenixContact_SMKDS_2,5_2-5,08_1x02_P5.08mm_45deg | J1 |  |
+| 1 | ROLLER + ATO MOTORS (MC 1,5/4-G-3,5) | PhoenixContact_MC_1,5_4-G-3.5_1x04_P3.50mm_Horizontal | J4 |  |
+| 1 | TEMP PROBES: upper H1, H2; lower AMB (MCD 1,5/6-G1-3,81) | PhoenixContact_MCD_1,5_6-G1-3,81_2x6_P3.81mm_Horizontal | J8 |  |
+| 1 | FLOATS: upper ATO max, ATO min; lower roller, skimmer (MCD 1,5/4-G1-3,81) | PhoenixContact_MCD_1,5_4-G1-3,81_2x4_P3.81mm_Horizontal | J11 |  |
 | 1 | MENU KNOB (GND S1 S2 KEY 3V3) | JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical | J12 |  |
-| 1 | ENCODER 5V | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | J13 |  |
-| 1 | FLOW SENSOR | JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical | J14 |  |
-| 1 | FLOAT ATO min | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J15 |  |
-| 1 | FLOAT ATO max (overfill) | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J16 |  |
-| 1 | TO MAINS BOARD | IDC-Header_2x05_P2.54mm_Vertical | J17 |  |
-| 1 | 12V TO MAINS BOARD | TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal | J18 |  |
-| 1 | SPARE I/O (IO45 low at reset; IO46 low while BOOT is held) | PinHeader_2x06_P2.54mm_Vertical | J21 |  |
-| 1 | FLOAT spare level | JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical | J22 |  |
+| 1 | upper ROLLER ENC, lower FLOW (MCD 1,5/4-G1-3,81) | PhoenixContact_MCD_1,5_4-G1-3,81_2x4_P3.81mm_Horizontal | J13 |  |
+| 1 | TO MAINS BOARD (Micro-Fit 3.0 43045-0812) | Molex_Micro-Fit_3.0_43045-0812_2x04_P3.00mm_Vertical | J17 |  |
+| 1 | SPARE I/O (IO2/16/48; IO45 low at reset; IO46 low while BOOT is held; P10-P13 expander) | PinHeader_2x08_P2.54mm_Vertical | J21 |  |
 | 1 | USB PANEL (V D- D+ G) | PinHeader_1x04_P2.54mm_Vertical | J23 |  |
-| 1 | GYRE A MOTOR U/V/W | TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal | J103 |  |
-| 1 | GYRE B MOTOR U/V/W | TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal | J104 |  |
-| 1 | RETURN PUMP MOTOR U/V/W | TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal | J105 |  |
+| 1 | OLED (GND 3V3 SCL SDA) | JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical | J24 |  |
+| 1 | GYRE A MOTOR U/V/W (MSTBA 2,5/3-G-5,08) | PhoenixContact_MSTBA_2,5_3-G-5,08_1x03_P5.08mm_Horizontal | J103 |  |
+| 1 | GYRE B MOTOR U/V/W (MSTBA 2,5/3-G-5,08) | PhoenixContact_MSTBA_2,5_3-G-5,08_1x03_P5.08mm_Horizontal | J104 |  |
+| 1 | RETURN PUMP MOTOR U/V/W (MSTBA 2,5/3-G-5,08) | PhoenixContact_MSTBA_2,5_3-G-5,08_1x03_P5.08mm_Horizontal | J105 |  |
 | 1 | WS2812D-F5 status | LED_D5.0mm-4_RGB_Wide_Pins | LED1 | 5 mm through-hole addressable RGB LED. Check the lead order on the part (DIN, VDD, GND, DOUT; VDD is the longest lead) against the silk pin-1 mark. |
 | 1 | IRF4905 (rev. polarity) | TO-220-3_Vertical | Q1 | Reverse-polarity protection on the 24 V input. |
 
@@ -107,25 +100,24 @@ Everything else wired to the control board. The case itself (printed parts, fast
 
 | Qty | Part | Notes |
 |---|---|---|
-| 1 | 10 A mini blade fuse (ATM) | F1, 24 V input |
+| 1 | 15 A mini blade fuse (ATM) | F1, 24 V input |
 | 2 | 2 A mini blade fuse (ATM) | F3 / F4, 12 V and 5 V buck inputs |
-| 3 | 4 A mini blade fuse (ATM) | F102-F104, Gyre A, Gyre B, return pump |
+| 3 | 7.5 A mini blade fuse (ATM) | F102-F104, Gyre A, Gyre B, return pump |
 | 1 | TO-220 bolt-on heatsink, 15 x 20 x 10 mm, M3 screw and nut | Q1 reverse-polarity FET |
 | 1 | U.FL to RP-SMA bulkhead pigtail + 2.4 GHz RP-SMA antenna | WROOM-1U antenna, through the front panel |
-| 1 | 1602 LCD with PCF8574 I2C backpack (0x27 or 0x3F) | 4-way lead to J21: 5V, GND, SDA_X, SCL_X (mux channel 3) |
+| 1 | 2.42" 128 x 64 OLED, SSD1309, **4-pin I2C version** (GND VCC SCL SDA), 3.3-5 V | 4-way XH lead to J24 (its own pin order; mux channel 3, address 0x3C). Avoid the 7-pin SPI/I2C modules: they need resistors moved and a reset line |
 | 1 | EC11 push-button rotary encoder module (round breakout) + knob | 5-way lead to J12 (GND, S1, S2, KEY, 3V3) |
 | 1 | USB-C panel breakout | 4-way lead to J23 (V, D-, D+, G) |
-| 1 | 10-way IDC ribbon cable + 2 IDC sockets | J17 to mains J1, straight through, both sockets on the same face |
-| 1 | 2-core lead, 0.5 mm2 | J18 12 V to mains J7 |
-| 6 | GX12 2-pin panel jack + plug | Roller float, ATO min, ATO max, spare level float, roller motor, ATO pump |
+| 1 | Mains link lead: 2 Molex Micro-Fit 3.0 8-way receptacles (43025-0800), 16 female crimps (43030-0007, 20-24 AWG), 8 cores 0.25-0.5 mm2 | J17 to mains J1, crimped straight through (pin n to pin n) |
+| 6 | GX12 2-pin panel jack + plug | Roller float, ATO min, ATO max, skimmer overflow float, roller motor, ATO pump |
 | 4 | GX12 3-pin panel jack + plug | DS18B20 heater 1, heater 2, ambient; flow sensor |
 | 1 | GX12 4-pin panel jack + plug | Roller encoder |
-| 4 | GX16 4-pin panel jack + plug | Gyre A, Gyre B, return pump (U/V/W); 24 V in: wire two pins for + and two for - (up to about 7.5 A peak, GX16 pins are about 5 A each) |
+| 3 | GX16 4-pin panel jack + plug | Gyre A, Gyre B, return pump (U/V/W; pin 4 spare) |
+| 1 | GX16 2-pin panel jack + plug | 24 V in, lead to J1 (at least 0.75 mm2). Sellers list 5-7 A per pin: enough for the typical 4.2 A, not the 10 A worst case (see docs/power-budget.md) |
 | 4 | JST XH 2-pin housing + crimps | J11, J15, J16, J22 (floats) |
 | 4 | JST XH 3-pin housing + crimps | J8, J9, J10 (DS18B20), J14 (flow) |
-| 1 | JST XH 4-pin housing + crimps | J13 (roller encoder) |
+| 2 | JST XH 4-pin housing + crimps | J13 (roller encoder), J24 (display) |
 | 1 | JST XH 5-pin housing + crimps | J12 (menu knob) |
-| 1 | 2x6 2.54 mm socket lead | J21, LCD |
 | 1 | 1x4 2.54 mm socket lead | J23, USB-C panel |
 
 The XH housings and crimps above come from one kit: a 1350-piece JST XH kit (XH-2Y to XH-7Y housings, 800 SXH-type female crimps, plus straight and right-angle headers as spares). XH is 2.50 mm pitch; kits sold as "XH 2.54" are the same part. Not PH (2.0 mm).

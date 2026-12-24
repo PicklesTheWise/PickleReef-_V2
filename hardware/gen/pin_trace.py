@@ -151,7 +151,7 @@ SEC_COL = {"ESP32": "#1e8449", "USB": "#7f8c8d", "INPUTS": "#2c6fbb", "INPUT CON
            "RETURN PUMP": "#16a085", "24V IN": "#922b21", "12V BUCK": "#a04000", "5V BUCK": "#a04000"}
 # U1 and U9 functions come from docs/io-table.md (its Net -> Function columns); the switch's are named here
 MUX_FN = {"_A": "Gyre A drive + INA226", "_B": "Gyre B drive + INA226", "_P": "Return pump drive + INA226",
-          "_X": "Spare header J21 (front-panel LCD)"}
+          "_X": "Display J24 and spare header J21"}
 
 
 def io_functions():

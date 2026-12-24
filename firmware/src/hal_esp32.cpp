@@ -1,6 +1,7 @@
 #include "hal_esp32.h"
 
 #include <Preferences.h>
+#include <esp_system.h>
 #include <driver/pulse_cnt.h>
 
 #include "i2c_bus.h"
@@ -79,8 +80,10 @@ int pcntCount(pcnt_unit_handle_t u) {
     return v;
 }
 
+// native outputs, indexed by Relay; the outlet is on the IO expander (kOnExpander)
+constexpr uint8_t kOnExpander = 0xFF;
 constexpr uint8_t kRelayPin[] = {pins::HEAT_MASTER, pins::HEAT_SSR1, pins::HEAT_SSR2,
-                                 pins::SKIMMER_CMD, pins::GP_CMD,    pins::ATO_ON};
+                                 pins::SKIMMER_CMD, kOnExpander,     pins::ATO_ON};
 constexpr uint8_t kMotorPin[] = {pins::PUMP_PWM, pins::GYRE_A_PWM, pins::GYRE_B_PWM, pins::ROLLER_PWM};
 constexpr uint8_t kTachPin[] = {pins::PUMP_TACH, pins::GYRE_A_TACH, pins::GYRE_B_TACH};
 constexpr uint32_t kPwmHz = 20000;
@@ -93,6 +96,7 @@ Preferences prefs;
 
 void Esp32Hal::begin() {
     for (uint8_t p : kRelayPin) {
+        if (p == kOnExpander) continue;
         digitalWrite(p, LOW);
         pinMode(p, OUTPUT);
     }
@@ -103,11 +107,12 @@ void Esp32Hal::begin() {
         ledcAttach(p, kPwmHz, kPwmBits);
         ledcWrite(p, 0);
     }
-    digitalWrite(pins::ROLLER_DIR, LOW);   // one direction only; swap the motor leads if it winds backwards
-    pinMode(pins::ROLLER_DIR, OUTPUT);
-
     pinMode(pins::EXP_INT, INPUT);
     bus.begin();
+    // expander outputs: outlet off, roller direction low (one direction only; swap the motor leads if it winds
+    // backwards). Written before the ports are made outputs, so they never drive high.
+    expOut_ = 0;
+    writeExpanderOutputs();
     readExpander();
 
     for (int i = 0; i < 3; ++i) {
@@ -132,7 +137,7 @@ void Esp32Hal::begin() {
 
     for (int i = 0; i < 3; ++i) pollDrive(i, ::millis());   // find the drive chips before the first tick
 
-    if (bus.select(pins::MUX_CH_LCD)) lcd_.begin(bus.wire(), pins::ADDR_LCD);
+    if (bus.select(pins::MUX_CH_LCD)) lcd_.begin(bus.wire(), pins::ADDR_OLED);
     lastLcdTry_ = ::millis();
     statusLed(0, 0, 0);
     link_.begin();   // ReefNet: Wi-Fi + hub WebSocket, in its own task
@@ -144,6 +149,10 @@ void Esp32Hal::poll() {
     if (now - lastExpander_ >= 10 || !digitalRead(pins::EXP_INT)) {
         lastExpander_ = now;
         readExpander();
+    }
+    if (now - lastExpOut_ >= 1000) {   // rewrite the outputs once a second: back on if the chip reset (glitch)
+        lastExpOut_ = now;
+        writeExpanderOutputs();
     }
     if (now - lastDrive_ >= 100) {   // one drive block every 100 ms
         lastDrive_ = now;
@@ -170,12 +179,13 @@ void Esp32Hal::poll() {
             lastTach_[i] = c;
         }
     }
+    // OLED pixels wear with use: dim after 10 min with no knob activity, full brightness again on the next turn or push
+    const bool idle = now - lastKnob_ >= 600000u;
+    if (lcd_.ok() && idle != lcd_.dimmed() && bus.select(pins::MUX_CH_LCD)) lcd_.dim(idle);   // select only to change
     if (!lcd_.ok() && now - lastLcdTry_ >= 5000) {   // display unplugged at boot: keep trying
         lastLcdTry_ = now;
-        if (bus.select(pins::MUX_CH_LCD) && lcd_.begin(bus.wire(), pins::ADDR_LCD)) {
-            for (uint8_t r = 0; r < 2; ++r)
-                if (rows_[r][0]) lcd_.print(r, rows_[r]);
-        }
+        if (bus.select(pins::MUX_CH_LCD) && lcd_.begin(bus.wire(), pins::ADDR_OLED) && haveFrame_)
+            lcd_.show(frame_);   // plugged in late: the screen the UI last drew
     }
 }
 
@@ -267,6 +277,16 @@ bool Esp32Hal::profileOk(int i, int& bad) {
     return true;
 }
 
+const char* Esp32Hal::faultRestart() {
+    switch (esp_reset_reason()) {
+        case ESP_RST_TASK_WDT: return "Loop hung: WDT";
+        case ESP_RST_INT_WDT:
+        case ESP_RST_WDT: return "Watchdog reset";
+        case ESP_RST_PANIC: return "Crashed: reset";
+        default: return nullptr;   // power-up, brownout (a slow supply ramp), reset button, firmware update
+    }
+}
+
 DriveInfo Esp32Hal::drive(Motor m) {
     const int i = static_cast<int>(m);
     return i < 3 ? drives_[i].info : DriveInfo{};
@@ -287,12 +307,41 @@ bool Esp32Hal::readExpander() {
     if (ok) {
         const uint8_t lo = static_cast<uint8_t>(w.read()), hi = static_cast<uint8_t>(w.read());
         ports_ = static_cast<uint16_t>(lo | (hi << 8));
+        lastExpanderOk_ = ::millis();
     }
     bus.result(ok);
     return ok;
 }
 
-void Esp32Hal::relay(Relay r, bool on) { digitalWrite(kRelayPin[static_cast<int>(r)], on ? HIGH : LOW); }
+// TCA9555 output port 1 (P10-P17) then its direction register (0 = output): only P14 / P15 are outputs
+bool Esp32Hal::writeExpanderOutputs() {
+    TwoWire& w = bus.wire();
+    const uint8_t out1 = static_cast<uint8_t>(expOut_ >> 8);
+    const uint8_t dir1 = static_cast<uint8_t>(~(pins::EXP_OUTPUTS >> 8));
+    w.beginTransmission(pins::ADDR_EXPANDER);
+    w.write(0x03);   // output port 1
+    w.write(out1);
+    bool ok = w.endTransmission() == 0;
+    w.beginTransmission(pins::ADDR_EXPANDER);
+    w.write(0x07);   // configuration port 1
+    w.write(dir1);
+    ok = w.endTransmission() == 0 && ok;
+    bus.result(ok);
+    return ok;
+}
+
+void Esp32Hal::relay(Relay r, bool on) {
+    const uint8_t pin = kRelayPin[static_cast<int>(r)];
+    if (pin != kOnExpander) {
+        digitalWrite(pin, on ? HIGH : LOW);
+        return;
+    }
+    const uint16_t bit = 1u << pins::EXP_OUTLET;
+    const uint16_t next = on ? (expOut_ | bit) : (expOut_ & ~bit);
+    if (next == expOut_) return;   // called every tick: only write a change
+    expOut_ = next;
+    writeExpanderOutputs();
+}
 
 void Esp32Hal::motor(Motor m, float speed) {
     if (speed < 0) speed = 0;
@@ -315,16 +364,22 @@ bool Esp32Hal::sensor(Sensor s) {
         case Sensor::FaultA: return !port(pins::EXP_FLT_A);
         case Sensor::FaultB: return !port(pins::EXP_FLT_B);
         case Sensor::FaultP: return !port(pins::EXP_FLT_P);
+        case Sensor::MainsOk: return !port(pins::EXP_MAINS_OK);
         default: return false;
     }
 }
 
-bool Esp32Hal::menuPressed() { return !port(pins::EXP_MENU_SW); }
+bool Esp32Hal::menuPressed() {
+    const bool down = !port(pins::EXP_MENU_SW);
+    if (down) lastKnob_ = ::millis();
+    return down;
+}
 
 int Esp32Hal::menuTurn() {   // whole detents since the last call; a part-turned detent waits for the rest
     const int count = pcntCount(gMenu);
     const int steps = (count - menuUsed_) / pins::MENU_COUNTS_PER_DETENT;
     menuUsed_ += steps * pins::MENU_COUNTS_PER_DETENT;
+    if (steps) lastKnob_ = ::millis();
     return pins::MENU_REVERSED ? -steps : steps;
 }
 
@@ -332,11 +387,10 @@ uint32_t Esp32Hal::rpm(Motor m) { return m == Motor::Roller ? 0 : rpm_[static_ca
 
 int32_t Esp32Hal::rollerCount() { return pcntCount(gEncoder); }
 
-void Esp32Hal::lcd(uint8_t row, const char* text) {
-    row &= 1;
-    memcpy(rows_[row], text, 16);
-    rows_[row][16] = 0;
-    if (lcd_.ok() && bus.select(pins::MUX_CH_LCD)) lcd_.print(row, rows_[row]);
+void Esp32Hal::display(const uint8_t* frame) {
+    memcpy(frame_, frame, sizeof frame_);
+    haveFrame_ = true;
+    if (lcd_.ok() && bus.select(pins::MUX_CH_LCD)) lcd_.show(frame_);
 }
 
 void Esp32Hal::statusLed(uint8_t r, uint8_t g, uint8_t b) { rgbLedWrite(pins::STATUS_LED, r, g, b); }

@@ -78,7 +78,12 @@ bool Mcf8316::find() {
         // upstream devices answer on every channel; 0x40 is this channel's INA226
         if (a == pins::ADDR_EXPANDER || a == pins::ADDR_MUX || a == Ina226::kAddr) continue;
         w.beginTransmission(a);
-        if (w.endTransmission() != 0) continue;
+        const uint8_t r = w.endTransmission();
+        if (r == 2) continue;          // no device at this address
+        if (r != 0) {                  // timeout or bus error: give up (50 ms each would add up past the watchdog)
+            bus.result(false);
+            return false;
+        }
         uint32_t v;
         if (readAt(a, mcf::ALGO_STATUS, 4, v)) {   // a CRC-checked answer: it really is the MCF8316D
             addr_ = a;

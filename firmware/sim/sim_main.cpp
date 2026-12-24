@@ -1,264 +1,14 @@
-// PickleReef V2 desktop simulator (Windows console).
+// PickleReef V2 desktop simulator (Windows).
 // Runs the real core firmware (lib/reef_core) against a simple simulated tank:
 // heaters warm the water, evaporation drops the sump, the ATO tops it up, the fleece clogs and the roller advances.
-//   reefsim          interactive
-//   reefsim --test   scripted scenario with checks, exit code 0 = pass
-#define _CRT_SECURE_NO_WARNINGS
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <conio.h>
-#include <windows.h>
+//   reefsim             the simulator window (gui.cpp): the OLED, the knob, every input and live charts
+//   reefsim --console   the same in the console (keyboard only)
+//   reefsim --test      scripted scenario with checks, exit code 0 = pass
+#include "sim_hal.h"
 
-#include <algorithm>
-#include <cmath>
-#include <cstdio>
-#include <cstring>
-#include <ctime>
-#include <deque>
-#include <map>
-#include <string>
-#include <vector>
-
-#include "app.h"
-#include "mcf8316_regs.h"
-
-using namespace reef;
+int runGui();   // gui.cpp
 
 namespace {
-
-// the menu knob, as the keyboard and the self-test drive it: one detent clockwise or anticlockwise, or a push
-enum class Knob : uint8_t { Cw, Ccw, Push };
-
-constexpr uint32_t kTickMs = 20;   // app tick, virtual time
-const char* kSettingsFile = "reefsim-settings.txt";
-
-int idx(Relay r) { return static_cast<int>(r); }
-int idx(Motor m) { return static_cast<int>(m); }
-
-class SimHal : public Hal, public reefnet::Link {
-public:
-    // ---- outputs, as the firmware drives them
-    bool relay_[static_cast<int>(Relay::Count)] = {};
-    float motor_[static_cast<int>(Motor::Count)] = {};
-    uint8_t led_[3] = {};
-    char lcd_[2][17] = {"                ", "                "};
-
-    // ---- simulated tank
-    uint32_t ms = 0;
-    double water = 24.6, air = 22.0;   // deg C
-    double level = 3.0;                // sump level, mm above the ATO low float
-    bool maxUp_ = false;               // max float at 12 mm, with 1 mm of hysteresis like a real float
-    double clog = 0.0;                 // fleece: >= 1 backs water up onto the roller float
-    double flow = 0.0, encoder = 0.0;  // roller encoder, x4 counts
-    double rpm_[3] = {};               // return pump, gyre A, gyre B
-
-    // ---- things the user can break
-    int turn_ = 0;      // knob detents not yet read by the UI (+ = clockwise)
-    int push_ = 0;      // app ticks left to hold the knob in
-    bool minStuckDry = false, maxStuckTripped = false, skimHigh = false, rollEmpty = false, blocked = false;
-    bool rodiEmpty = false;   // ATO reservoir empty: the pump runs but adds nothing
-    bool jammed = false;      // roller motor stalled: the encoder doesn't move
-    bool noSupply = false;    // drive 24 V fuse blown: drives read faulted, INA226 reads ~0 V
-    int clears = 0;           // drive fault clears requested by the firmware
-    bool faultClears = false; // a clear fixes the fault (a passing jam); false = it comes straight back
-    bool fault_[3] = {};    // return pump, gyre A, gyre B
-    bool crc_[3] = {};      // a corrupted I2C packet: the chip drops it, keeps driving, holds nFAULT low
-    bool unplug_[3] = {};   // heater 1, heater 2, ambient probe
-    double probe2Off = 0;   // probe 2 reads this much high (a drifting probe)
-    bool deadHeaters = false, welded = false;   // both elements dead / heater 1's SSR welded on
-    bool persist = true;
-
-    uint32_t millis() override { return ms; }
-    void relay(Relay r, bool on) override { relay_[idx(r)] = on; }
-    void motor(Motor m, float s) override { motor_[idx(m)] = s; }
-    bool sensor(Sensor s) override {
-        switch (s) {
-            case Sensor::AtoMin: return !minStuckDry && level >= 0.0;
-            case Sensor::AtoMax: return maxStuckTripped || maxUp_;
-            case Sensor::RollerFloat: return clog >= 1.0;
-            case Sensor::SkimmerFloat: return skimHigh;
-            case Sensor::FaultP: return fault_[0] || crc_[0] || noSupply;   // nFAULT pull-ups run from the chip's own supply
-            case Sensor::FaultA: return fault_[1] || crc_[1] || noSupply;
-            case Sensor::FaultB: return fault_[2] || crc_[2] || noSupply;
-            default: return false;
-        }
-    }
-    int menuTurn() override {
-        const int t = turn_;
-        turn_ = 0;
-        return t;
-    }
-    bool menuPressed() override { return push_ > 0; }
-    float temperature(Probe p) override {
-        if (unplug_[static_cast<int>(p)]) return NAN;
-        switch (p) {
-            case Probe::Heater1: return static_cast<float>(water + 0.03);
-            case Probe::Heater2: return static_cast<float>(water - 0.02 + probe2Off);
-            default: return static_cast<float>(air);
-        }
-    }
-    float flowLpm() override { return static_cast<float>(flow); }
-    uint32_t rpm(Motor m) override { return m == Motor::Roller ? 0 : static_cast<uint32_t>(rpm_[idx(m)] + 0.5); }
-    int32_t rollerCount() override { return static_cast<int32_t>(encoder); }
-    DriveInfo drive(Motor m) override {
-        const int i = idx(m);
-        DriveInfo d;
-        d.present = !noSupply;   // the chip is unpowered without 24 V
-        d.monitor = true;        // the INA226 runs from 3V3
-        d.volts = noSupply ? 0.2f : 24.1f;
-        const double rated = i == 0 ? 40.0 : 25.0;   // W at full speed
-        const double load = rpm_[i] / (i == 0 ? 3000.0 : 2000.0);
-        d.amps = static_cast<float>(noSupply ? 0.0 : 0.02 + rated * load * load * load * (blocked && i == 0 ? 0.4 : 1.0) / 24.1);
-        if (fault_[i] && !noSupply) {
-            d.ctrlFault = mcf::CF_CONTROLLER_FAULT | mcf::CF_MTR_LCK | mcf::CF_ABN_SPEED;
-            d.state = mcf::STATE_FAULT;
-        } else if (crc_[i] && !noSupply) {
-            d.ctrlFault = mcf::CF_CONTROLLER_FAULT | mcf::CF_I2C_CRC;
-            d.state = motor_[i] > 0 ? 9 : 0;
-        } else {
-            d.state = motor_[i] > 0 ? 9 : 0;
-        }
-        return d;
-    }
-    void clearDriveFault(Motor m) override {
-        ++clears;
-        crc_[idx(m)] = false;
-        if (faultClears) fault_[idx(m)] = false;
-    }
-    void lcd(uint8_t row, const char* text) override {
-        memcpy(lcd_[row & 1], text, 16);
-        lcd_[row & 1][16] = 0;
-    }
-    void statusLed(uint8_t r, uint8_t g, uint8_t b) override {
-        led_[0] = r;
-        led_[1] = g;
-        led_[2] = b;
-    }
-    // Key-value store, like NVS: kept in memory, and in interactive mode mirrored to a text file (key hex-bytes).
-    std::map<std::string, std::vector<uint8_t>> store_;
-    bool storeRead_ = false;
-    void readStore() {
-        if (storeRead_ || !persist) return;
-        storeRead_ = true;
-        FILE* f = fopen(kSettingsFile, "r");
-        if (!f) return;
-        char key[32], hex[80];
-        while (fscanf(f, "%31s %79s", key, hex) == 2) {
-            std::vector<uint8_t>& v = store_[key];
-            for (const char* c = hex; c[0] && c[1]; c += 2) v.push_back(static_cast<uint8_t>(strtoul(std::string(c, 2).c_str(), nullptr, 16)));
-        }
-        fclose(f);
-    }
-    bool loadValue(const char* key, void* data, size_t n) override {
-        readStore();
-        const auto it = store_.find(key);
-        if (it == store_.end() || it->second.size() != n) return false;
-        memcpy(data, it->second.data(), n);
-        return true;
-    }
-    void saveValue(const char* key, const void* data, size_t n) override {
-        readStore();
-        const auto* p = static_cast<const uint8_t*>(data);
-        store_[key].assign(p, p + n);
-        ++saves;
-        if (!persist) return;
-        if (FILE* f = fopen(kSettingsFile, "w")) {
-            for (const auto& kv : store_) {
-                fprintf(f, "%s ", kv.first.c_str());
-                for (uint8_t b : kv.second) fprintf(f, "%02x", b);
-                fprintf(f, "\n");
-            }
-            fclose(f);
-        }
-    }
-    int saves = 0;   // writes to the store, to check the flash isn't written every tick
-
-    // ReefNet: a pretend hub (this is also the controller's reefnet::Link). Frames the firmware sends are kept (the
-    // last 400) and counted; frames to deliver go in inbox_. The wall clock starts unset until a time command arrives.
-    bool hubUp = true;
-    std::deque<std::string> outbox_, inbox_;
-    uint32_t framesSent = 0;
-    int64_t unixAtZero_ = -1;   // unix ms at sim time 0, once set
-    reefnet::Link* netLink() override { return this; }
-    bool connected() override { return hubUp; }
-    void send(const char* text) override {
-        outbox_.emplace_back(text);
-        if (outbox_.size() > 400) outbox_.pop_front();
-        ++framesSent;
-    }
-    bool receive(char* buf, size_t n) override {
-        if (inbox_.empty()) return false;
-        snprintf(buf, n, "%s", inbox_.front().c_str());
-        inbox_.pop_front();
-        return true;
-    }
-    void network(char* ip, size_t n, int& rssi) override {
-        snprintf(ip, n, "192.168.4.50");
-        rssi = -55;
-    }
-    bool utcIso(char* out, size_t n) override {
-        if (unixAtZero_ < 0) return false;
-        const time_t t = static_cast<time_t>((unixAtZero_ + ms) / 1000);
-        tm g;
-        gmtime_s(&g, &t);
-        strftime(out, n, "%Y-%m-%dT%H:%M:%SZ", &g);
-        return true;
-    }
-    void setTime(uint64_t unixMs, int16_t) override { unixAtZero_ = static_cast<int64_t>(unixMs) - ms; }
-    // the most recent frame of a type that contains `has`, or "" if none
-    std::string lastFrame(const char* type, const char* has = "") const {
-        const std::string t = std::string("\"type\":\"") + type + "\"";
-        for (auto it = outbox_.rbegin(); it != outbox_.rend(); ++it)
-            if (it->find(t) != std::string::npos && it->find(has) != std::string::npos) return *it;
-        return "";
-    }
-
-    void press(Knob k) {   // one detent, or a 100 ms push
-        if (k == Knob::Push) push_ = 5;
-        else turn_ += k == Knob::Cw ? 1 : -1;
-    }
-
-    // advance the tank by dt seconds
-    void physics(double dt) {
-        // 150 L of water, 2 x 150 W heaters, 25 W/K loss to the room, pump heat
-        double watts = relay_[idx(Relay::HeatMaster)] && !deadHeaters
-                           ? (relay_[idx(Relay::Heat1)] || welded ? 150.0 : 0.0) + (relay_[idx(Relay::Heat2)] ? 150.0 : 0.0)
-                           : 0.0;
-        watts += 30.0 * motor_[idx(Motor::ReturnPump)];
-        water += (watts - 25.0 * (water - air)) / (150.0 * 4186.0) * dt;
-
-        level -= 6.0 / 3600.0 * dt;   // evaporation, 6 mm an hour
-        if (level >= 12.0) maxUp_ = true;
-        else if (level < 11.0) maxUp_ = false;
-        // the ATO pump only runs if the board's Q6 interlock (ATO_MAX) lets it
-        if (relay_[idx(Relay::AtoPump)] && !sensor(Sensor::AtoMax) && !rodiEmpty) level += 0.4 * dt;
-
-        clog += dt / 1200.0;   // the fleece blinds in about 20 minutes
-        const double roll = motor_[idx(Motor::Roller)];
-        if (roll > 0 && !jammed) {
-            const double counts = roll * dt * 2000.0;
-            encoder += counts;
-            // 30 mm of clean fleece (about 920 counts) clears a blinded patch, unless the roll has run out
-            if (!rollEmpty) clog = std::max(0.0, clog - counts / 900.0);
-        }
-
-        const double k = 1.0 - std::exp(-dt / 1.5);   // motors spin up with a 1.5 s lag
-        const double maxRpm[3] = {3000.0, 2000.0, 2000.0};
-        for (int i = 0; i < 3; ++i) {
-            const double target = (fault_[i] || noSupply) ? 0.0 : motor_[i] * maxRpm[i];
-            rpm_[i] += (target - rpm_[i]) * k;
-        }
-        const double flowTarget = blocked ? 0.0 : rpm_[0] / 3000.0 * 25.0;
-        flow += (flowTarget - flow) * k;
-    }
-
-    void step(App& app) {
-        ms += kTickMs;
-        app.tick();
-        physics(kTickMs / 1000.0);
-        if (push_ > 0) --push_;
-    }
-};
 
 // ---------------------------------------------------------------- console drawing
 void at(int row, int col) { printf("\x1b[%d;%dH", row, col); }
@@ -273,24 +23,39 @@ void draw(SimHal& h, App& app, int speed) {
     printf("\x1b[1mPickleReef V2 simulator\x1b[0m   sim time %2ud %02u:%02u:%02u   speed x%-4d", s / 86400, s / 3600 % 24,
            s / 60 % 60, s % 60, speed);
 
-    // the 1602
-    at(3, 4);
-    printf("\x1b[38;5;22m+------------------+\x1b[0m");
-    for (int r = 0; r < 2; ++r) {
-        at(4 + r, 4);
-        printf("\x1b[38;5;22m|\x1b[0m\x1b[38;5;16;48;5;113m %s \x1b[0m\x1b[38;5;22m|\x1b[0m", h.lcd_[r]);
+    // the OLED: each braille character is 2 x 4 pixels, so the 128 x 64 screen is 64 x 16 characters
+    at(3, 3);
+    printf("\x1b[90m\xe2\x94\x8c");
+    for (int i = 0; i < kScreenW / 2; ++i) printf("\xe2\x94\x80");
+    printf("\xe2\x94\x90\x1b[0m");
+    static const uint8_t kDot[4][2] = {{0x01, 0x08}, {0x02, 0x10}, {0x04, 0x20}, {0x40, 0x80}};
+    for (int row = 0; row < kScreenH / 4; ++row) {
+        at(4 + row, 3);
+        printf("\x1b[90m\xe2\x94\x82\x1b[97;40m");
+        for (int col = 0; col < kScreenW / 2; ++col) {
+            uint8_t bits = 0;
+            for (int dy = 0; dy < 4; ++dy)
+                for (int dx = 0; dx < 2; ++dx)
+                    if (h.px(col * 2 + dx, row * 4 + dy)) bits |= kDot[dy][dx];
+            printf("\xe2%c%c", 0xA0 + (bits >> 6), 0x80 + (bits & 0x3F));   // U+2800 + bits
+        }
+        printf("\x1b[0m\x1b[90m\xe2\x94\x82\x1b[0m");
     }
-    at(6, 4);
-    printf("\x1b[38;5;22m+------------------+\x1b[0m");
-    at(4, 28);
+    at(4 + kScreenH / 4, 3);
+    printf("\x1b[90m\xe2\x94\x94");
+    for (int i = 0; i < kScreenW / 2; ++i) printf("\xe2\x94\x80");
+    printf("\xe2\x94\x98\x1b[0m");
+    at(5, 72);
     printf("Turn knob    arrows (left/up anticlockwise)");
-    at(5, 28);
+    at(6, 72);
     printf("Push knob    Enter or space");
-    at(6, 28);
+    at(7, 72);
+    printf("Screenshot   s (PNG in screens\\)");
+    at(9, 72);
     printf("Status LED   \x1b[38;2;%d;%d;%dm\xe2\x97\x8f\x1b[0m  ", h.led_[0] ? 255 : 40, h.led_[1] ? 255 : 40,
            h.led_[2] ? 255 : 40);
 
-    int y = 8;
+    int y = 6 + kScreenH / 4;
     at(y, 2);
     printf("\x1b[1mOUTPUTS\x1b[0m");
     constexpr int kRight = 50;   // the inputs / keys column (the gyre bars on the left are 43 wide)
@@ -366,9 +131,7 @@ void draw(SimHal& h, App& app, int speed) {
     at(row++, kRight);
     printf("%-15s %+5.1f mm   %-30s", "Sump level", h.level, "e evaporate 5 mm");
     at(row++, kRight);
-    printf("%-15s ", "ATO reservoir");
-    state(h.rodiEmpty, "full", "EMPTY");
-    printf("   %-30s", "w toggle");
+    printf("%-15s %4.1f L    %-30s", "RO/DI", h.rodiEmpty ? 0.0 : h.rodiL, h.rodiEmpty ? "w (EMPTY)  W refill" : "w empty  W refill");
 
     at(row + 1, 2);
     printf("Alarms: \x1b[%sm%-90s\x1b[0m", app.ctl.alarms() ? "91" : "92", app.ctl.alarms() ? "" : "none");
@@ -430,10 +193,12 @@ int interactive() {
                 case 'n': h.blocked = !h.blocked; break;
                 case 'e': h.level -= 5.0; break;
                 case 'w': h.rodiEmpty = !h.rodiEmpty; break;
+                case 'W': h.rodiL = SimHal::kRodiL; break;
                 case 'h': h.deadHeaters = !h.deadHeaters; break;
                 case 'H': h.welded = !h.welded; break;
                 case 'o': h.probe2Off = h.probe2Off ? 0.0 : 1.0; break;
                 case 'c': h.hubUp = !h.hubUp; break;
+                case 's': shot(h, "snapshot", false); break;
             }
         }
         for (int i = 0; i < speeds[si]; ++i) h.step(app);   // 20 ms of virtual time per tick
@@ -457,7 +222,22 @@ void tap(SimHal& h, App& app, Knob b) {
     h.press(b);
     runFor(h, app, 0.3);
 }
-void lcd(SimHal& h, const char* when) { printf("  %-28s |%s|%s|\n", when, h.lcd_[0], h.lcd_[1]); }
+// turn to a status page by its title (from the status pages, not from inside a settings list)
+bool goPage(SimHal& h, App& app, const char* title) {
+    for (int i = 0; i < 10 && strcmp(app.ui.pageTitle(), title) != 0; ++i) tap(h, app, Knob::Cw);
+    const bool ok = !app.ui.inSettings() && strcmp(app.ui.pageTitle(), title) == 0;
+    if (!ok) check(false, (std::string("reach the ") + title + " page").c_str());
+    return ok;
+}
+// open the shown page's settings (unless already in them), turn to an item by name and push it
+bool pick(SimHal& h, App& app, const char* item) {
+    if (!app.ui.inSettings()) tap(h, app, Knob::Push);
+    for (int i = 0; i < 12 && strcmp(app.ui.selectedItem(), item) != 0; ++i) tap(h, app, Knob::Cw);
+    const bool ok = strcmp(app.ui.selectedItem(), item) == 0;
+    if (!ok) check(false, (std::string("find \"") + item + "\" in the " + app.ui.pageTitle() + " settings").c_str());
+    tap(h, app, Knob::Push);
+    return ok;
+}
 
 int selfTest() {
     SimHal h;
@@ -465,6 +245,14 @@ int selfTest() {
     App app(h);
     app.begin();
     const Readings& r = app.ctl.readings();
+
+    printf("Splash screen\n");
+    runFor(h, app, 1);
+    shot(h, "splash");
+    check(app.ui.splashing(), "the PickleReef splash shows at power-up");
+    runFor(h, app, 4.5);
+    check(!app.ui.splashing(), "the splash ends after 5 s");
+    shot(h, "home");
 
     printf("Warm-up, 1 h\n");
     uint32_t atoStarts = 0;
@@ -474,7 +262,7 @@ int selfTest() {
         if (r.atoRunning && !wasRunning) ++atoStarts;
         wasRunning = r.atoRunning;
     }
-    lcd(h, "after 1 h");
+    shot(h, "after 1 h");
     check(h.water > 25.0 && h.water < 25.6, "water heated into the setpoint band (25.3..25.5)");
     check(atoStarts >= 1 && h.level > -1.0, "ATO topped up the evaporation");
     check(r.rollerAdvances >= 2, "roller advanced as the fleece clogged");
@@ -506,20 +294,27 @@ int selfTest() {
         check(ssrSwitches <= 2 * 60 + 2, "SSRs switch at most twice per 60 s period");
         check(h.relay_[idx(Relay::HeatMaster)], "master relay stays closed at steady duty");
     }
-    lcd(h, "temp page");
+    shot(h, "temp page");
 
     printf("Status pages\n");
-    for (int i = 0; i < 9; ++i) {
-        lcd(h, "page");
-        tap(h, app, Knob::Cw);
+    {
+        std::string seen;
+        for (int i = 0; i < 7; ++i) {
+            shot(h, app.ui.pageTitle());
+            seen += std::string(app.ui.pageTitle()) + " ";
+            tap(h, app, Knob::Cw);
+        }
+        check(seen == "HOME TEMPERATURE RETURN PUMP WAVES LEVEL ROLLER ALARMS " && !strcmp(app.ui.pageTitle(), "HOME"),
+              "the knob scrolls Home, Temperature, Return pump, Waves, Level, Roller, Alarms and round again");
     }
 
-    printf("Feed mode from the menu\n");
+    printf("Feed mode from Home's settings\n");
     tap(h, app, Knob::Push);
-    lcd(h, "menu");
+    shot(h, "home settings");
+    check(app.ui.inSettings() && !strcmp(app.ui.selectedItem(), "Feed mode"), "a push on Home opens its settings");
     tap(h, app, Knob::Push);
     runFor(h, app, 5);
-    lcd(h, "feeding");
+    shot(h, "feeding");
     check(app.ctl.feeding() && h.motor_[0] == 0 && !h.relay_[idx(Relay::Skimmer)], "pumps and skimmer stop");
     runFor(h, app, 10 * 60);
     check(!app.ctl.feeding() && h.motor_[0] > 0.7f, "feed mode ends after 10 min, pump back on");
@@ -528,16 +323,14 @@ int selfTest() {
     check(h.relay_[idx(Relay::Skimmer)], "skimmer back on after 2 min");
 
     printf("Gyre modes\n");
+    goPage(h, app, "WAVES");
     tap(h, app, Knob::Push);
-    for (int i = 0; i < 3; ++i) tap(h, app, Knob::Cw);
-    lcd(h, "menu");
-    tap(h, app, Knob::Push);
-    lcd(h, "gyre submenu");
-    tap(h, app, Knob::Push);
+    shot(h, "waves settings");
+    pick(h, app, "Gyre mode");
     tap(h, app, Knob::Cw);
-    lcd(h, "editing");
+    shot(h, "editing");
     tap(h, app, Knob::Push);
-    check(app.settings.gyreMode == static_cast<uint8_t>(GyreMode::Alternate), "Alternate chosen in the Gyres submenu");
+    check(app.settings.gyreMode == static_cast<uint8_t>(GyreMode::Alternate), "Alternate chosen in the Waves settings");
     runFor(h, app, 31);   // menu times out
     {
         // defaults: ramp 10 s, hold 10 s, pause 10 s, overlap 50 %, A and B 50 %, low 20 %: a 40 s cycle,
@@ -562,7 +355,7 @@ int selfTest() {
         check(riseA >= 0 && riseA + 400 < 800 && std::fabs(a[riseA + 399] - a[riseA - 1]) < 0.002f, "cycle repeats every 40 s");
         check(std::fabs(lo - 0.2f) < 0.001f && std::fabs(hi - 0.5f) < 0.001f, "between the low 20 % and the gyre's 50 %");
     }
-    lcd(h, "wave page");
+    shot(h, "wave page");
     app.settings.gyreOverlapPct = 100;
     runFor(h, app, 1);
     check(h.motor_[1] == h.motor_[2], "overlap 100 %: together");
@@ -595,25 +388,23 @@ int selfTest() {
     runFor(h, app, 1);
     check(h.motor_[1] == 0.5f && h.motor_[2] == 0.5f, "constant: both at their own %");
 
-    printf("Change the setpoint to 26.0 (Heater submenu)\n");
+    printf("Change the setpoint to 26.0 (Temperature settings)\n");
+    goPage(h, app, "TEMPERATURE");
+    shot(h, "temperature graph");
     tap(h, app, Knob::Push);
-    tap(h, app, Knob::Cw);
-    tap(h, app, Knob::Push);
-    lcd(h, "heater submenu");
-    tap(h, app, Knob::Push);
+    shot(h, "temperature settings");
+    pick(h, app, "Temp setpoint");
     for (int i = 0; i < 5; ++i) tap(h, app, Knob::Cw);
-    lcd(h, "editing");
+    shot(h, "editing");
     tap(h, app, Knob::Push);
     check(std::fabs(app.settings.setpoint - 26.0f) < 0.01f, "setpoint saved as 26.0");
-    for (int i = 0; i < 5; ++i) tap(h, app, Knob::Cw);
-    lcd(h, "menu");
-    tap(h, app, Knob::Push);
+    pick(h, app, "1-probe start");
     tap(h, app, Knob::Cw);
     tap(h, app, Knob::Push);
     check(!app.settings.oneProbeStart, "1-probe start (on by default) switched off in the menu");
     app.settings.oneProbeStart = true;
     runFor(h, app, 31);
-    lcd(h, "menu timed out");
+    shot(h, "menu timed out");
 
     // over the next `seconds`, did each SSR come on (with the master relay closed)?
     struct Seen {
@@ -661,12 +452,12 @@ int selfTest() {
     h.water = 23.0;   // 3 C cold: the PI saturates at 100 %, so the SSRs stay on through each period
     runFor(h, app, 61);
     check(heating() && r.heatDuty > 99.9f, "3 C below: 100 % duty, both heaters on");
-    lcd(h, "heat page");
+    shot(h, "heat page");
     h.unplug_[0] = true;
     runFor(h, app, 30);
     check(!(app.ctl.alarms() & ALM_PROBE1) && heating(), "probe 1 silent 30 s: not offline yet, still heating");
     runFor(h, app, 20);
-    lcd(h, "probe 1 offline");
+    shot(h, "probe 1 offline");
     check((app.ctl.alarms() & ALM_PROBE1) && heating() && std::fabs(r.tControl - (h.water - 0.02)) < 0.01,
           "probe 1 offline after 45 s: alarm, both heaters carry on with probe 2");
     h.unplug_[0] = false;
@@ -680,11 +471,11 @@ int selfTest() {
 
     h.water = 27.6;
     runFor(h, app, 1);
-    lcd(h, "over the ceiling");
+    shot(h, "over the ceiling");
     check(stopped() && !strcmp(app.ctl.alarmDetail(ALM_HEAT_STOP), "Over 27.5C"), "over 27.5 C: instant heat stop");
     h.water = 23.0;
     runFor(h, app, 10);
-    lcd(h, "cause gone");
+    shot(h, "cause gone");
     check(stopped() && r.heatRetryS > 280 && r.heatRetryS <= 291, "stays stopped, auto-reset counts down from 5 min");
     runFor(h, app, 5 * 60 + 61);
     check(heating() && !(app.ctl.alarms() & ALM_HEAT_STOP), "auto-reset after 5 min all-clear: heating again");
@@ -727,7 +518,7 @@ int selfTest() {
         }
         printf("  welded SSR 1: alarm after %u min (peak %.2f C), detail \"%s\"\n", static_cast<unsigned>(found / 60), peak,
                app.ctl.alarmDetail(ALM_SSR_STUCK));
-        lcd(h, "ssr stuck");
+        shot(h, "ssr stuck");
         check(found > 0 && r.relayMode && !(app.ctl.alarms() & ALM_HEAT_STOP), "welded SSR: SSR stuck alarm, relay mode");
         double lo = 99, hi = 0;
         int clicks = 0;
@@ -738,8 +529,8 @@ int selfTest() {
             clicks += h.relay_[idx(Relay::HeatMaster)] != was;
             was = h.relay_[idx(Relay::HeatMaster)];
         }
-        tap(h, app, Knob::Cw);
-        lcd(h, "heat page");
+        goPage(h, app, "TEMPERATURE");
+        shot(h, "relay mode");
         printf("  relay mode, 2nd hour %.2f..%.2f C, master relay switched %d times in 2 h\n", lo, hi, clicks);
         check(lo > 25.8 && hi < 26.2 && !(app.ctl.alarms() & ALM_HEAT_STOP), "relay mode holds the band, heat never stops");
     }
@@ -758,11 +549,11 @@ int selfTest() {
     check(!(app.ctl.alarms() & ALM_LOW_TEMP), "3 C under for 9 min: no low temp alarm yet");
     runFor(h, app, 2 * 60);
     check(app.ctl.alarms() & ALM_LOW_TEMP, "3 C under for 10 min: low temp alarm");
-    lcd(h, "low temp");
+    shot(h, "low temp");
     runFor(h, app, 18 * 60);
     check(!(app.ctl.alarms() & ALM_HEAT_STALL), "dead elements, 29 min at 100 %: no alarm yet");
     runFor(h, app, 3 * 60);
-    lcd(h, "no heat rise");
+    shot(h, "no heat rise");
     check((app.ctl.alarms() & ALM_HEAT_STALL) && heating(), "30 min flat out with no rise: alarm, heaters still on");
     h.deadHeaters = false;
     app.settings.stallMin = 240;
@@ -771,27 +562,24 @@ int selfTest() {
     runFor(h, app, 2);
     check(!(app.ctl.alarms() & (ALM_HEAT_STALL | ALM_HEAT_STOP)), "heater alarms cleared");
 
-    tap(h, app, Knob::Push);
-    tap(h, app, Knob::Cw);
-    tap(h, app, Knob::Push);
-    for (int i = 0; i < 6; ++i) tap(h, app, Knob::Cw);
-    tap(h, app, Knob::Push);
+    goPage(h, app, "TEMPERATURE");
+    pick(h, app, "Reset integral");
     check(app.settings.heatIntegral == 0 && app.ctl.readings().heatIntegralPct > -1e9f, "Reset integral from the menu");
     runFor(h, app, 31);
 
-    printf("ATO max run from the menu\n");
-    tap(h, app, Knob::Push);
-    for (int i = 0; i < 4; ++i) tap(h, app, Knob::Cw);
-    tap(h, app, Knob::Push);
+    printf("ATO max run from the Level settings\n");
+    goPage(h, app, "LEVEL");
+    shot(h, "level page");
+    pick(h, app, "ATO max run");
     for (int i = 0; i < 6; ++i) tap(h, app, Knob::Cw);   // 120 s in 30 s steps
-    lcd(h, "editing");
+    shot(h, "editing");
     tap(h, app, Knob::Push);
     check(app.settings.atoMaxRunS == 300, "ATO max run set to 300 s");
-    tap(h, app, Knob::Push);
+    pick(h, app, "ATO max run");
     for (int i = 0; i < 40; ++i) tap(h, app, Knob::Ccw);
     tap(h, app, Knob::Push);
     check(app.settings.atoMaxRunS == 10, "it stops at 10 s");
-    tap(h, app, Knob::Push);
+    pick(h, app, "ATO max run");
     for (int i = 0; i < 12; ++i) tap(h, app, Knob::Cw);   // 10 -> 60 in 5 s steps, then 90, 120
     tap(h, app, Knob::Push);
     check(app.settings.atoMaxRunS == 120, "and back to 120 s");
@@ -824,7 +612,7 @@ int selfTest() {
     h.level = -1.0;
     runFor(h, app, 130);
     check((app.ctl.alarms() & ALM_ATO_TIMEOUT) && !h.relay_[idx(Relay::AtoPump)], "empty reservoir: ATO timeout, pump locked out");
-    lcd(h, "alarm shown");
+    shot(h, "alarm shown");
     h.rodiEmpty = false;
     app.ctl.clearAlarms();
     h.minStuckDry = true;
@@ -833,7 +621,7 @@ int selfTest() {
     runFor(h, app, 15 * 60);   // the level drops back below the max float: the ATO must stay off
     check(conflict && app.ctl.atoLocked() && !h.relay_[idx(Relay::AtoPump)] && h.level < 11.0,
           "stuck low float: fills to max, then float conflict locks the ATO out");
-    lcd(h, "alarm shown");
+    shot(h, "alarm shown");
     h.minStuckDry = false;
     app.ctl.clearAlarms();
     h.maxStuckTripped = true;   // max float unplugged: reads tripped
@@ -862,11 +650,27 @@ int selfTest() {
     app.ctl.clearAlarms();
     runFor(h, app, 10);
     check(!(app.ctl.alarms() & ALM_ROLLER) && h.clog < 1.0, "roller recovers after clearing");
+    {   // the encoder is on the supply roll: an advance must feed 30 mm on a full roll and on a nearly empty one
+        auto advance = [&](double leftMm) {
+            h.fleeceMm = leftMm;
+            app.settings.rollUsedMm = static_cast<uint32_t>(app.settings.rollLengthM * 1000.0 - leftMm);
+            const double fed = h.fedMm;
+            h.clog = 1.0;
+            runFor(h, app, 3);
+            return h.fedMm - fed;
+        };
+        const double full = advance(SimHal::kRollMm), empty = advance(1500.0);
+        printf("  one advance: %.1f mm off a full roll, %.1f mm off a nearly empty one\n", full, empty);
+        check(std::fabs(full - 30.0) < 2.0 && std::fabs(empty - 30.0) < 2.0, "an advance is 30 mm, full roll or nearly empty");
+        app.settings.rollUsedMm = 0;
+        h.fleeceMm = SimHal::kRollMm;
+        app.ctl.clearAlarms();
+    }
 
     printf("Drives\n");
     h.fault_[0] = true;
     runFor(h, app, 2);
-    lcd(h, "pump drive locked");
+    shot(h, "pump drive locked");
     check((app.ctl.alarms() & ALM_FAULT_P) && !strcmp(app.ctl.alarmDetail(ALM_FAULT_P), "Locked (speed)"),
           "pump drive fault shows the chip's reason");
     {   // the fault stays: the chip's own retries come first, then the firmware clears it, backing off
@@ -881,7 +685,7 @@ int selfTest() {
         check(backedOff && h.clears == c0 + 2, "second clear 2 min later");
         h.faultClears = true;   // the jam has passed: the next clear (5 min later) sticks
         runFor(h, app, 300);
-        lcd(h, "pump recovered");
+        shot(h, "pump recovered");
         check(h.clears == c0 + 3 && !h.fault_[0] && h.motor_[0] > 0.7f && (app.ctl.alarms() & ALM_FAULT_P) &&
                   !strcmp(app.ctl.alarmDetail(ALM_FAULT_P), "Auto-cleared x3"),
               "third clear sticks: pump running, alarm kept (latched) so you see it happened");
@@ -897,7 +701,7 @@ int selfTest() {
           "I2C CRC error: cleared at once, no drive alarm, gyre keeps running");
     h.noSupply = true;
     runFor(h, app, 2);
-    lcd(h, "drive fuse blown");
+    shot(h, "drive fuse blown");
     check((app.ctl.alarms() & ALM_NO_24V) && !(app.ctl.alarms() & (ALM_FAULT_A | ALM_FAULT_B | ALM_FAULT_P)) &&
               !strcmp(app.ctl.alarmDetail(ALM_NO_24V), "No 24V: P A B"),
           "no 24 V: one supply alarm instead of three drive faults");
@@ -907,11 +711,11 @@ int selfTest() {
     runFor(h, app, 10);
     app.settings.pumpMinWatts = 30;   // the simulated pump draws about 20 W at 80 %
     runFor(h, app, 15);
-    lcd(h, "dry run");
+    shot(h, "dry run");
     check((app.ctl.alarms() & ALM_PUMP_DRY) && h.motor_[0] == 0 && !(app.ctl.alarms() & ALM_NO_FLOW),
           "pump power below the dry-run threshold: alarm, pump stopped (no no-flow alarm)");
     runFor(h, app, 9 * 60);
-    lcd(h, "resting");
+    shot(h, "resting");
     check(h.motor_[0] == 0, "rests 10 min");
     runFor(h, app, 65);
     check(h.motor_[0] > 0.7f, "retries after 10 min");
@@ -919,7 +723,7 @@ int selfTest() {
     check(h.motor_[0] == 0 && (app.ctl.alarms() & ALM_PUMP_DRY), "still dry: stops again within 40 s");
     app.settings.pumpMinWatts = 0;   // the sump has refilled
     runFor(h, app, 11 * 60);
-    lcd(h, "retried");
+    shot(h, "retried");
     check(h.motor_[0] > 0.7f && (app.ctl.alarms() & ALM_PUMP_DRY) &&
               !strcmp(app.ctl.alarmDetail(ALM_PUMP_DRY), "Was dry: retried"),
           "water back: the next retry keeps running, alarm kept so you see it happened");
@@ -931,40 +735,246 @@ int selfTest() {
     h.skimHigh = true;
     runFor(h, app, 1.5);
     check(!h.relay_[idx(Relay::Skimmer)] && (app.ctl.alarms() & ALM_SKIM_HIGH), "float high: skimmer cut within 1.5 s");
-    lcd(h, "skimmer cut");
+    shot(h, "skimmer cut");
     h.skimHigh = false;
     runFor(h, app, 60);
     check(!h.relay_[idx(Relay::Skimmer)], "still off 1 min after the level drops");
     runFor(h, app, 70);
     check(h.relay_[idx(Relay::Skimmer)] && (app.ctl.alarms() & ALM_SKIM_HIGH), "back on after the restart delay, alarm kept");
 
-    printf("Skimmer float switched off (J22 free)\n");
+    printf("Skimmer float switched off (no float fitted yet)\n");
     app.ctl.clearAlarms();
-    tap(h, app, Knob::Push);
-    for (int i = 0; i < 6; ++i) tap(h, app, Knob::Cw);
-    lcd(h, "menu");
+    goPage(h, app, "LEVEL");
     tap(h, app, Knob::Push);
     tap(h, app, Knob::Cw);
-    lcd(h, "editing");
+    tap(h, app, Knob::Cw);
+    shot(h, "level settings");
+    pick(h, app, "Skimmer float");
+    tap(h, app, Knob::Cw);
+    shot(h, "editing");
     tap(h, app, Knob::Push);
     h.skimHigh = true;
     runFor(h, app, 5);
     check(!app.settings.skimmerFloat && h.relay_[idx(Relay::Skimmer)] && !(app.ctl.alarms() & ALM_SKIM_HIGH),
-          "float off in the menu: an open J22 no longer cuts the skimmer");
+          "float off in the menu (none fitted): an open J22 no longer cuts the skimmer");
     h.skimHigh = false;
     app.settings.skimmerFloat = true;
     runFor(h, app, 31);
+    goPage(h, app, "LEVEL");
+    pick(h, app, "Skimmer delay");
+    tap(h, app, Knob::Ccw);   // 120 -> 90 -> 60 s
+    tap(h, app, Knob::Ccw);
+    shot(h, "skimmer delay");
+    tap(h, app, Knob::Push);
+    check(app.settings.skimmerDelayS == 60, "skimmer restart delay set from the Level settings");
+    app.settings.skimmerDelayS = 120;
+    runFor(h, app, 31);
+
+    printf("On / off switches\n");
+    {
+        goPage(h, app, "RETURN PUMP");
+        pick(h, app, "Return pump");   // edit: ON
+        tap(h, app, Knob::Cw);         // -> off
+        tap(h, app, Knob::Push);       // asks first
+        const bool asked = app.ui.confirming();
+        shot(h, "pump off confirm");
+        tap(h, app, Knob::Push);       // "No" is selected
+        check(asked && !app.ui.confirming() && app.settings.pumpEnabled && app.ui.inSettings(),
+              "return pump off asks first, and No keeps it running");
+        pick(h, app, "Return pump");
+        tap(h, app, Knob::Cw);
+        tap(h, app, Knob::Push);
+        tap(h, app, Knob::Cw);         // -> Yes
+        tap(h, app, Knob::Push);
+        runFor(h, app, 20);
+        check(!app.settings.pumpEnabled && h.motor_[0] == 0 && !h.relay_[idx(Relay::Skimmer)] &&
+                  !(app.ctl.alarms() & (ALM_NO_FLOW | ALM_PUMP_DRY)),
+              "Yes: pump stopped, skimmer held, no flow alarm");
+        runFor(h, app, 31);
+        shot(h, "home, pump off");
+        goPage(h, app, "RETURN PUMP");
+        pick(h, app, "Return pump");
+        tap(h, app, Knob::Cw);         // -> ON, no question
+        tap(h, app, Knob::Push);
+        runFor(h, app, 3);
+        check(app.settings.pumpEnabled && !app.ui.confirming() && h.motor_[0] > 0.7f && !h.relay_[idx(Relay::Skimmer)],
+              "pump back on at once (no question); the skimmer waits its restart delay");
+        runFor(h, app, 125);
+        check(h.relay_[idx(Relay::Skimmer)], "skimmer back on after the delay");
+
+        goPage(h, app, "TEMPERATURE");
+        pick(h, app, "Heaters");
+        tap(h, app, Knob::Cw);
+        tap(h, app, Knob::Push);
+        const bool heatAsked = app.ui.confirming();
+        tap(h, app, Knob::Cw);
+        tap(h, app, Knob::Push);
+        runFor(h, app, 2);
+        check(heatAsked && !app.settings.heatersEnabled && !h.relay_[idx(Relay::HeatMaster)] &&
+                  !h.relay_[idx(Relay::Heat1)] && !h.relay_[idx(Relay::Heat2)],
+              "heaters off (after Yes): master relay and both SSRs off at once");
+        app.settings.heatersEnabled = true;
+        runFor(h, app, 31);   // the menu times out to Home
+
+        goPage(h, app, "WAVES");
+        pick(h, app, "Gyres");
+        tap(h, app, Knob::Cw);
+        tap(h, app, Knob::Push);
+        runFor(h, app, 1);
+        check(!app.ui.confirming() && !app.settings.gyresEnabled && h.motor_[1] == 0 && h.motor_[2] == 0,
+              "gyres off: no question, both stopped");
+        app.settings.gyresEnabled = true;
+        runFor(h, app, 31);
+    }
+
+    printf("IO expander lost\n");
+    app.ctl.clearAlarms();
+    runFor(h, app, 130);
+    h.level = -1.0;   // the sump wants a top-up as the inputs go
+    h.inputsLost = true;
+    runFor(h, app, 10);
+    shot(h, "inputs lost");
+    check((app.ctl.alarms() & ALM_INPUTS) && !h.relay_[idx(Relay::Skimmer)] && !h.relay_[idx(Relay::AtoPump)],
+          "expander silent: alarm, skimmer cut (fail-safe), no top-up on frozen floats");
+    h.inputsLost = false;
+    runFor(h, app, 2);
+    check(!(app.ctl.alarms() & (ALM_INPUTS | ALM_SKIM_HIGH)), "expander back: the alarm clears by itself, no overflow alarm left");
+    runFor(h, app, 130);
+    check(h.relay_[idx(Relay::Skimmer)], "skimmer back after its restart delay");
+
+    printf("Mains sense\n");
+    {
+        app.ctl.clearAlarms();
+        runFor(h, app, 65);   // the hub has told the controller the UPS is on mains
+        check(app.ctl.readings().ups == 0 && app.ctl.readings().mainsOk && !(app.ctl.alarms() & (ALM_MAINS_OUT | ALM_MAINS_BOX)),
+              "mains on, UPS on mains: no mains alarm");
+        h.mainsOff = true;
+        runFor(h, app, 10);
+        shot(h, "mains outage");
+        check((app.ctl.alarms() & ALM_MAINS_OUT) && !(app.ctl.alarms() & ALM_MAINS_BOX) && !app.ctl.readings().mainsOk,
+              "outage: the UPS goes on battery, a mains outage alarm, not a mains box fault");
+        h.mainsOff = false;
+        runFor(h, app, 10);
+        check(!(app.ctl.alarms() & (ALM_MAINS_OUT | ALM_MAINS_BOX)) && app.ctl.readings().mainsOk, "mains back: it clears");
+        h.blown_[SimHal::F1] = true;
+        runFor(h, app, 30);
+        check(!(app.ctl.alarms() & ALM_MAINS_BOX), "F1 blown: nothing for the first minute (the UPS report may be on its way)");
+        runFor(h, app, 35);
+        shot(h, "mains box fault");
+        check((app.ctl.alarms() & ALM_MAINS_BOX) && !(app.ctl.alarms() & ALM_MAINS_OUT) &&
+                  !strcmp(app.ctl.alarmDetail(ALM_MAINS_BOX), "F1 or lead?") && h.panelLamp(0) == SimHal::Lamp::Red,
+              "F1 blown with the UPS on mains: mains box alarm \"F1 or lead?\", MAINS LED red");
+        h.blown_[SimHal::F1] = false;
+        runFor(h, app, 5);
+        check(!(app.ctl.alarms() & ALM_MAINS_BOX), "new fuse: it clears");
+        h.hubSendsUps = false;
+        runFor(h, app, 11 * 60);
+        check(app.ctl.readings().ups == -1, "no UPS report for 10 min: unknown");
+        h.linkUnplugged = true;
+        runFor(h, app, 65);
+        check((app.ctl.alarms() & ALM_MAINS_BOX) && !strcmp(app.ctl.alarmDetail(ALM_MAINS_BOX), "No mains: F1?"),
+              "lead unplugged, UPS unknown: mains box alarm (it fails to \"no mains\")");
+        h.linkUnplugged = false;
+        h.hubSendsUps = true;
+        runFor(h, app, 65);
+        check(!(app.ctl.alarms() & (ALM_MAINS_OUT | ALM_MAINS_BOX)) && app.ctl.readings().ups == 0, "all back");
+        runFor(h, app, 31);   // the alarm page times out
+    }
 
     printf("Roll length\n");
     app.settings.rollUsedMm = 29500;
     runFor(h, app, 1);
     check(app.ctl.alarms() & ALM_ROLL_LOW, "under 1 m left: roll low alarm");
-    tap(h, app, Knob::Push);
-    for (int i = 0; i < 7; ++i) tap(h, app, Knob::Cw);
-    lcd(h, "menu");
-    tap(h, app, Knob::Push);
-    lcd(h, "after New roll");
+    runFor(h, app, 31);   // the roll low alarm opened the Alarms page; back to the pages
+    goPage(h, app, "ROLLER");
+    shot(h, "roller page");
+    pick(h, app, "New roll");
+    shot(h, "after New roll");
     check(app.settings.rollUsedMm == 0, "New roll from the menu resets it");
+
+    printf("RO/DI reservoir\n");
+    {
+        app.settings.atoUsedMl = 0;
+        const double before = h.rodiL;
+        h.level = -1.0;   // a top-up, timed here
+        uint32_t onMs = 0;
+        for (int i = 0; i < 90 * 50; ++i) {
+            h.step(app);
+            if (h.relay_[idx(Relay::AtoPump)]) onMs += kTickMs;
+        }
+        const double expectMl = onMs / 60000.0 * app.settings.atoFlowMlMin;
+        printf("  pump on %.1f s: counted %u mL, expected %.0f, the sim reservoir lost %.0f mL\n", onMs / 1000.0,
+               static_cast<unsigned>(app.settings.atoUsedMl), expectMl, (before - h.rodiL) * 1000.0);
+        check(onMs > 0 && std::fabs(app.settings.atoUsedMl - expectMl) < 20.0, "a top-up is counted off the reservoir");
+        app.settings.atoUsedMl = 17500;   // 2.5 L of 20 left
+        runFor(h, app, 1);
+        check((app.ctl.alarms() & ALM_RODI_LOW) && strcmp(app.ui.pageTitle(), "ALARMS") == 0,
+              "under 15 % left: RO/DI low, Alarms page shown");
+        shot(h, "RO/DI low");
+        tap(h, app, Knob::Push);
+        tap(h, app, Knob::Cw);
+        tap(h, app, Knob::Cw);
+        shot(h, "alarms list");
+        pick(h, app, "RO/DI refill");   // from the alarm screen's list
+        runFor(h, app, 1);
+        shot(h, "after RO/DI refilled");
+        check(app.settings.atoUsedMl == 0 && !(app.ctl.alarms() & ALM_RODI_LOW) && !app.ui.inSettings(),
+              "RO/DI refill on the Alarms page resets it and clears the alarm");
+        app.settings.rollUsedMm = 29500;
+        runFor(h, app, 1);
+        pick(h, app, "New roll");
+        runFor(h, app, 1);
+        check(app.settings.rollUsedMm == 0 && !(app.ctl.alarms() & ALM_ROLL_LOW), "New roll on the Alarms page as well");
+        runFor(h, app, 31);
+
+        // the resets are listed only while their alarm is up: an ATO timeout shows RO/DI refill, not New roll
+        h.rodiEmpty = true;
+        h.level = -1.0;
+        runFor(h, app, 130);
+        tap(h, app, Knob::Push);
+        std::string items;
+        for (int i = 0; i < 6; ++i) {
+            items += std::string(app.ui.selectedItem()) + ", ";
+            tap(h, app, Knob::Cw);
+        }
+        printf("  Alarms list with an ATO timeout: %s\n", items.c_str());
+        check((app.ctl.alarms() & ALM_ATO_TIMEOUT) && items.find("RO/DI refill") != std::string::npos &&
+                  items.find("New roll") == std::string::npos,
+              "Alarms list: only the reset for the alarm that's up");
+        shot(h, "alarms list, ATO timeout");
+        h.rodiEmpty = false;
+        pick(h, app, "RO/DI refill");
+        runFor(h, app, 60);   // 5 s low-float delay, then about 32 s to fill from -1 mm to the max float
+        check(!(app.ctl.alarms() & ALM_ATO_TIMEOUT) && !app.ctl.atoLocked() && h.relay_[idx(Relay::AtoPump)] == false &&
+                  h.sensor(Sensor::AtoMax),
+              "RO/DI refill clears the ATO timeout and the ATO tops up again");
+        runFor(h, app, 31);
+
+        // a reset or clear on the Alarms page goes back to the screen the alarm interrupted
+        goPage(h, app, "LEVEL");
+        tap(h, app, Knob::Push);
+        tap(h, app, Knob::Cw);
+        tap(h, app, Knob::Cw);
+        const std::string was = app.ui.selectedItem();
+        app.settings.rollUsedMm = 29500;   // roll low: the Alarms page takes over
+        runFor(h, app, 1);
+        const bool jumped = strcmp(app.ui.pageTitle(), "ALARMS") == 0 && !app.ui.inSettings();
+        pick(h, app, "New roll");
+        check(jumped && strcmp(app.ui.pageTitle(), "LEVEL") == 0 && app.ui.inSettings() && was == app.ui.selectedItem(),
+              "New roll on the Alarms page: back in the Level settings on the same item");
+        tap(h, app, Knob::Ccw);   // to "Back" via the top of the list, then out to the page
+        pick(h, app, "Back");
+        goPage(h, app, "RETURN PUMP");
+        h.jammed = true;
+        h.clog = 1.0;
+        runFor(h, app, 5);
+        const bool jammedShown = strcmp(app.ui.pageTitle(), "ALARMS") == 0;
+        h.jammed = false;
+        pick(h, app, "Clear alarms");
+        check(jammedShown && strcmp(app.ui.pageTitle(), "RETURN PUMP") == 0 && !app.ui.inSettings(),
+              "Clear alarms: back on the Return pump page");
+        runFor(h, app, 5);
+    }
 
     printf("ReefNet (reefnet.v2)\n");
     {
@@ -1134,7 +1144,7 @@ int selfTest() {
         check(pumpBefore > 0.5f && h4.motor_[0] == pumpBefore && h4.motor_[1] == gyreBefore,
               "a restart doesn't stop the return pump or gyres (they keep their speed until the first tick)");
         runFor(h4, a5, 2);
-        lcd(h4, "after restart");
+        shot(h4, "restart splash");
         check(std::fabs(a5.settings.setpoint - 26.3f) < 0.001f && a5.settings.pumpPct == 80, "settings kept; a bad key falls back to its default");
         check((a5.ctl.alarms() & ALM_ATO_TIMEOUT) && a5.ctl.atoLocked() && !strcmp(a5.ctl.alarmDetail(ALM_ATO_TIMEOUT), "Before restart"),
               "ATO lockout survives the restart");
@@ -1146,6 +1156,19 @@ int selfTest() {
         a6.begin();
         runFor(h4, a6, 1);
         check(!(a6.ctl.alarms() & ALM_ATO_TIMEOUT) && !a6.ctl.readings().heatStopped, "cleared alarms stay cleared after a restart");
+        h4.restartWhy = "Loop hung: WDT";   // the watchdog fired
+        App a7(h4);
+        a7.begin();
+        runFor(h4, a7, 1);
+        check((a7.ctl.alarms() & ALM_RESTART) && !strcmp(a7.ctl.alarmDetail(ALM_RESTART), "Loop hung: WDT"),
+              "a watchdog or crash restart raises a latched alarm with the reason");
+        runFor(h4, a7, 5);
+        shot(h4, "after watchdog restart");
+        check(!a7.ui.splashing(), "after the splash the restart alarm is on screen");
+        h4.restartWhy = nullptr;
+        a7.ctl.clearAlarms();
+        runFor(h4, a7, 1);
+        check(!(a7.ctl.alarms() & ALM_RESTART), "Clear alarms clears it");
     }
 
     app.ctl.clearAlarms();
@@ -1160,5 +1183,6 @@ int selfTest() {
 
 int main(int argc, char** argv) {
     if (argc > 1 && strcmp(argv[1], "--test") == 0) return selfTest();
-    return interactive();
+    if (argc > 1 && strcmp(argv[1], "--console") == 0) return interactive();
+    return runGui();
 }

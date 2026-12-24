@@ -132,26 +132,26 @@ def main():
               "Everything else wired to the control board. The case itself (printed parts, fasteners, the earth "
               "leads) is in `bom-case.md`; the mains board's parts and powerCONs are in `mains-board.md`.", "",
               "| Qty | Part | Notes |", "|---|---|---|",
-              "| 1 | 10 A mini blade fuse (ATM) | F1, 24 V input |",
+              "| 1 | 15 A mini blade fuse (ATM) | F1, 24 V input |",
               "| 2 | 2 A mini blade fuse (ATM) | F3 / F4, 12 V and 5 V buck inputs |",
-              "| 3 | 4 A mini blade fuse (ATM) | F102-F104, Gyre A, Gyre B, return pump |",
+              "| 3 | 7.5 A mini blade fuse (ATM) | F102-F104, Gyre A, Gyre B, return pump |",
               "| 1 | TO-220 bolt-on heatsink, 15 x 20 x 10 mm, M3 screw and nut | Q1 reverse-polarity FET |",
               "| 1 | U.FL to RP-SMA bulkhead pigtail + 2.4 GHz RP-SMA antenna | WROOM-1U antenna, through the front panel |",
-              "| 1 | 1602 LCD with PCF8574 I2C backpack (0x27 or 0x3F) | 4-way lead to J21: 5V, GND, SDA_X, SCL_X (mux channel 3) |",
+              "| 1 | 2.42\" 128 x 64 OLED, SSD1309, **4-pin I2C version** (GND VCC SCL SDA), 3.3-5 V | 4-way XH lead to J24 (its own pin order; mux channel 3, address 0x3C). Avoid the 7-pin SPI/I2C modules: they need resistors moved and a reset line |",
               "| 1 | EC11 push-button rotary encoder module (round breakout) + knob | 5-way lead to J12 (GND, S1, S2, KEY, 3V3) |",
               "| 1 | USB-C panel breakout | 4-way lead to J23 (V, D-, D+, G) |",
-              "| 1 | 10-way IDC ribbon cable + 2 IDC sockets | J17 to mains J1, straight through, both sockets on the same face |",
-              "| 1 | 2-core lead, 0.5 mm2 | J18 12 V to mains J7 |",
-              "| 6 | GX12 2-pin panel jack + plug | Roller float, ATO min, ATO max, spare level float, roller motor, ATO pump |",
+              "| 1 | Mains link lead: 2 Molex Micro-Fit 3.0 8-way receptacles (43025-0800), 16 female crimps (43030-0007, "
+              "20-24 AWG), 8 cores 0.25-0.5 mm2 | J17 to mains J1, crimped straight through (pin n to pin n) |",
+              "| 6 | GX12 2-pin panel jack + plug | Roller float, ATO min, ATO max, skimmer overflow float, roller motor, ATO pump |",
               "| 4 | GX12 3-pin panel jack + plug | DS18B20 heater 1, heater 2, ambient; flow sensor |",
               "| 1 | GX12 4-pin panel jack + plug | Roller encoder |",
-              "| 4 | GX16 4-pin panel jack + plug | Gyre A, Gyre B, return pump (U/V/W); 24 V in: wire two pins for + and two for "
-              "- (up to about 7.5 A peak, GX16 pins are about 5 A each) |",
+              "| 3 | GX16 4-pin panel jack + plug | Gyre A, Gyre B, return pump (U/V/W; pin 4 spare) |",
+              "| 1 | GX16 2-pin panel jack + plug | 24 V in, lead to J1 (at least 0.75 mm2). Sellers list 5-7 A per pin: "
+              "enough for the typical 4.2 A, not the 10 A worst case (see docs/power-budget.md) |",
               "| 4 | JST XH 2-pin housing + crimps | J11, J15, J16, J22 (floats) |",
               "| 4 | JST XH 3-pin housing + crimps | J8, J9, J10 (DS18B20), J14 (flow) |",
-              "| 1 | JST XH 4-pin housing + crimps | J13 (roller encoder) |",
+              "| 2 | JST XH 4-pin housing + crimps | J13 (roller encoder), J24 (display) |",
               "| 1 | JST XH 5-pin housing + crimps | J12 (menu knob) |",
-              "| 1 | 2x6 2.54 mm socket lead | J21, LCD |",
               "| 1 | 1x4 2.54 mm socket lead | J23, USB-C panel |", "",
               "The XH housings and crimps above come from one kit: a 1350-piece JST XH kit (XH-2Y to XH-7Y housings, "
               "800 SXH-type female crimps, plus straight and right-angle headers as spares). XH is 2.50 mm pitch; "

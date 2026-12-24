@@ -28,7 +28,13 @@ enum Alarm : uint32_t {
     ALM_HEAT_STALL = 1u << 15,   // latched, advisory: heating flat out with no rise (element or relay dead?)
     ALM_SSR_STUCK = 1u << 16,    // latched: water kept rising with the SSRs off; the master relay now does on/off control
     ALM_LOW_TEMP = 1u << 17,     // the water is well under the setpoint
-    ALM_COUNT = 18
+    ALM_INPUTS = 1u << 18,       // the IO expander stopped answering: floats and drive fault lines frozen; skimmer cut
+    ALM_RESTART = 1u << 19,      // latched: the board restarted after a hang (watchdog) or a crash
+    ALM_RODI_LOW = 1u << 20,     // under 15 % of the RO/DI reservoir left (estimated from the ATO run time)
+    ALM_MAINS_OUT = 1u << 21,    // no mains at the mains board and the UPS (via the hub) says it is on battery
+    ALM_MAINS_BOX = 1u << 22,    // no mains at the mains board but the UPS is on mains, or its state is unknown:
+                                 // F1 blown or the mains link unplugged (or an outage the hub hasn't told us about)
+    ALM_COUNT = 23
 };
 const char* alarmText(uint32_t bit);   // at most 12 characters
 
@@ -56,6 +62,8 @@ struct Readings {
     bool skimmerHigh = false;        // skimmer float tripped: skimmer held off
     uint32_t skimmerWaitS = 0;
     bool outletOn = false;
+    bool mainsOk = true;             // mains present on the mains board (debounced: 3 s to drop)
+    int8_t ups = -1;                 // what the hub last said about the UPS: -1 unknown (none for 10 min), 0 on mains, 1 on battery
 };
 
 class Controller {
@@ -67,11 +75,17 @@ public:
     void startFeed();
     void stopFeed();
     bool feeding() const { return feeding_; }
+    bool paused() const { return feeding_ || !s_.pumpEnabled; }   // skimmer and ATO held: feed mode or return pump off
     uint32_t feedRemainingS() const;
     void clearAlarms();   // also clears the drive chips' latched faults
-    void newRoll();
+    void newRoll();          // also clears the roller alarms ("Roll used up?", "Roll low")
     void resetHeatIntegral();   // after a change that alters the heat load (e.g. a long pump stop for maintenance)
     float rollLeftM() const;
+    float rollDiameterMm() const;   // the supply roll now (the encoder's shaft)
+    float countsPerMetre() const;   // encoder counts per metre of fleece at that diameter
+    void atoRefilled();      // the RO/DI reservoir has been filled: count from full again, clear RO/DI low and ATO timeout
+    float rodiLeftL() const; // estimated RO/DI left, NAN when not tracked (Settings::atoReservoirL = 0)
+    void setUps(bool onBattery);   // from the hub (ReefNet command "ups"): resend on a change and at least every 5 min
     uint32_t alarms() const { return live_ | latched_; }
     const char* alarmDetail(uint32_t bit) const;   // second LCD line for an alarm, at most 16 characters
     bool atoLocked() const { return latched_ & (ALM_ATO_TIMEOUT | ALM_ATO_FLOATS); }
@@ -79,12 +93,13 @@ public:
 
 private:
     void heaters(uint32_t now, uint32_t& live);
-    void ato(uint32_t now);
+    void ato(uint32_t now, uint32_t& live);
     void roller(uint32_t now, uint32_t& live);
     void stopRoller(uint32_t now, bool ok);
     void pumps(uint32_t now, uint32_t& live);
     void led(uint32_t now);
     void skimmer(uint32_t now, uint32_t& live);
+    void mains(uint32_t now, uint32_t& live);
     void detail(uint32_t bit, const char* text);
     void saveState();
 
@@ -94,6 +109,7 @@ private:
     uint32_t live_ = 0, latched_ = 0;
     char detail_[ALM_COUNT][17] = {};
     bool feeding_ = false;
+    bool inputsOk_ = true;   // the IO expander answered this tick (ALM_INPUTS otherwise)
     uint32_t feedEnd_ = 0, skimmerHoldUntil_ = 0;
     // heaters
     float probeT_[2] = {NAN, NAN};
@@ -104,7 +120,7 @@ private:
     uint32_t runawaySince_ = 0;
     bool retrySeen_ = false;
     uint32_t retrySince_ = 0, autoResets_ = 0, lastAutoReset_ = 0;
-    bool masterHold_ = false, masterOffSeen_ = false;
+    bool masterHold_ = false, masterOffSeen_ = false, heatersWereOn_ = true;
     uint32_t masterOffSince_ = 0;
     bool stallArmed_ = false;
     uint32_t stallSince_ = 0;
@@ -132,6 +148,7 @@ private:
     bool rollerHighSeen_ = false;
     uint32_t rollerHighSince_ = 0, rollerStart_ = 0, rollerIdleSince_ = 0, rollerMoveAt_ = 0;
     int32_t rollerStartCount_ = 0, rollerMoveCount_ = 0;
+    float rollerCpm_ = 0;   // counts per metre for the advance under way
     uint8_t rollerTries_ = 0;
     bool noFlowSeen_ = false;
     // drive fault recovery (pumps()): the chip retries lock faults by itself; one that stays faulted is cleared by
@@ -153,6 +170,11 @@ private:
     uint32_t savedLatched_ = 0, savedResets_ = 0;
     bool savedHeatStop_ = false, savedDryStop_ = false;
     uint32_t ledRgb_ = 0xFFFFFFFF;
+    // mains sense: MAINS_OK from the mains board, and the UPS state from the hub
+    bool mainsLowSeen_ = false;
+    uint32_t mainsLowSince_ = 0;
+    bool upsKnown_ = false, upsOnBattery_ = false;
+    uint32_t upsAt_ = 0;
 };
 
 }  // namespace reef

@@ -78,7 +78,7 @@ line([(900, 380), (900, 280), (1020, 280), (1020, 160)], CI2C, 2.5)
 line([(962, 160), (1078, 160)], CI2C, 2.5)
 dot(1020, 160, CI2C)
 label(908, 300, "I2C  GPIO13 / 14", CI2C)
-# switch channel 3 -> J21 -> LCD
+# switch channel 3 -> J24 -> OLED display
 line([(1340, 125), (1398, 125)], CI2C, 2.5, arrow=True)
 label(1369, 117, "ch3", CI2C, anchor="middle")
 line([(1580, 125), (1618, 125)], CI2C, 2.5, arrow=True)
@@ -111,8 +111,8 @@ line([(1440, 640), (1518, 640)], CMAINS, 3, arrow=True, halo=True)
 # power column
 box(30, 80, 320, 60, "pwr", "J1  24 V IN", ["from the UPS, 5.08 mm screw terminal"])
 box(30, 160, 320, 110, "pwr", "INPUT PROTECTION", ["F1 10 A mini blade fuse", "Q1 P-FET reverse polarity (heatsink)", "D1 P6KE36A TVS (30.8 V stand-off)"])
-box(30, 290, 320, 90, "pwr", "12 V BUCK", ["F3 2 A -> U2 LM2596S-12", "-> roller, ATO, mains board (J18)"])
-box(30, 400, 320, 80, "pwr", "5 V BUCK", ["F4 2 A -> U3 LM2596S-5.0", "-> flow, encoder, LCD, 3.3 V LDO"])
+box(30, 290, 320, 90, "pwr", "12 V BUCK", ["F3 2 A -> U2 LM2596S-12", "-> roller, ATO, mains board (J17)"])
+box(30, 400, 320, 80, "pwr", "5 V BUCK", ["F4 2 A -> U3 LM2596S-5.0", "-> flow, encoder, 3.3 V LDO"])
 box(30, 520, 320, 80, "pwr", "3.3 V LDO", ["U11 AMS1117-3.3", "-> ESP32, expander, switch, probes"])
 box(30, 640, 320, 80, "pwr", "USB", ["J20 USB-C  /  J23 front-panel USB", "VBUS -> D12 SS14 -> 5 V (bench power)"])
 
@@ -126,7 +126,7 @@ box(400, 200, 240, 60, "sen", "MENU KNOB  J12", ["encoder: S1 S2 to GPIO, push t
 box(700, 80, 260, 150, "i2c", "U9  TCA9555 EXPANDER", ["I2C 0x20, 16 inputs", "floats and buttons", "drive faults (P00-P02)", "any change pulls INT low", "GPIO7"][:4])
 box(1080, 80, 260, 150, "i2c", "U103  TCA9546A SWITCH", ["I2C 0x70, reset on GPIO3", "ch0 Gyre A,  ch1 Gyre B", "ch2 return pump", "ch3 spare header J21"])
 box(1400, 80, 180, 130, "i2c", "J21  SPARE", ["3V3, 5V, GND", "SDA_X / SCL_X (ch3)", "GPIO45 46 48", "(spare pins)"])
-box(1620, 80, 160, 130, "i2c", "1602 LCD", ["front panel", "PCF8574 backpack", "0x27, on ch3"])
+box(1620, 80, 160, 130, "i2c", "2.42\" OLED", ["front panel, J24", "SSD1309 128x64", "0x3C, on ch3"])
 
 # MCU
 box(700, 380, 300, 280, "mcu", "U1  ESP32-S3-WROOM-1U", ["N16R8: 16 MB flash, 8 MB PSRAM", "U.FL antenna -> Wi-Fi (ReefNet)", "native USB (flash + serial)", "SW1 reset,  SW2 boot", "LED1 WS2812 status (GPIO17)", "spare GPIO -> J21", "", "", ""][:7])
@@ -134,7 +134,7 @@ box(700, 380, 300, 280, "mcu", "U1  ESP32-S3-WROOM-1U", ["N16R8: 16 MB flash, 8 
 # outputs
 box(1080, 340, 360, 120, "out", "FILTER ROLLER", ["U7 DRV8871 H-bridge -> J4 motor", "GPIO15 PWM,  GPIO16 direction", "J13 encoder 600 p/r -> GPIO4 / 5", "(quadrature pulse counter)"])
 box(1080, 470, 360, 110, "out", "ATO PUMP", ["U8 DRV8871 -> J5 12 V pump (forward)", "GPIO18 on / off", "Q6 cuts it in hardware on ATO max"])
-box(1080, 590, 360, 120, "out", "MAINS LINK", ["J17 10-way ribbon (3.3 V logic):", "GPIO2 outlet,  GPIO39 skimmer", "GPIO40 heater master, GPIO42 / 41 SSRs", "J18: 12 V pair for coils and SSRs"])
+box(1080, 590, 360, 120, "out", "MAINS LINK", ["J17 Micro-Fit 3.0 8-way lead:", "GPIO2 outlet,  GPIO39 skimmer", "GPIO40 heater master, GPIO42 / 41 SSRs", "+12 V and 2 GND for coils and SSRs"])
 box(1520, 560, 260, 160, "ext", "MAINS BOARD (separate)", ["ULN2803 low-side drivers:", "general-purpose outlet relay", "skimmer SSR", "heater master relay", "heater 1 SSR,  heater 2 SSR"], dashed=True)
 
 # drives

@@ -2,7 +2,7 @@
 
 Parts for the mains board (`kicad/picklereef-mains`, made by JLC/PCBWay) and the case-side mains parts from `mains-board.md`. "Buy" includes spares; "Search" is the text to paste into AliExpress.
 
-**Mains-critical parts:** relays, SSRs, fuse holders, the X2 capacitor, MOVs and the powerCON connectors carry or switch 240 V. Clones of the branded ones (Finder, Omron, Schurter, Neutrik) are common on AliExpress and are not tested to the ratings on the label. The safer split is generic parts from AliExpress and the branded mains parts from a proper distributor (RS, Farnell, Mouser, TME, Reichelt). Both sources are listed.
+**Mains-critical parts:** relays, SSRs, fuse holders, the X2 capacitor, MOVs, the fuse-sense optos and their resistors, and the powerCON connectors carry or switch 240 V. Clones of the branded ones (Finder, Omron, Schurter, Neutrik) are common on AliExpress and are not tested to the ratings on the label. The safer split is generic parts from AliExpress and the branded mains parts from a proper distributor (RS, Farnell, Mouser, TME, Reichelt). Both sources are listed.
 
 ## Board parts
 
@@ -18,23 +18,28 @@ Parts for the mains board (`kicad/picklereef-mains`, made by JLC/PCBWay) and the
 | F2, F3 | 2 | 10 | Fuse 5×20 T1A | `5x20 fuse T1A 250V` | Heaters. Slow-blow (T). |
 | F4 | 1 | 5 | Fuse 5×20 T2A | `5x20 fuse T2A 250V` | Skimmer. |
 | F5 | 1 | 5 | Fuse 5×20 T5A | `5x20 fuse T5A 250V` | GP outlet. |
-| RV1–RV4 | 4 | 10 | MOV S10K275 (10 mm disc, 7.5 mm pitch) | `10D431 varistor` or `S10K275` | 10D431 is the same part under its generic name. |
+| RV1, RV4 | 2 | 10 | MOV S10K275 (10 mm disc, 7.5 mm pitch) | `10D431 varistor` or `S10K275` | 10D431 is the same part under its generic name. RV1 is the input MOV, RV4 sits across the skimmer SSR. The heater SSRs have none: their lane holds the fuse-sense optos. |
+| R7 | 1 | 5 | 1 MΩ high-voltage resistor, Vishay VR25 (1.6 kV, 0.25 W) | — | **Distributor.** X2 bleed. A plain 1/4 W resistor is only rated about 250 V. |
 | C1 | 1 | 5 | X2 capacitor 100 nF 275 VAC, 10 mm pitch, 13 × 5 mm body | `X2 capacitor 104 275VAC 10mm pitch` | Check the 10 mm pitch: 15 mm ones are more common. |
-| J2–J6 | 5 | 5 | 2-pin PCB terminal block, 7.5 mm pitch, 300 V 15 A (MetzConnect Type175 RT02702HBLC) | `7.5mm pitch terminal block 2 pin 300V` | Pitch must be 7.5 mm. KF7.5 or DG/KF8500-style blocks fit. Check the rating is 300 V / 15 A or better. |
-| J7 | 1 | 5 | 2-pin PCB terminal block, 5.08 mm pitch | `KF128 5.08mm 2 pin` | 12 V in. |
-| J1 | 1 | 2 | 2×5 IDC box header, 2.54 mm, vertical | `2x5 IDC box header 2.54` | Another for the control board's J17 if it isn't in its JLC order. |
+| J2–J6 | 5 | 5 | 3-pin PCB terminal block, 7.5 mm pitch, 300 V 15 A (MetzConnect Type175 RT02703HBLC) | `7.5mm pitch terminal block 3 pin 300V` | PE, L, N. Pitch must be 7.5 mm. KF7.5 or DG/KF8500-style blocks fit. Check the rating is 300 V / 15 A or better. |
+| J1 | 1 | 2 | Molex Micro-Fit 3.0 header, 2×4, vertical, 43045-0812 | `Molex Micro-Fit 43045-0812` | Mains link from control board J17: 12 V, GND and the five commands. |
+| J8 | 1 | 5 | 6.3 mm (250 series) vertical PCB quick-connect tab, TE 63849-1 | `6.3mm PCB faston tab vertical` | Front panel bond lead. |
 | H1–H4 | 4 | 10 | Nylon M3 standoffs + screws | `nylon M3 standoff kit` | Board-to-case mounting. |
-| D1–D5 | 5 | 10 | 3 mm LED, red | `3mm red LED` | Channel indicators (lit when commanded). |
-| D6 | 1 | 10 | 3 mm LED, green | `3mm green LED` | 12 V present. |
-| R1–R6 | 6 | 20 | 4k7 resistor, 1/4 W **mini** (DIN0204, 3.6 mm body, 7.62 mm pitch) | `1/4W 4.7K resistor 0204` or `metal film 4K7 1/8W` | The small-body type: full-size 1/4 W (6.3 mm body) won't sit flat at this pitch. |
+| D1–D6 | 6 | 20 | 3 mm bicolour LED, red/green, **common cathode**, 3 leads, diffused | `3mm bicolor LED red green common cathode 3 pin` | Front-panel indicators, left to right from the front: MAINS (D1), 12V (D2), HT1, HT2, SKM, ACC (the GP outlet, D6). Channel LEDs: green = on, red = its fuse has blown. MAINS: green = mains present, red = no mains (F1 blown or an outage). 12V is green only (its red is unused): one part for all six. **Check the pinout:** the board wants the cathode on the middle lead, red on pad 1 (the square pad) and green on pad 3. Some parts put the cathode on an outer lead, and some are common anode: neither fits. The leads are bent 90° so the LED lies flat, 3.8 mm out from the pads and 2 mm up, pointing at the front panel. |
+| Q1 | 1 | 10 | 2N3904 NPN transistor, TO-92 | `2N3904 TO-92` | Lights the MAINS LED red when there's no mains. Pin order E-B-C (flat face towards you, left to right): a BC547 is C-B-E and fits only turned round, so stick to the 2N3904. |
+| R19 | 1 | 20 | 10k resistor, 1/4 W mini (DIN0204) | `1/4W 10K resistor 0204` | Q1's base. |
+| R1–R6, R18 | 7 | 20 | 4k7 resistor, 1/4 W **mini** (DIN0204, 3.6 mm body, 7.62 mm pitch) | `1/4W 4.7K resistor 0204` or `metal film 4K7 1/8W` | LED feed from +12 V, about 2 mA. The small-body type: full-size 1/4 W (6.3 mm body) won't sit flat at this pitch. |
+| U6 | 1 | 3 | Dual AC-input optocoupler, LiteOn LTV-824 **M** (wide lead, 10.16 mm row spacing), DIP-8 | `LTV-824M` | **Distributor preferred.** Mains present: both inputs in series across L (after F1) and N. One output drives the MAINS LED, the other pulls MAINS_OK (link pin 8) low for the controller. |
+| U7–U10 | 4 | 10 | AC-input optocoupler, LiteOn LTV-814 **M** (wide lead, 10.16 mm row spacing), DIP-4 | `LTV-814M` | **Distributor preferred** (it is the mains-to-SELV barrier). One across each of the F5, F4, F2 and F3 fuses. The plain LTV-814 (7.62 mm rows) won't fit, and the wide form is what gives the creepage across the slot. |
+| R8–R17 | 10 | 20 | 47 kΩ high-voltage resistor, Vishay VR37 (3.5 kV, 0.5 W), 12.7 mm pitch | — | **Distributor.** Two in series with each opto, one in each leg. The fuse-sense pairs only carry current when their fuse is open. R8 and R9 (mains present) carry it all the time mains is on: about 2.4 mA and 0.27 W each, about half their rating. A standard 1/2 W resistor isn't rated for mains across it. |
 
 ## Wiring between the boards
 
 | Need | Part | Search | Notes |
 |---|---|---|---|
-| 1 | 10-way 1.27 mm grey ribbon cable, about 0.5 m | `10 pin flat ribbon cable 1.27mm` | |
-| 2 | 2×5 IDC sockets (crimp on the ribbon) | `2x5 IDC female socket 2.54` | One per end. Buy a 10-pack. |
-| ~0.5 m | Red/black 0.5–0.75 mm² wire | | 12 V pair, control J18 to mains J7. |
+| 2 | Molex Micro-Fit 3.0 receptacle housing, 2×4 (43025-0800) | `Molex 43025-0800` | One per end. |
+| 16 | Micro-Fit female crimp terminals, 20–24 AWG (43030-0007) | `Molex 43030 crimp` | Plus spares. |
+| ~0.5 m | 8 cores, 0.25–0.5 mm² | | J17 to mains J1, crimped straight through (pin n to pin n). |
 
 ## Case-side mains parts
 

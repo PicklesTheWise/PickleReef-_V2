@@ -48,6 +48,11 @@ const char* alarmText(uint32_t bit) {
         case ALM_PUMP_DRY: return "Pump dry run";
         case ALM_ROLL_LOW: return "Roll low";
         case ALM_SKIM_HIGH: return "Skimmer cut";
+        case ALM_INPUTS: return "Inputs lost";
+        case ALM_RESTART: return "Hung/crashed";
+        case ALM_RODI_LOW: return "RO/DI low";
+        case ALM_MAINS_OUT: return "Mains outage";
+        case ALM_MAINS_BOX: return "Mains box";
         default: return "Unknown";
     }
 }
@@ -82,6 +87,10 @@ void Controller::begin() {
     for (int i = 0; i < ALM_COUNT; ++i)
         if (latched_ & (1u << i)) snprintf(detail_[i], sizeof detail_[i], "Before restart");
     if (r_.heatStopped) detail(ALM_HEAT_STOP, "Before restart");
+    if (const char* why = hal_.faultRestart()) {   // never silent: the restart put every output safe, but it's a bug
+        latched_ |= ALM_RESTART;
+        detail(ALM_RESTART, why);
+    }
     savedLatched_ = latched_;
     savedHeatStop_ = r_.heatStopped;
     savedDryStop_ = dryStop_;
@@ -128,9 +137,79 @@ void Controller::resetHeatIntegral() {
     hal_.saveSettings(s_);
 }
 
+// A consumable reset clears the alarms it fixes. If the cause was something else, the check raises them again.
 void Controller::newRoll() {
     s_.rollUsedMm = 0;
+    latched_ &= ~ALM_ROLLER;   // "Roll used up?" (or a jam, which a re-threaded roll usually fixes)
+    live_ &= ~ALM_ROLL_LOW;
+    rollerTries_ = 0;
     hal_.saveSettings(s_);
+}
+
+void Controller::atoRefilled() {
+    s_.atoUsedMl = 0;
+    if (r_.atoRunning) atoStart_ = hal_.millis();   // a top-up running now counts from here
+    latched_ &= ~ALM_ATO_TIMEOUT;   // an empty reservoir is the usual cause; a leak or stuck float times out again
+    live_ &= ~ALM_RODI_LOW;
+    hal_.saveSettings(s_);
+}
+
+void Controller::setUps(bool onBattery) {
+    upsKnown_ = true;
+    upsOnBattery_ = onBattery;
+    upsAt_ = hal_.millis();
+}
+
+// The mains board's opto pulls MAINS_OK low while it has mains after F1. On its own the line can't tell an outage
+// from F1 blown or the link unplugged; the UPS, on the same mains, can, and the hub passes its state on. Both alarms
+// are live: they clear when mains is back.
+void Controller::mains(uint32_t now, uint32_t& live) {
+    constexpr uint32_t kDropMs = 3000;       // the line blips at every zero crossing: believe it only after 3 s high
+    constexpr uint32_t kUpsGraceMs = 60000;  // the UPS's report reaches the hub some seconds after the mains goes
+    constexpr uint32_t kUpsValidMs = 600000; // the hub resends at least every 5 min; older than 10 min = unknown
+    if (upsKnown_ && now - upsAt_ >= kUpsValidMs) upsKnown_ = false;
+    r_.ups = upsKnown_ ? (upsOnBattery_ ? 1 : 0) : -1;
+
+    if (!inputsOk_) return;   // the expander is gone: keep the last reading (ALM_INPUTS says so)
+    if (hal_.sensor(Sensor::MainsOk)) {
+        mainsLowSeen_ = false;
+        r_.mainsOk = true;
+        return;
+    }
+    if (!mainsLowSeen_) {
+        mainsLowSeen_ = true;
+        mainsLowSince_ = now;
+    }
+    const uint32_t lost = now - mainsLowSince_;
+    if (lost < kDropMs) return;
+    r_.mainsOk = false;
+    if (r_.ups == 1) {
+        live |= ALM_MAINS_OUT;
+        detail(ALM_MAINS_OUT, "UPS on battery");
+    } else if (lost >= kUpsGraceMs) {
+        live |= ALM_MAINS_BOX;
+        detail(ALM_MAINS_BOX, r_.ups == 0 ? "F1 or lead?" : "No mains: F1?");
+    }
+}
+
+float Controller::rodiLeftL() const {
+    if (!s_.atoReservoirL) return NAN;
+    float used = s_.atoUsedMl / 1000.0f;
+    if (r_.atoRunning) used += (hal_.millis() - atoStart_) / 60000.0f * s_.atoFlowMlMin / 1000.0f;   // this top-up
+    const float left = s_.atoReservoirL - used;
+    return left > 0 ? left : 0;
+}
+
+float Controller::rollDiameterMm() const {
+    const float core = s_.rollCoreMm, full = s_.rollFullMm > s_.rollCoreMm ? s_.rollFullMm : s_.rollCoreMm;
+    if (!s_.rollLengthM) return full;
+    const float frac = rollLeftM() / s_.rollLengthM;   // the fleece's cross-section area goes with its length
+    return std::sqrt(core * core + (full * full - core * core) * frac);
+}
+
+float Controller::countsPerMetre() const {
+    const float d = rollDiameterMm();
+    return d > 0 ? s_.rollerCountsPerRev * 1000.0f / (3.14159265f * d) : 0.0f;
 }
 
 float Controller::rollLeftM() const {
@@ -142,9 +221,15 @@ void Controller::tick() {
     const uint32_t now = hal_.millis();
     uint32_t live = 0;
     if (feeding_ && reached(now, feedEnd_)) stopFeed();
+    inputsOk_ = hal_.inputsOk();
+    if (!inputsOk_) {   // floats and fault lines hold their last reading: say so, and fail safe where it matters
+        live |= ALM_INPUTS;
+        detail(ALM_INPUTS, "IO expander lost");
+    }
 
+    mains(now, live);
     heaters(now, live);
-    ato(now);
+    ato(now, live);
     roller(now, live);
     pumps(now, live);
 
@@ -299,9 +384,18 @@ void Controller::heaters(uint32_t now, uint32_t& live) {
     // PI, one decision for both heaters, updated once per control period on the colder probe. The duty is the share
     // of each period both SSRs are on (leading edge). No derivative: the tank is far too slow for it to help.
     const uint32_t periodMs = (s_.ctrlPeriodS ? s_.ctrlPeriodS : 60) * 1000u;
+    if (!s_.heatersEnabled) {   // switched off: no heat now, no learning from the cool-down, the integral kept
+        r_.heatDuty = 0;
+        onMs_ = 0;
+        masterHold_ = false;
+        settleTracking_ = dutyWasActive_ = stallArmed_ = false;
+    } else if (!heatersWereOn_) {
+        periodStart_ = now - periodMs;   // back on: a fresh PI decision now rather than at the end of the period
+    }
+    heatersWereOn_ = s_.heatersEnabled;
     if (now - periodStart_ >= periodMs) {
         periodStart_ = now;
-        if (any) {
+        if (any && s_.heatersEnabled) {
             const float error = s_.setpoint - cold;
             const float dt = periodMs / 1000.0f;
             // anti-windup 1: don't integrate when it would push an already saturated output further. Heat-only, so
@@ -375,8 +469,8 @@ void Controller::heaters(uint32_t now, uint32_t& live) {
         if (trendN_ < kTrendN) ++trendN_;
     }
     const bool flat = trendN_ >= kTrendN && cold - trend_[trendI_] < 0.05f;   // trend_[trendI_]: 10 min ago
-    const bool working =
-        any && !r_.heatStopped && flat && (r_.heatDuty >= 90.0f || cold <= s_.setpoint - 0.3f);
+    const bool working = any && s_.heatersEnabled && !r_.heatStopped && flat &&
+                         (r_.heatDuty >= 90.0f || cold <= s_.setpoint - 0.3f);
     if (working) {
         if (!roomHighSeen_) {
             roomHighSeen_ = true;
@@ -396,7 +490,7 @@ void Controller::heaters(uint32_t now, uint32_t& live) {
         roomLowSeen_ = false;
     }
 
-    if (r_.heatStopped) stallArmed_ = false;
+    if (r_.heatStopped || !r_.mainsOk) stallArmed_ = false;   // no mains, no heat: ALM_MAINS_* says why
     if (stallArmed_ && now - stallSince_ >= s_.stallMin * 60000u) {
         const float need = std::fmax(0.15f, std::fmin(0.2f, s_.bandC));
         if (cold - stallStartT_ < need) {
@@ -471,10 +565,10 @@ void Controller::heaters(uint32_t now, uint32_t& live) {
     if (r_.relayMode) {
         if (!any || cold >= setpointMax) relayOn_ = false;
         else if (cold < s_.setpoint - s_.bandC / 2) relayOn_ = true;
-        r_.heatMaster = !r_.heatStopped && qualified_ && relayOn_;
+        r_.heatMaster = s_.heatersEnabled && !r_.heatStopped && qualified_ && relayOn_;
     } else {
         relayOn_ = false;
-        r_.heatMaster = !r_.heatStopped && qualified_ && masterHold_;
+        r_.heatMaster = s_.heatersEnabled && !r_.heatStopped && qualified_ && masterHold_;
     }
     const bool on = r_.heatMaster && now - periodStart_ < onMs_;
     // The heaters are one unit and the probes a redundant pair: both SSRs follow the PI while either probe reads.
@@ -485,7 +579,8 @@ void Controller::heaters(uint32_t now, uint32_t& live) {
     hal_.relay(Relay::Heat2, r_.heat2);
 }
 
-void Controller::ato(uint32_t now) {
+void Controller::ato(uint32_t now, uint32_t& live) {
+    const bool wasRunning = r_.atoRunning;
     // A fill band between the two floats: the low float going dry starts a top-up, which runs until the max float
     // trips (the board's Q6 also cuts the pump in hardware at that point), then waits for the low float again.
     const bool wet = hal_.sensor(Sensor::AtoMin);
@@ -515,7 +610,7 @@ void Controller::ato(uint32_t now) {
     }
 
     if (r_.atoRunning) {
-        if (full || feeding_ || atoLocked()) {
+        if (full || paused() || !s_.atoEnabled || atoLocked() || !inputsOk_) {   // frozen floats: stop rather than fill blind
             r_.atoRunning = false;
         } else if (now - atoStart_ >= s_.atoMaxRunS * 1000u) {
             latched_ |= ALM_ATO_TIMEOUT;   // max float never tripped: reservoir empty, float stuck or a leak
@@ -524,19 +619,32 @@ void Controller::ato(uint32_t now) {
             detail(ALM_ATO_TIMEOUT, t);
             r_.atoRunning = false;
         }
-    } else if (lowSeen_ && !full && !feeding_ && !atoLocked() && now - lowSince_ >= s_.atoLowDelayS * 1000u) {
+    } else if (inputsOk_ && lowSeen_ && !full && !paused() && s_.atoEnabled && !atoLocked() &&
+               now - lowSince_ >= s_.atoLowDelayS * 1000u) {
         r_.atoRunning = true;
         atoStart_ = now;
     }
     r_.atoRunS = r_.atoRunning ? (now - atoStart_) / 1000 : 0;
     hal_.relay(Relay::AtoPump, r_.atoRunning);
+    if (wasRunning && !r_.atoRunning) {   // a top-up ended: add what it pumped to the reservoir count, kept across restarts
+        s_.atoUsedMl += static_cast<uint32_t>((now - atoStart_) / 60000.0f * s_.atoFlowMlMin + 0.5f);
+        hal_.saveSettings(s_);
+    }
+    const float left = rodiLeftL();
+    if (!std::isnan(left) && left < s_.atoReservoirL * 0.15f) {
+        live |= ALM_RODI_LOW;
+        char t[17];
+        snprintf(t, sizeof t, "%.1f L left", left);
+        detail(ALM_RODI_LOW, t);
+    }
 }
 
 void Controller::stopRoller(uint32_t now, bool ok) {
     const int32_t moved = std::abs(hal_.rollerCount() - rollerStartCount_);
     r_.rollerRunning = false;
     rollerIdleSince_ = now;
-    if (s_.rollerCountsPerMetre > 0) s_.rollUsedMm += static_cast<uint32_t>(moved * 1000.0f / s_.rollerCountsPerMetre);
+    const float cpm = rollerCpm_;   // the diameter at the start of the advance (it hardly changes in 30 mm)
+    if (cpm > 0) s_.rollUsedMm += static_cast<uint32_t>(moved * 1000.0f / cpm + 0.5f);
     if (ok) {
         ++r_.rollerAdvances;
         ++rollerTries_;
@@ -547,12 +655,16 @@ void Controller::stopRoller(uint32_t now, bool ok) {
 void Controller::roller(uint32_t now, uint32_t& live) {
     const bool high = hal_.sensor(Sensor::RollerFloat);
     const int32_t count = hal_.rollerCount();
-    if (r_.rollerRunning) {
+    if (!s_.rollerEnabled) {   // switched off: finish nothing, start nothing
+        if (r_.rollerRunning) stopRoller(now, false);
+        rollerHighSeen_ = false;
+        rollerTries_ = 0;
+    } else if (r_.rollerRunning) {
         if (std::abs(count - rollerMoveCount_) >= 10) {
             rollerMoveCount_ = count;
             rollerMoveAt_ = now;
         }
-        const int32_t target = static_cast<int32_t>(s_.rollerAdvanceMm * s_.rollerCountsPerMetre / 1000.0f);
+        const int32_t target = static_cast<int32_t>(s_.rollerAdvanceMm * rollerCpm_ / 1000.0f);
         if (std::abs(count - rollerStartCount_) >= target) {
             stopRoller(now, true);
         } else if (now - rollerMoveAt_ >= 1500) {   // motor on, encoder still
@@ -569,12 +681,13 @@ void Controller::roller(uint32_t now, uint32_t& live) {
             rollerHighSince_ = now;
         }
         // float high for 1 s, and 3 s since the last advance for the water to drain through
-        if (now - rollerHighSince_ >= 1000 && now - rollerIdleSince_ >= 3000 && !(latched_ & ALM_ROLLER)) {
+        if (inputsOk_ && now - rollerHighSince_ >= 1000 && now - rollerIdleSince_ >= 3000 && !(latched_ & ALM_ROLLER)) {
             if (rollerTries_ >= s_.rollerMaxRuns) {   // the fleece moves but the water stays up
                 latched_ |= ALM_ROLLER;
                 detail(ALM_ROLLER, "Roll used up?");
             } else {
                 r_.rollerRunning = true;
+                rollerCpm_ = countsPerMetre();
                 rollerStart_ = rollerMoveAt_ = now;
                 rollerStartCount_ = rollerMoveCount_ = count;
             }
@@ -606,8 +719,8 @@ void Controller::pumps(uint32_t now, uint32_t& live) {
         snprintf(t, sizeof t, "Dry, retry %u:%02u", static_cast<unsigned>(left / 60), static_cast<unsigned>(left % 60));
         detail(ALM_PUMP_DRY, t);
     }
-    const float pumpPct = dryStop_ ? 0.0f : static_cast<float>(s_.pumpPct);
-    const float want[kDrives] = {pumpPct, g.pct[0], g.pct[1]};
+    const float pumpPct = dryStop_ || !s_.pumpEnabled ? 0.0f : static_cast<float>(s_.pumpPct);
+    const float want[kDrives] = {pumpPct, s_.gyresEnabled ? g.pct[0] : 0.0f, s_.gyresEnabled ? g.pct[1] : 0.0f};
     static const Sensor faultIn[kDrives] = {Sensor::FaultP, Sensor::FaultA, Sensor::FaultB};
     static const uint32_t faultBit[kDrives] = {ALM_FAULT_P, ALM_FAULT_A, ALM_FAULT_B};
     static const char* const names[kDrives] = {" P", " A", " B"};
@@ -705,7 +818,13 @@ void Controller::pumps(uint32_t now, uint32_t& live) {
 void Controller::skimmer(uint32_t now, uint32_t& live) {
     // Overflow float at the level where the skimmer would overflow: off at once (1 s against ripples), and back on
     // only after the level has been normal for the skimmer restart delay.
-    const bool high = s_.skimmerFloat && hal_.sensor(Sensor::SkimmerFloat);
+    const bool high = s_.skimmerFloat && inputsOk_ && hal_.sensor(Sensor::SkimmerFloat);
+    // a frozen float can't be trusted: cut the skimmer (fail-safe, like an unplugged float) under ALM_INPUTS, and
+    // restart it only after the full delay once the inputs are back
+    const bool blind = s_.skimmerFloat && !inputsOk_;
+    if (blind) skimmerHoldUntil_ = now + s_.skimmerDelayS * 1000u;
+    // the return pump switched off: as in feed mode, wait the restart delay once it's back on
+    if (!s_.pumpEnabled) skimmerHoldUntil_ = now + s_.skimmerDelayS * 1000u;
     if (high) {
         if (!skimHighSeen_) {
             skimHighSeen_ = true;
@@ -724,8 +843,8 @@ void Controller::skimmer(uint32_t now, uint32_t& live) {
         if (high) skimmerHoldUntil_ = now + s_.skimmerDelayS * 1000u;   // restart delay counts from the last high
         else if (reached(now, skimmerHoldUntil_)) r_.skimmerHigh = false;
     }
-    r_.skimmerOn = !feeding_ && !r_.skimmerHigh && reached(now, skimmerHoldUntil_);
-    r_.skimmerWaitS = (feeding_ || r_.skimmerOn) ? 0 : (skimmerHoldUntil_ - now + 999) / 1000;
+    r_.skimmerOn = s_.skimmerEnabled && !paused() && !r_.skimmerHigh && !blind && reached(now, skimmerHoldUntil_);
+    r_.skimmerWaitS = (paused() || !s_.skimmerEnabled || r_.skimmerOn) ? 0 : (skimmerHoldUntil_ - now + 999) / 1000;
     hal_.relay(Relay::Skimmer, r_.skimmerOn);
 }
 

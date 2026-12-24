@@ -6,7 +6,7 @@ namespace pins {
 
 // ---- ESP32-S3 GPIO
 constexpr uint8_t OW_HEATER2 = 1;    // DS18B20, J9
-constexpr uint8_t GP_CMD = 2;        // general-purpose outlet relay (mains ULN2803 ch1)
+constexpr uint8_t SPARE_IO2 = 2;     // J21 pin 12 (free since the outlet relay moved to the expander)
 constexpr uint8_t MUX_RST = 3;       // TCA9546A reset, active low
 constexpr uint8_t ENC_A = 4;         // roller encoder
 constexpr uint8_t ENC_B = 5;
@@ -20,7 +20,7 @@ constexpr uint8_t PUMP_TACH = 12;    // U104 FG
 constexpr uint8_t I2C_SDA = 13;
 constexpr uint8_t I2C_SCL = 14;
 constexpr uint8_t ROLLER_PWM = 15;   // DRV8871 IN2
-constexpr uint8_t ROLLER_DIR = 16;   // DRV8871 IN1
+constexpr uint8_t SPARE_IO16 = 16;   // J21 pin 7 (free since the roller direction moved to the expander)
 constexpr uint8_t STATUS_LED = 17;   // WS2812
 constexpr uint8_t ATO_ON = 18;       // U8 IN1; Q6 forces it off when ATO_MAX trips
 constexpr uint8_t PUMP_FLOW = 21;    // flow sensor, J14
@@ -36,8 +36,8 @@ constexpr uint8_t GYRE_A_TACH = 44;  // U101 FG
 // ---- I2C
 constexpr uint8_t ADDR_EXPANDER = 0x20;   // TCA9555 U9
 constexpr uint8_t ADDR_MUX = 0x70;        // TCA9546A U103
-constexpr uint8_t ADDR_LCD = 0x27;        // PCF8574 backpack on the 1602 (0x3F on some backpacks)
-constexpr uint8_t MUX_CH_LCD = 3;         // J21 SDA_X / SCL_X
+constexpr uint8_t ADDR_OLED = 0x3C;       // 2.42" SSD1309 OLED (0x3D if its address jumper is moved)
+constexpr uint8_t MUX_CH_LCD = 3;         // J24 (display), also SDA_X / SCL_X on J21
 
 // ---- TCA9555 port bits (P00..P07 = bits 0..7, P10..P17 = bits 8..15)
 constexpr uint8_t EXP_FLT_A = 0;          // low = fault
@@ -46,8 +46,19 @@ constexpr uint8_t EXP_FLT_P = 2;
 constexpr uint8_t EXP_ATO_MAX = 3;        // high = tripped (float open)
 constexpr uint8_t EXP_ATO_MIN = 4;
 constexpr uint8_t EXP_FLOAT_ROLLER = 5;
-constexpr uint8_t EXP_FLOAT_SKIMMER = 6;   // J22 ("SPARE LVL"): skimmer overflow float
+constexpr uint8_t EXP_FLOAT_SKIMMER = 6;   // J22 ("SKIMMER FLT"): skimmer overflow float
 constexpr uint8_t EXP_MENU_SW = 7;        // menu encoder push switch (J12 pin 4), low = pressed
+// spare header J21 pins 13-16: P10..P13, left as inputs (100 k pull-up inside the chip) until something uses them
+constexpr uint8_t EXP_SPARE_P10 = 8;      // J21 pin 13
+constexpr uint8_t EXP_SPARE_P11 = 9;      // J21 pin 14
+constexpr uint8_t EXP_SPARE_P12 = 10;     // J21 pin 15
+constexpr uint8_t EXP_SPARE_P13 = 11;     // J21 pin 16
+// outputs (the only two): slow, and harmless if one sticks, so they don't need a native pin. 10 k pull-downs (R104 /
+// R105) hold them low while the chip's ports are still inputs (power-up, or the chip reset by a supply glitch).
+constexpr uint8_t EXP_OUTLET = 12;        // P14: general-purpose outlet relay (GP_CMD, mains ULN2803 ch1)
+constexpr uint8_t EXP_ROLLER_DIR = 13;
+constexpr uint8_t EXP_MAINS_OK = 14;      // P16: MAINS_OK from the mains link (J17 pin 8), low = mains present there    // P15: DRV8871 IN1 (ROLLER_DIR); IN2 is the PWM on IO15
+constexpr uint16_t EXP_OUTPUTS = (1u << EXP_OUTLET) | (1u << EXP_ROLLER_DIR);
 
 // ---- float wiring: the pin level that means "active" (see Sensor in hal.h). Check against the floats fitted.
 constexpr bool ATO_MIN_WET_LEVEL = false;     // float closes (pin low) when lifted by water

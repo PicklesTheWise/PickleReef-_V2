@@ -3,7 +3,7 @@
 # PickleReef V2 mains board (240 V AC switching). Made by JLC/PCBWay: 2 layers, 2 oz copper, mask and silk.
 # Net classes come from the project file:
 #   MAINS     : every net named AC_* (L, N, switched outputs, fuse nodes, SSR and relay contacts)
-#   MAINS_SIG : ACS_* (none at present)
+#   MAINS_SIG : ACS_* (the fuse-sense and mains-present opto inputs, after their 47k resistors)
 #   Default   : the SELV side (+12V, GND, ribbon signals, ULN outputs, indicator LEDs)
 # Later rules override earlier ones. The 240 V tracks run on both layers (same path, joined at the THT pads).
 
@@ -78,10 +78,31 @@
   (condition "A.intersectsArea('SLOT_MARGIN')")
   (constraint edge_clearance (min 0.3mm)))
 
-# H11AA1 input side (ACS_L / ACS_N, after the 47k resistors): only the LED forward voltage (about 1.2 V)
-# appears between them; the two 47k resistors drop the mains.
-(rule "Opto input pair"
-  (condition "A.NetClass == 'MAINS_SIG' && B.NetClass == 'MAINS_SIG'")
+# Fuse-sense and mains-present opto inputs (ACS_<ch>_A / _B, after the 47k resistors): only the opto LED's forward voltage (about
+# 1.2 V) appears between the two nets of one channel. Two different channels can be a full mains apart (one fuse
+# open), so they keep the 3 mm "Mains between nets" rule.
+(rule "Opto input pair MN"
+  (condition "A.NetName == 'ACS_MN_*' && B.NetName == 'ACS_MN_*'")
+  (constraint clearance (min 0.4mm))
+  (constraint creepage (min 0.4mm)))
+
+(rule "Opto input pair GP"
+  (condition "A.NetName == 'ACS_GP_*' && B.NetName == 'ACS_GP_*'")
+  (constraint clearance (min 0.4mm))
+  (constraint creepage (min 0.4mm)))
+
+(rule "Opto input pair SK"
+  (condition "A.NetName == 'ACS_SK_*' && B.NetName == 'ACS_SK_*'")
+  (constraint clearance (min 0.4mm))
+  (constraint creepage (min 0.4mm)))
+
+(rule "Opto input pair H1"
+  (condition "A.NetName == 'ACS_H1_*' && B.NetName == 'ACS_H1_*'")
+  (constraint clearance (min 0.4mm))
+  (constraint creepage (min 0.4mm)))
+
+(rule "Opto input pair H2"
+  (condition "A.NetName == 'ACS_H2_*' && B.NetName == 'ACS_H2_*'")
   (constraint clearance (min 0.4mm))
   (constraint creepage (min 0.4mm)))
 
