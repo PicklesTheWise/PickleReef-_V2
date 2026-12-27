@@ -150,7 +150,7 @@ L_PWR = "Inductor_SMD:L_12x12mm_H8mm"
 ESP_MOD = "RF_Module:ESP32-S3-WROOM-1U"  # external antenna on the U.FL connector
 USBC = "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12"
 TACT = "Button_Switch_SMD:SW_Push_1P1T_XKB_TS-1187A"  # JLC basic C318884
-TACT_SIDE = "Button_Switch_SMD:SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010"  # side push, JLC C110292
+TACT_SIDE = "Button_Switch_SMD:SW_Push_1P1T-MP_NO_Horizontal_Alps_SKRTLAE010"  # side push, JLC C110293
 WS2812 = "LED_THT:LED_D5.0mm-4_RGB_Wide_Pins"  # WS2812D-F5 5 mm through-hole addressable LED
 
 

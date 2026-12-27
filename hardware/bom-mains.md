@@ -30,7 +30,7 @@ Parts for the mains board (`kicad/picklereef-mains`, made by JLC/PCBWay) and the
 | R19 | 1 | 20 | 10k resistor, 1/4 W mini (DIN0204) | `1/4W 10K resistor 0204` | Q1's base. |
 | R1–R6, R18 | 7 | 20 | 4k7 resistor, 1/4 W **mini** (DIN0204, 3.6 mm body, 7.62 mm pitch) | `1/4W 4.7K resistor 0204` or `metal film 4K7 1/8W` | LED feed from +12 V, about 2 mA. The small-body type: full-size 1/4 W (6.3 mm body) won't sit flat at this pitch. |
 | U6 | 1 | 3 | Dual AC-input optocoupler, LiteOn LTV-824 **M** (wide lead, 10.16 mm row spacing), DIP-8 | `LTV-824M` | **Distributor preferred.** Mains present: both inputs in series across L (after F1) and N. One output drives the MAINS LED, the other pulls MAINS_OK (link pin 8) low for the controller. |
-| U7–U10 | 4 | 10 | AC-input optocoupler, LiteOn LTV-814 **M** (wide lead, 10.16 mm row spacing), DIP-4 | `LTV-814M` | **Distributor preferred** (it is the mains-to-SELV barrier). One across each of the F5, F4, F2 and F3 fuses. The plain LTV-814 (7.62 mm rows) won't fit, and the wide form is what gives the creepage across the slot. |
+| U7–U10 | 4 | 10 | AC-input optocoupler, LiteOn LTV-814A **M** (LTV-814AM) (wide lead, 10.16 mm row spacing), DIP-4 | `LTV-814M` | **Distributor preferred** (it is the mains-to-SELV barrier). One across each of the F5, F4, F2 and F3 fuses. The plain LTV-814 (7.62 mm rows) won't fit, and the wide form is what gives the creepage across the slot. |
 | R8–R17 | 10 | 20 | 47 kΩ high-voltage resistor, Vishay VR37 (3.5 kV, 0.5 W), 12.7 mm pitch | — | **Distributor.** Two in series with each opto, one in each leg. The fuse-sense pairs only carry current when their fuse is open. R8 and R9 (mains present) carry it all the time mains is on: about 2.4 mA and 0.27 W each, about half their rating. A standard 1/2 W resistor isn't rated for mains across it. |
 
 ## Wiring between the boards
@@ -48,8 +48,7 @@ Parts for the mains board (`kicad/picklereef-mains`, made by JLC/PCBWay) and the
 | 1 | Neutrik powerCON NAC3MPA-1 (blue, power in) | — | **Distributor only.** AliExpress "powercon" chassis parts are clones; for a 240 V inlet, buy genuine. |
 | 4 | Neutrik powerCON NAC3MPB-1 (grey, power out) | — | **Distributor only.** Keep blue for in and grey for out (see `mains-board.md`). |
 | 1 + 4 | Matching cable connectors NAC3FCA (blue) / NAC3FCB (grey) | — | For the leads, if you don't already have them. |
-| 1 | 5-way earth block, WAGO 221-615 | `WAGO 221-615` | AliExpress WAGO-style clones exist; genuine WAGO is cheap from distributors. |
-| ~2 m | 1.5 mm² mains wire (brown, blue, green/yellow) | | Board terminals to the powerCONs and the earth block. |
+| ~2 m | 1.5 mm² mains wire (brown, blue, green/yellow) | | Board terminals to the powerCONs (PE, L, N on each), plus the panel bond lead from J8 to the front panel's earth stud. |
 | 1 pack | Ferrules for 1.5 mm², + crimp tool | `ferrule kit 1.5mm` | For the screw terminals. |
 
 ## The board itself
